@@ -136,3 +136,11 @@ QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | no pai
 R-H0b: PARTLY_MEASURED
 ROW: PASS
 VERDICT: PASS
+
+# LSORD — outcome of lsord_ce (knowledge fork, job 20261214-055153_LSORD_fact_c202, 2026-12-14)
+
+The run stopped at check E1 at k = 60, before any arm: no scale, decrease or NRAISE value exists, and it left only its wrapper log and provenance (bso_LSORD/ce_wrap/). No fact and no ASSETS row.
+The check that fired is not a new measurement. BGPRIOR's grid read the same two a2 states (same md5s) and recorded the const-arm U difference delta_u 6.23e-06 at k = 60 and 3.06e-06 at k = 100, within its bound 1e-4 (DF79; node/bgprior_grid_ce_a2.log L33). lsord_ce read 6.21e-06 at k = 60 against a bound of 1e-6. DF79 gives the cause as a labelled estimate (const arm's memory arithmetic and TF32 rounding), not read on the GPU.
+So the CE per-step leg of R23 is still unmeasured, and a rerun needs E1's CE bound set to the const-arm level on the a2 states.
+
+NOT-A-RESULT: lsord_ce | exit 8 at check E1 k=60 before any arm (CE U check rel 6.21e-06 over the 1e-6 bound); nothing measured; the CE per-step order comparison is still owed
