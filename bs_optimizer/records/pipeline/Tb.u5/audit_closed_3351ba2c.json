@@ -1,0 +1,32 @@
+{
+ "task": "Tb.u5",
+ "contract_md5": "3351ba2ca8e104c58712f6e5b2da5812",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u5.md:20",
+   "problem": "R-H0c names A3 as the nearest closed row; A5 contract v2 (L30-L47) already holds item 1's identity and the SOAP reading that the decay crosses below the line-optimal rate near step 500 (rate 0.02, seed 5). State that the new parts are the tuned-rate 3-seed table and the Muon comparison.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u5.md:55",
+   "problem": "'first contract for this difference' is not so: Tb.u3 (commit 8a08834) asks the same question from the same files. Name it as the duplicate to close and carry over its median s_A by window and matched-step SOAP/Muon ratios.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u5.md:46",
+   "problem": "Triggers T1 and T2 do not reopen the unexplained level difference in eta-dagger/eta0 between SOAP and Muon; name it as recorded and unexplained under its carriers (Tb.u6 and R8's end-loss part, R15).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u5.md:41",
+   "problem": "F17 is cited without its label: 2 admissible seeds (5, 7), rate 0.025, preliminary, interpretation open. No decision rests on it.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-033641_Tb.u5_audit_3803",
+ "head": "7e474bf",
+ "time": "2026-12-14T03:44:50",
+ "role": "closed"
+}
