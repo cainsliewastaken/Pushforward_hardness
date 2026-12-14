@@ -1,0 +1,74 @@
+{
+ "task": "CR56.r1",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md",
+ "decision": {
+  "next": "which part of the carried prior the next design item changes: a fresh reading of the data it is built from, a fuller transport at every step, or neither alone",
+  "precision": "per state, the sign of alpha under each alternative and each contrast against zero at 2 SE",
+  "effort": "small",
+  "effort_why": "one read-only trace replay of two saved runs, one read script and one wrapper; unbilled login-node GPU",
+  "at": 14
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:248",
+    "bs_optimizer/theory/THEORY.md:277"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF82.md:10"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 22
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "cr56_trace",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 ./run_cr56.sh trace /pscratch/sd/c/cainslie/hn_logs/bso_CR56_r1",
+   "minutes": 15,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "cr56_read",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 ./run_cr56.sh read /pscratch/sd/c/cainslie/hn_logs/bso_CR56_r1",
+   "minutes": 20,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:43"
+  },
+  {
+   "finding": "closed.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:24"
+  },
+  {
+   "finding": "theory.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:42"
+  },
+  {
+   "finding": "theory.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:43"
+  }
+ ],
+ "job": "20261214-062126_CR56.r1_revise_3c9b",
+ "head": "04358232",
+ "time": "2026-12-14T06:31:09",
+ "role": "active"
+}
