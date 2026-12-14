@@ -1,0 +1,84 @@
+{
+ "item": "lsord_mse",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF69",
+   "values": [
+    {
+     "name": "D k=2 Cdes u_c k=60",
+     "value": 0,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:31"
+    },
+    {
+     "name": "D k=2 Cdes u_c k=100",
+     "value": 0,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:77"
+    },
+    {
+     "name": "D k=2 Cdes u_c k=300",
+     "value": -6.8994e-05,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:123"
+    },
+    {
+     "name": "D k=2 Cdes u_c k=500",
+     "value": -5.99519e-05,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:169"
+    },
+    {
+     "name": "D k=2 Carm u_c k=300",
+     "value": -6.89937e-05,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:133"
+    },
+    {
+     "name": "D k=2 Carm u_c k=500",
+     "value": -5.99524e-05,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:179"
+    },
+    {
+     "name": "D k=2 Cdes u1 k=60",
+     "value": -0.0049125,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:54"
+    },
+    {
+     "name": "D k=2 Cdes u1 k=500",
+     "value": -6.79686e-05,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:192"
+    },
+    {
+     "name": "mean Delta_k/(1+delta) over Delta_1, k=2, delta_2",
+     "value": 0.986458,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:207"
+    },
+    {
+     "name": "CAPFRAC k=2 Cdes u_c k=60",
+     "value": 1,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:212"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why OH1 v2's order-2 line scale ends below the order-1 jvp scale on MSE at every seed over 600 steps (DF49), when at four OH1 v4 states one step with order 2 is not ahead under either cap (DF69).",
+   "cover": "partial",
+   "task": "LSORD",
+   "uncovered": "LSORD reads one step only: lsord_ce gives the CE per-step leg. The several-step and end-loss MSE effect, on v2's own trajectories at 3 seeds, is not tested by any part of its contract.",
+   "opened": "LSORD.u1"
+  },
+  {
+   "question": "Why, on the pooled-gain direction u1, the order-2 line scale decreases the F loss less than order 1 at MSE k=60 and k=500 (D = -0.0049125, SE 0.0016; -6.79686e-05, SE 2.9e-05). Theory's account of the c* overshoot covers u_c only.",
+   "cover": "none",
+   "task": null,
+   "uncovered": "Not diagnosed. No decision reads u1. The same quadratic fit can be tried on the saved bso_LSORD/mse/lsord_mse.pt on CPU. 1 seed.",
+   "opened": "LSORD.u2"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-030719_LSORD_fact_fcf5",
+ "head": "8524404",
+ "time": "2026-12-14T03:20:00",
+ "task": "LSORD"
+}
