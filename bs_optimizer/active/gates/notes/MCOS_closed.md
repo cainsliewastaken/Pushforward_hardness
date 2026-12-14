@@ -45,3 +45,38 @@ QUOTE: bs_optimizer/closed/INDEX.md | Transport added to SOAP's averaged gradien
 R-H0c: NOT_DONE_BEFORE
 ROW: BLOCK
 VERDICT: BLOCK (M1, M2)
+
+# MCOS rev 2: closed audit (closed role, dispatcher fork, job 20261214-000604_MCOS_audit_5124)
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md md5 c93864b76ea171639b2dd23ba42f8197
+HEAD: 6d363c5
+DECISION: for the memory rule that replaces a fixed β1 in the design, is the next item averaging (a gain that lowers the noise in the memory) or transport (moving old gradients to the current state)?
+
+Read: the committed text of rev 2 (commit d5ff032). RULINGS: as quoted in the rev 1 section above; rev 2 touches the same ones and obeys them.
+
+## First item, R-H0c: NOT_DONE_BEFORE
+The rev 1 search stands. No fact holds the noise and old-gradient shares of m along published SOAP, and no closed/ entry covers them. The R20 request's cheapest test (|m|, |g_D|, |ĝ| and the split of m along and off g_D) is printed by item 6 of the computation.
+
+## Rev 1 findings
+M1 closed. L26 gives DF21's |g_D| 0.1572, |m⁻| 0.07717, cos −0.1229, the half-split 0.3338 and |g_D − m⁻| 0.1835, as in the fact; it says m⁻ is the memory before call k+1 and what MCOS adds; L40 uses both norms as checks at k = 150; L77 lists DF21.
+M2 closed. L31 to L33 name OH2, OH3, OH5, DF6, DF9, D6 rev 4.8 and S5COMMON readout rev 1.4; DF6's shares match the fact (~3% and ~15% at θ_150, ~0.6% and ~1.3% at θ_500). L17 to L20 say what each outcome does beside D6, and that the three holds stay on hold. done.txt has no run of D6 rev 4.8 (d6_onestep48) and only stopped, earlier attempts of the S5COMMON readout (exit=6).
+W1 and W4 of rev 1 are addressed (L38, L5); W2 no longer applies (ρ_M uses E, and L59 covers E ≤ 0); W3 is addressed (L29: the 8 group means D4 plans).
+
+## Row
+R-H9 PASS: nothing is closed or shelved; L16 says the reading closes neither option.
+R-H14 PASS: rev 2 answers audit findings with new content; no move back.
+R-H5 PASS: not a repeat; the held, measured and planned records on both options are named with the difference.
+R-H1 PASS: published SOAP by replay with the F1c and F22 checks; D stands in for the data and is named (KG1).
+R-H3 PASS: σ² at θ_k for past states, the order-2 G on 256 sequences and P's ĝ term are stated as truncations or stand-ins.
+R-H4 N/A: published SOAP is read, not compared or ranked.
+R-H11 PASS: one seed, one loss, one trajectory, labelled preliminary.
+R-H0p on this row: PASS. No cap or bar is treated as a choice; no reading is called a theory result.
+
+## Flag (non-blocking, wording)
+W5. The working file and HEAD differ from the audited md5 by one seed at L46 (H: 31097 to 31061, md5 9f7031adf211498b96804ea5e02364c2), committed by 212e7a9, an OH1 follow-up job. H is in no group and no item here depends on the seed. Active to record the version of record (CARRIED line or re-queued md5) so the signatures bind to the file that runs.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md | It neither cancels nor replaces either, and D6 still decides whether the D4 line carries
+QUOTE: bs_optimizer/knowledge/facts/DF6.md | Transport pairs at η_D (b − a, same batch and F), positive at 4/4 batches in every pair
+QUOTE: bs_optimizer/closed/INDEX.md | Transport added to SOAP's averaged gradient
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS
+VERDICT: PASS
