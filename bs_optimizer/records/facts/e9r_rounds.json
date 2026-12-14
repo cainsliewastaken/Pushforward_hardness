@@ -1,0 +1,77 @@
+{
+ "item": "e9r_rounds",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF66",
+   "values": [
+    {
+     "name": "F23 second-application reproduction at theta_150",
+     "value": 0.00267851,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e9r_rounds.log:7"
+    },
+    {
+     "name": "SOAP_m_150 removed share |a-Pinf a|/|a|",
+     "value": 0.102,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e9r_rounds.log:12"
+    },
+    {
+     "name": "SOAP_m_150 e6",
+     "value": 0.0108678,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e9r_rounds.log:12"
+    },
+    {
+     "name": "Muon_a_150 removed share",
+     "value": 0.0587,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e9r_rounds.log:20"
+    },
+    {
+     "name": "SOAP_m_500 removed share",
+     "value": 0.0315,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e9r_rounds.log:26"
+    },
+    {
+     "name": "Muon_a_500 removed share",
+     "value": 0.0172,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e9r_rounds.log:34"
+    },
+    {
+     "name": "E9R_M150_E6",
+     "value": 0.0108678,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e9r_rounds.log:36"
+    },
+    {
+     "name": "E9R_M150_RATIO",
+     "value": 0.753717,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e9r_rounds.log:37"
+    },
+    {
+     "name": "E9R_CTRL_E1_MAX",
+     "value": 1.07428e-13,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e9r_rounds.log:38"
+    },
+    {
+     "name": "E9R_MU_E6_MAX",
+     "value": 0.0108678,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e9r_rounds.log:39"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "Why does the E9 projection remove a larger share of SOAP's first moment than of the Muon-arm right-hand side at both CE states (0.102 against 0.0587 at theta_150; 0.0315 against 0.0172 at theta_500), measured on each optimizer's own weights and memory (1 seed, preliminary; Muon g term is a stand-in)?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "No fact or task explains it. The D1 revision replaces the projection's rounds with a direct solve and does not ask where the null-space part of each optimizer's memory comes from.",
+   "opened": "E9R.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-023237_E9R_fact_5008",
+ "head": "95b27a9",
+ "time": "2026-12-14T02:38:22",
+ "task": "E9R"
+}
