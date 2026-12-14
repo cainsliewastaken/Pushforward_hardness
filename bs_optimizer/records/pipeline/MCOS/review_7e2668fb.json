@@ -1,0 +1,26 @@
+{
+ "task": "MCOS",
+ "diff_md5": "7e2668fb3197623b04e889ac1abcc356",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "held/MCOS/code_r01/run_mcos.sh:21",
+   "problem": "The diff runs a contract text no role signed: it pins contract md5 9f7031ad and mcos.py:69 uses H seed 31061, while the task record and all four passes are on md5 c93864b7 (L46 seed 31097; the edit is commit 212e7a9, an OH1 follow-up). node/swarm/pipeline.py:542 therefore refuses both labels. Fix (a): active restores L46 to the signed text and code sets SEED_H = 31097 and CONMD5 = c93864b76ea171639b2dd23ba42f8197; or (b): active re-signs 9f7031ad before the run and the code stays.",
+   "must": true
+  },
+  {
+   "source": "held/MCOS/code_r01/run_mcos.sh:14",
+   "problem": "mcos_smoke is always refused: run_task.py:89 gives a fresh env with CUDA_VISIBLE_DEVICES=0 and no YDEV, and the smoke branch sets no YDEV (bench/wrap_common.sh:35 exits 3); run_mcos.sh:32 would also refuse the non-empty CUDA_VISIBLE_DEVICES. It is first in the plan, so mcos_ce never starts. Fix: in the smoke branch export YDEV=cpu and CUDA_VISIBLE_DEVICES= (empty), and drop the two refusals at lines 31-32.",
+   "must": true
+  },
+  {
+   "source": "held/MCOS/code_r01/run_mcos.sh:53",
+   "problem": "The wrapper checks 6000 MiB of free GPU memory while the run spec states 12000; harmless, since the launcher waits for the larger figure.",
+   "must": false
+  }
+ ],
+ "job": "20261214-023404_MCOS_code_review_dce5",
+ "head": "0f4d18a",
+ "time": "2026-12-14T02:37:55",
+ "role": "code"
+}
