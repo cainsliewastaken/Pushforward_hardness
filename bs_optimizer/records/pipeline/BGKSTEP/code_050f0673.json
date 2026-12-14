@@ -1,0 +1,22 @@
+{
+ "task": "BGKSTEP",
+ "dir": "held/BGKSTEP/code_r13/",
+ "install": [
+  {
+   "file": "bgk_run.py",
+   "to": "bs_optimizer/bench/bgk_run.py"
+  },
+  {
+   "file": "bgk_read.py",
+   "to": "bs_optimizer/bench/bgk_read.py"
+  },
+  {
+   "file": "run_bgk.sh",
+   "to": "bs_optimizer/bench/run_bgk.sh"
+  }
+ ],
+ "job": "20261214-124904_BGKSTEP_code_ce3e",
+ "head": "c312e0ef",
+ "time": "2026-12-14T12:53:31",
+ "role": "code"
+}
