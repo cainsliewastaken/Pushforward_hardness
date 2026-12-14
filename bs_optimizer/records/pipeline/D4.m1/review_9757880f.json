@@ -1,0 +1,21 @@
+{
+ "task": "D4.m1",
+ "diff_md5": "9757880fb4a3b955a55877da3cbe306c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/D4.m1/code_r02/d4_m1.py:337",
+   "problem": "The reading rule's 'pd' uses the full-data M only; a non-positive-definite leave-one-out M prints INVESTIGATE but the state is still read.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.md:65",
+   "problem": "The contract's reading rule does not define the outcome 'N' (fewer than 2 states with positive-definite M) that the code adds; state it at the next contract revision.",
+   "must": false
+  }
+ ],
+ "job": "20261214-023659_D4.m1_code_review_54b0",
+ "head": "35595d2",
+ "time": "2026-12-14T02:40:15",
+ "role": "code"
+}
