@@ -89,6 +89,17 @@ def main(argv):
         # to close its session cleanly (nersc-remote swarm stop)
         sys.stdout.flush()
         os.execvpe(C.claude_bin(), [C.claude_bin()] + a, env)
+    if cmd == "coord-done":
+        # the coordinator chat closes its own job (owner 2026-12-13: "you are the coordinator"); owner chat only
+        import jobq as _Q
+        if len(a) < 2:
+            return refuse('coord-done <job id> "<what was done>"')
+        role, st, j = _Q.find(a[0])
+        if role != "coordinator" or st not in ("pending", "held"):
+            return refuse("coord-done: %s is not a waiting coordinator job (%s %s)" % (a[0], role, st))
+        _Q.move(j, st, "done", "done by the coordinator chat: %s" % a[1], result={"state": "ok", "by": "coordinator chat", "what": a[1]})
+        print("COORD-DONE %s" % a[0])
+        return 0
     n = arg(a, "--prompt")
     if n is None:
         return refuse("%s needs --prompt <n> (an owner prompt from OWNER_LOG)" % cmd)
@@ -171,7 +182,7 @@ def main(argv):
             roles = [x for x in a if not x.startswith("--")]
             words = roles
             if roles == ["all"]:            # owner 2026-12-13 "Make the experts": every role, bound to the word "experts"
-                roles, words = list(C.ROLES), []   # owner 2026-12-13: "Why are you constantly stoping to ask obvious questions": any fresh prompt binds "all"
+                roles, words = [r for r in C.ROLES if r != "coordinator"], []   # owner 2026-12-13: "Why are you constantly stoping to ask obvious questions": any fresh prompt binds "all"
             if not roles or any(r not in C.ROLES for r in roles):
                 return refuse("make-expert wants 'all' or one or more roles in %s" % (C.ROLES,))
             O.bind(n, words, what="make-expert %s" % " ".join(roles))

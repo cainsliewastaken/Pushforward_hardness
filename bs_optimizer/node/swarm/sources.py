@@ -442,6 +442,8 @@ def src_propose(s, seen):
         return
     ps = s.setdefault("propose", {})
     for role in C.ROLES:
+        if role == "coordinator":       # the coordinator chat proposes in conversation (owner 2026-12-13)
+            continue
         if any(j["kind"] == "propose_next" for st in ("pending", "running") for j in Q.jobs(role, st)):
             continue
         if role_has_work(role, seen):

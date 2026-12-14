@@ -131,8 +131,8 @@ for r in C.ROLES:
 time.sleep(1.1)
 S.cycle()
 pj = [j for j in Q.jobs(None, "pending") if j["kind"] == "propose_next"]
-T.ok(len(pj) == 6 and len(set(j["role"] for j in pj)) == 6, "empty queues -> one propose_next per role (%d)" % len(pj))
-S.cycle(); T.ok(len([j for j in Q.jobs(None, "pending") if j["kind"] == "propose_next"]) == 6, "second cycle -> none more")
+T.ok(len(pj) == 5 and "coordinator" not in set(j["role"] for j in pj), "empty queues -> one propose_next per role, none for the coordinator chat (%d)" % len(pj))
+S.cycle(); T.ok(len([j for j in Q.jobs(None, "pending") if j["kind"] == "propose_next"]) == 5, "second cycle -> none more")
 th = [j for j in pj if j["role"] == "theory"][0]
 T.ok(F.validate(th, "I think we should do X.", R) and not F.validate(th, "NOTHING: no open theory item", R), "propose_next form: prose bad, NOTHING ok")
 Q.move(th, "pending", "running", "t"); S.on_end(th, "NOTHING: no open theory item"); Q.move(th, "running", "done", "t", result={"state": "ok"})

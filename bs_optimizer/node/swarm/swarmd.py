@@ -75,6 +75,8 @@ def set_rstate(expert, **kv):
 def expert_of(role):
     """(session id, calibrated?, ack commit) for a role, from ROSTER.json (schema-checked) + SW/roster_state.json."""
     r = roster()
+    if role == "coordinator":           # the coordinator is the owner's chat: never forked (owner 2026-12-13)
+        return None, False, None
     if role == "coordinator":
         e = r.get("coordinator_expert") or {}
         sid = e.get("session") if isinstance(e, dict) else e

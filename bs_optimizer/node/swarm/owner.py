@@ -201,6 +201,13 @@ def queue_lines():
     for it in C.read_jsonl(C.p("owner", "QUEUE.jsonl")):
         if not it.get("closed"):
             out.append("OPEN %d [%s] %.1f h: %s" % (it["n"], it["kind"], (C.now() - it["time"]) / 3600, it["text"][:240]))
+    # 2026-12-13 (owner: "what... you are the coordinator"): the coordinator role is this chat; its jobs are never
+    # forked and are listed here for it to do (closed with `swarm coord-done <id> "<what was done>"`)
+    import jobq as Q
+    for st in ("pending", "held"):
+        for j in Q.jobs("coordinator", st):
+            fl = j.get("fields") or {}
+            out.append("COORDINATOR JOB %s (%s, %s): %s" % (j["id"], j["kind"], st, str(fl.get("why") or fl.get("quote") or fl.get("item") or "")[:200]))
     for r in C.read_jsonl(C.p("refusals.jsonl")):
         if not r.get("acked"):
             out.append("REFUSAL %s unacked: %s" % (r.get("n"), str(r.get("what"))[:160]))
