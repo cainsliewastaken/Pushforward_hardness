@@ -1,0 +1,26 @@
+{
+ "task": "Tb.u1.u1.u2.u1",
+ "contract_md5": "5e78c616736e23fb6d1fcb9293020414",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:44",
+   "problem": "Reading 3 says \"0.42 against MSE's value near 1\" is not a difference one step's loss resolves at the 5 % level. The draft's own CE 500 range (-0.15 to 0.93) excludes 0.976, 0.989 and 1, which cost 5.8, 6.1 and 6.3 % of D* (order 1, aux re-optimised); only MSE 150's 0.920 is inside (4.8 %). Overlap of two ranges shows only that a common value exists, the gain of 0.005 concerns the common 0.565 and not 1, and the factor-scaled 0.42 is set against order-1 ranges. Fix: state that a common value of 0.54-0.93 is within 5 % at both CE states and that at CE 500 a value near 1 costs about 6 %, in order-1 units, and carry that wording into the THEORY.md and knowledge records.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:42",
+   "problem": "Reading 1 gives the sign of the conditional Muon multiplier (below 0) without an error, although the sign is the stated precision. On set F, a_mu - c_mua (with c_mumu from A) is -5.6e-4 +- 4.7e-4 at 150 and -1.8e-4 +- 1.2e-4 at 500, so only 'below 1/2' is clear. Reading 4's 'no SE of the difference is saved' can be replaced by paired SEs computed from tensors/F_seq_losses_k{150,500}.pt.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:50",
+   "problem": "The reading rule's 'with the flat range stated' adds a requirement on later designs that rests on the 5 % reporting bar and on no theory statement.",
+   "must": false
+  }
+ ],
+ "job": "20261214-114838_Tb.u1.u1.u2.u1_audit_5afc",
+ "head": "4d0ece5e",
+ "time": "2026-12-14T11:55:59",
+ "role": "active"
+}
