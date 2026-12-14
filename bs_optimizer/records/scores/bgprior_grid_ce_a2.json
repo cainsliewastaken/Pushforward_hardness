@@ -1,0 +1,36 @@
+{
+ "run": "bgprior_grid_ce_a2",
+ "predictions": [
+  {
+   "id": "gbest_lo_k60",
+   "quantity": "lower end of the 2-SE union of the per-step best gain g, CE arm 2, k=60",
+   "predicted": [
+    0.5,
+    1
+   ],
+   "measured": 0.4,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_grid_ce_a2.log:29",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Readout definition: the key is the lower end of the 2-SE union, not the best g. At k=60 the argmin is 0.525 and the bracket [0.5, 0.55], but J(0.4)-J(0.525)=1.6e-4 with SE 9.4e-5 keeps 0.4 in the union, while 0.35 is outside it. 'best g >= 0.5' stays unresolved at 8 batches and is read for the contract's path condition (ii) with the BGPRIOR decision after bgprior_align."
+   }
+  },
+  {
+   "id": "gbest_lo_k100",
+   "quantity": "lower end of the 2-SE union of the per-step best gain g, CE arm 2, k=100",
+   "predicted": [
+    0.5,
+    1
+   ],
+   "measured": 0.7,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_grid_ce_a2.log:31",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-051021_BGPRIOR_score_judgement_5326",
+ "head": "79b225c",
+ "time": "2026-12-14T05:16:31",
+ "task": "BGPRIOR"
+}
