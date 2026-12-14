@@ -511,6 +511,8 @@ def import_state(entry, pinned):
     for f in names:
         if not f.endswith(".py"):
             continue
+        if os.path.basename(f) in MACH_BENCH:
+            continue      # machinery: bound by HEAD checks; rev8's own import of the swarm code is not a bench import (rev9)
         for ln, line in enumerate(text[f].splitlines(), 1):
             m = SYSPATH.search(line)
             if not m:
@@ -1326,7 +1328,52 @@ def main(args):
         return ["usage: gate_check.py GATE_ID LABEL -- ARGV... | GATE_ID LABEL --cmdstr 'CMD'"]
     gid, label = args[0], args[1]
     argv = parse_cmd(args[3]) if args[2] == "--cmdstr" else list(args[3:])
+    pt = pipeline_task(gid, label)
+    if pt is not None:
+        return pipeline_check(pt, label, argv)
     return check(gid, label, argv)
+
+
+def pipeline_task(gid, label):
+    """A swarm pipeline task (record with md5 and a signed run spec for LABEL) is gated by its record, not by legacy
+    notes (2026-12-14: e6s_ce, whose signed command calls runq.sh, was refused for a missing legacy active note).
+    None for every legacy gate, which keeps the checks below unchanged."""
+    if not re.match(r"^[A-Za-z0-9][A-Za-z0-9._-]*$", gid or ""):
+        return None
+    sw = os.environ.get("SWARM_SW") or os.path.join(SCRATCH, "hn_logs/swarm")
+    try:
+        t = json.load(open(os.path.join(sw, "tasks", gid + ".json")))
+    except (OSError, ValueError):
+        return None
+    if not t.get("md5") or label not in (t.get("run_specs") or {}) or label not in (t.get("plan") or []):
+        return None
+    return t
+
+
+def pipeline_check(t, label, argv):
+    """Open only if the pipeline's run gate passes, the label has no real exit yet, and LABEL ARGV is exactly what the
+    signed command hands to runq.sh ($SCRATCH read as the fixed SCRATCH)."""
+    os.environ.setdefault("SWARM_REPO", REPO)
+    sys.path.insert(0, os.path.join(REPO, "bs_optimizer/node/swarm"))
+    import pipeline as P
+    probs = list(P.run_gate(t, label))
+    try:
+        done = open(os.path.join(SCRATCH, "hn_logs/node/done.txt")).read()
+    except OSError:
+        done = ""
+    if re.search(r"^%s exit=(?!77 )" % re.escape(label), done, re.M):
+        probs.append("run %s already has an exit line in done.txt" % label)
+    toks = [x.replace("${SCRATCH}", SCRATCH).replace("$SCRATCH", SCRATCH) for x in shlex.split(t["run_specs"][label]["command"])]
+    i = [k for k, x in enumerate(toks) if x == "runq.sh" or x.endswith("/runq.sh")]
+    if len(i) != 1:
+        probs.append("signed command of %s does not call runq.sh exactly once" % label)
+    elif [x for x in toks[:i[0]] if not re.match(r"^(GATE|RUNQ_LOCK)=[A-Za-z0-9._/-]*$", x)]:
+        # rev9 (BENCH.f3 a): runq.sh starts its child under env -i, so any other word before it is lost to the run
+        probs.append("signed command of %s puts %r before runq.sh; only GATE=... or RUNQ_LOCK=... may come first (runq.sh "
+                     "clears the environment)" % (label, [x for x in toks[:i[0]] if not re.match(r"^(GATE|RUNQ_LOCK)=", x)]))
+    elif toks[i[0] + 1:] != [label] + list(argv):
+        probs.append("command differs from the signed run spec: signed %r, got %r" % (toks[i[0] + 1:], [label] + list(argv)))
+    return probs or "pipeline task %s md5 %s run %s" % (t["id"], t["md5"][:8], label)
 
 
 if __name__ == "__main__":
