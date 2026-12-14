@@ -1,0 +1,32 @@
+{
+ "task": "BGPRIOR.u2",
+ "contract_md5": "cdbc12613fcd44261888fa627ec9aae6",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u2.md:17",
+   "problem": "DF88's saved steps_A2.json (arm 1, same steps) logs alpha_t, a fresh-batch reading of the previous step's end-slope sign at every step 2-100 (negative at 3 of 99); not cited. It does not give the split, and BGKSTEP states do not replace the replay.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u2.md:67",
+   "problem": "R_N prediction and R-H0b do not cite DF69/DF74 (order-2 against order-1 line scale on MSE at other states and direction).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u2.md:93",
+   "problem": "The A3 reason is wrong: the end slope is a scale short-or-past reading. TRIGGERS_2026-12-01 section 4(b) has not fired because only 1 uncapped MSE state is short (needs 2), and this run adds none.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u2.md:41",
+   "problem": "The remainder term is named R, the project's symbol for the region of convergence; rename it.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-111112_BGPRIOR.u2_audit_55c3",
+ "head": "8422e1ed",
+ "time": "2026-12-14T11:20:45",
+ "role": "closed"
+}
