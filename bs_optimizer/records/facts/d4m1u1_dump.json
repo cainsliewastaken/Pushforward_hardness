@@ -1,0 +1,13 @@
+{
+ "item": "d4m1u1_dump",
+ "outcome": "not_new",
+ "facts": [],
+ "existing": "DF63",
+ "reason": "Replay of d4_onestep_ce_r26 with a larger array save: arm, contrast, RULE and RESOLVABILITY lines and x_groups/perseq tensors equal r26's; gain arrays shared with dump_u2 are equal; results.json differs only in paths, timing, the gain_dump record and the added inputs targets M, tr_QC, tr_QSigma, which are not readings.",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-050119_D4.m1.u1_fact_5aaf",
+ "head": "763ab69",
+ "time": "2026-12-14T05:22:10",
+ "task": "D4.m1.u1"
+}
