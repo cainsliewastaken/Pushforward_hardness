@@ -1,0 +1,45 @@
+{
+ "task": "LSORD.u3.u1",
+ "contract": "bs_optimizer/theory/inbox/LSORD.u3.u1.md",
+ "decision": {
+  "next": "whether a new paired several-step CE chain (order-1 against order-2 line scale) is queued, or the effect is taken from the saved OH1 v2 runs; taken: no run",
+  "precision": "per seed 5, 6, 7 the sign of the end-loss difference at equal steps and at equal flops, and whether the equal-steps mean is 2 SE from zero over the three seeds",
+  "effort": "small",
+  "effort_why": "no run and no code; the saved result files already hold both readings",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:738"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF50.md:11",
+    "bs_optimizer/knowledge/facts/DF50.md:13",
+    "bs_optimizer/knowledge/facts/DF50.md:17",
+    "bs_optimizer/knowledge/facts/DF95.md:21"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:16",
+    "bs_optimizer/closed/INDEX.md:37"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_OH1_v2_ce/summary.txt",
+ "job": "20261214-105257_LSORD.u3.u1_draft_b730",
+ "head": "af112846",
+ "time": "2026-12-14T10:58:18",
+ "role": "theory"
+}
