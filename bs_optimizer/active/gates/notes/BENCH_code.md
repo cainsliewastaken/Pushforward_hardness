@@ -116,3 +116,21 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_E6S.md | **Stop condition:** the per
 3. e6s.py prints 'E6S OK' into its log, which the wrapper copies to stdout before wc_end. On PROVENANCE CHANGED the output shows 'E6S OK' although the wrapper exits 5; the exit code and the PROVENANCE line are what count.
 
 CODE: PASS
+
+## Range 3bcf0246105d..e5a1b798a82e, code expert fork, job 20261214-022252_NONE_bench_review_5319
+Diff md5 4d3c9a53de47ab1ca02a2fc34fb415f7 (recomputed, matches). One code commit: af2390c (E9R code_r01 install), one new file bench/e9r_rounds.py, no existing bench file changed. The installed file is byte-identical to held/E9R/code_r01 (md5 36cef7cb9dc64849226f6f9b4e9ee940), signed in E9R_code.md. Contract: active/inbox/2026-12-14_E9R.md, md5 137c7da16cf97b1633e34942b2129e7a (recomputed, matches the script's citation). Login node, CPU, 4 threads: `--smoke` of the installed file, exit 0, 'SMOKE_E9R OK', 39 s, output folder removed after; three refusals (existing --out, YDEV=cuda, YLOSS=mse) exit before creating a folder. No GPU run. The real run has not been made (no bso_E9R folder).
+
+QUOTE: bs_optimizer/bench/e9r_rounds.py | if not SMOKE and not abs(f23 / F23_VALUE - 1.0) <= F23_TOL:
+
+### Checked
+- Contract: a1late.py and d1_scale.py functions are taken by ast under md5 pins; P_inf is the SVD of the mean and tangent directions per block and pair with cut 1e-10, smallest kept and largest cut printed; rounds 1, 2, 6, 12, 50, 200; the four deciding rows and the bufonly and control rows; F23 is reproduced before any row; reference, monotonicity, g_sub and control checks stop with exit 9 and no end state; end states (a) and (b) with the 0.5 ratio clause; the four printed keys match the PREDICT metric names.
+- The smoke's records confirm the directly solved span is the installed one (mean and tangent residuals at most 6.3e-15; all reference checks OK). Its F23 value is from a random m and is not read.
+- Refusals before any write: the env, existing-output and device checks precede os.makedirs.
+- Non-finite values: a non-finite F23 value, reference residual, norm, e_r or g_sub residual stops with exit 9 (the comparisons are written so NaN fails); no end state is reached.
+
+### Findings (none blocking)
+1. e9r_rounds.py:375: E9R_M150_RATIO is set to nan when e_6 is exactly 0; the key is then printed and the run ends 'E9R OK'. Not expected to be reachable (e_6 would have to vanish bitwise). Stop on it at the next code change.
+2. e9r_rounds.py:59: an unset YDEV is read as cpu instead of being required; the CPU device is still enforced and the signed RUN line sets no YDEV (noted in E9R_code.md).
+3. e9r_rounds.py:30: the JSON labels string does not name the g_sub stand-in of the Muon rows; the fact from this run has to say it (noted in E9R_code.md).
+
+CODE: PASS
