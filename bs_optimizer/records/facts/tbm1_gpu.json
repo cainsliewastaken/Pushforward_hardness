@@ -1,0 +1,13 @@
+{
+ "item": "tbm1_gpu",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "launch refusal before any computation (exit=3, 'ABORT: not launched by runq.sh on this node (lock owner: )', $SCRATCH/hn_logs/node/tbm1_gpu.log L2); no output directory, no reading, no reusable product",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-064109_Tb.m1_fact_9f5e",
+ "head": "b59dec73",
+ "time": "2026-12-14T06:59:45",
+ "task": "Tb.m1"
+}
