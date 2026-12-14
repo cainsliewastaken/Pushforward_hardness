@@ -1,0 +1,18 @@
+{
+ "task": "P12141142ac",
+ "dir": "held/P12141142ac/code_r01/",
+ "install": [
+  {
+   "file": "p12141142ac_top.py",
+   "to": "bs_optimizer/bench/p12141142ac_top.py"
+  },
+  {
+   "file": "run_p12141142ac.sh",
+   "to": "bs_optimizer/bench/run_p12141142ac.sh"
+  }
+ ],
+ "job": "20261214-122259_P12141142ac_code_201d",
+ "head": "f53c4e5b",
+ "time": "2026-12-14T12:28:16",
+ "role": "code"
+}
