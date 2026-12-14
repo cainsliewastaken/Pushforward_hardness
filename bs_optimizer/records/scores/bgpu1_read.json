@@ -1,0 +1,50 @@
+{
+ "run": "bgpu1_read",
+ "predictions": [
+  {
+   "id": "PREDICT bgpu1_read BGPU1_STATE_MAX",
+   "quantity": "BGPU1_STATE_MAX: largest relative difference of theta_k from the BESTGAIN state over the five states",
+   "predicted": "[0, 1e-6]",
+   "measured": "0",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:18",
+   "hit": true
+  },
+  {
+   "id": "PREDICT bgpu1_read BGPU1_ALPHA_REPRO_MAX",
+   "quantity": "BGPU1_ALPHA_REPRO_MAX: largest relative difference of alpha from DF82 over the five states",
+   "predicted": "[0, 1e-3]",
+   "measured": "0",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:19",
+   "hit": true
+  },
+  {
+   "id": "PREDICT bgpu1_read BGPU1_LINKED_N",
+   "quantity": "number of the five states read 'linked'",
+   "predicted": "[3, 5]",
+   "measured": "5",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:35",
+   "hit": true
+  },
+  {
+   "id": "PREDICT bgpu1_read BGPU1_SIGN_N",
+   "quantity": "number of the five states where sign(alpha) = -sign(cS)",
+   "predicted": "[4, 5]",
+   "measured": "5",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:36",
+   "hit": true
+  },
+  {
+   "id": "contract Predictions, carrier (judgement)",
+   "quantity": "carrier of S at the linked states with alpha < 0",
+   "predicted": "N or C (60%), several (25%), R (15%)",
+   "measured": "N at all four such states (a1 k=60, 100, 300; a2 k=100; also log lines 25, 28, 34)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:22",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-121427_BGPRIOR.u1_score_judgement_3b86",
+ "head": "f663629c",
+ "time": "2026-12-14T12:28:10",
+ "task": "BGPRIOR.u1"
+}
