@@ -1,17 +1,16 @@
 #!/bin/bash
-# P7i2 wrapper r17 (contract active/inbox/2026-11-30_2024_active-admin_P7i2-lag-convergence-why-rev1.7.md, md5 76289b271db12ec39c431925b316feda).
-# r17: k = 400, two labels: t6 (tau 1e-6, L 0/10/5 + detector + L 30; saves d) and t3 (tau 3e-7, L 0/10/5; reads t6's d by md5
-# and writes the final rev-1.7 reading); p7i2.py exit 8 (INVESTIGATE, non-finite) is passed through as exit 8.
-# r16: sources wrap_common.sh (MACHINERY wrap_common v1): every refusal (args, smoke switch, OUT must be new or empty, runq owner,
-# clean tree, repro_ok, contract, pins, smoke dir) runs BEFORE mkdir and the first provenance write (cam fix 2, P7i2_code.md
-# 2383f80); W7SMOKE / P7I2_WRAP_SMOKE is refused when GATE is set (cam S3); repo and bench from this script's own location.
-#   GATE=P7i2 RUNQ_LOCK=<lane lock> YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 YSMOKE=<CPU smoke dir> \
-#       ./runq.sh p7i2_solve_k400_t6 ./run_p7i2.sh t6 <OUT6>
-#   ... ./runq.sh p7i2_solve_k400_t3 ./run_p7i2.sh t3 <OUT3> <OUT6>
-# Smoke (login CPU; PLAN / run-note item p7i2_smoke_cpu, not a RUN line):
+# P7i2 wrapper (contract active/inbox/2026-12-14_P7i2.md, md5 c05bfb437d1fe98536ce62d2a5d1f0bf).
+# Two labels at k = 400: t6 (tau 1e-6, L 0/10/5 + detector + L 30; saves d) and t3 (tau 3e-7, L 0/10/5; reads t6's d by md5 and
+# t6's ladder values, and writes the final reading).  p7i2.py exit 8 (INVESTIGATE, non-finite) is passed through as exit 8.
+# Started by node/swarm/run_task.py (field gate, lane lock, check_repro) in bs_optimizer/bench with GATE=P7i2 and REPRO_LOG;
+# every refusal (args, smoke switch, GATE, OUT must be new or empty, clean tree, repro_ok, contract, pins, smoke dir) runs
+# BEFORE mkdir and the first provenance write (wrap_common.sh).
+#   env YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 YSMOKE=<CPU smoke dir> ./run_p7i2.sh t6 <OUT6>
+#   ... ./run_p7i2.sh t3 <OUT3> <OUT6>
+# Smoke (login CPU):
 #   W7SMOKE=1 YDEV=cpu CUDA_VISIBLE_DEVICES= YLOSS=ce YN=32 YNA=32 YNF=64 Y7K=40 Y7TAUS=1e-3 Y7CAP=400 Y7RECAP=600 Y7POWER=10 \
 #       Y7BUDGET=900 Y7DREF_CAP=600 ./run_p7i2.sh t6 <new OUT6>;   then the same with Y7TAUS=3e-4: ./run_p7i2.sh t3 <new OUT3> <OUT6>
-#   runq and repro_ok are stubbed with printed lines (GPU-only); everything else runs as gated. Ends with P7I2 SMOKE OK.
+#   repro_ok is stubbed with a printed line (GPU-only); everything else runs as gated. Ends with P7I2 SMOKE OK.
 # Exit codes: 2 usage, 3 refusal/abort, 5 provenance changed, 6 p7i2.py or import check failed, 8 INVESTIGATE (non-finite).
 set -u
 [ "${W7SMOKE:-0}" = 1 ] && export P7I2_WRAP_SMOKE=1          # legacy switch name; wrap_common refuses it under GATE
@@ -25,10 +24,11 @@ T6D=""; if [ "$MODE" = t3 ]; then T6D=${3:-}; [ -n "$T6D" ] || { echo "$USAGE"; 
 [ "${YLOSS:-}" = ce ] || { echo "YLOSS must be ce"; exit 2; }
 if [ $SMK = 1 ]; then [ "${YN:-1024}" -le 64 ] || { echo "smoke needs YN <= 64"; exit 2; }
 else [ "$YDEV" = cuda ] || wc_refuse "a gated run needs YDEV=cuda"
+  [ "${GATE:-}" = P7i2 ] || wc_refuse "GATE is '${GATE:-unset}', not P7i2 (runs start only through run_task.py)"
   : "${YSMOKE:?YSMOKE (the CPU smoke directory) must be set}"; fi
 wc_refuse_on_gate YN YNA YNF Y7K Y7LAGS Y7TAUS Y7TOL Y7CAP Y7RECAP Y7REREAD Y7POWER Y7BUDGET Y7DREF_TOL Y7DREF_CAP YCGTOL YCGMAX YBENCH Y7FORCE_NONFINITE Y7LABEL Y7T6
-CONMD5=76289b271db12ec39c431925b316feda
-CONTRACT=bs_optimizer/active/inbox/2026-11-30_2024_active-admin_P7i2-lag-convergence-why-rev1.7.md
+CONMD5=c05bfb437d1fe98536ce62d2a5d1f0bf
+CONTRACT=bs_optimizer/active/inbox/2026-12-14_P7i2.md
 IMG=nersc/pytorch:26.01.01
 SOAPPY=$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py
 YIN150=$SCRATCH/hn_logs/bso_A1s1a_pilot;          RESMD5=b4d0304246309797baa13dc571fe59bc
@@ -41,7 +41,6 @@ WC_FILES="$OWNF repro_ok.sh gate_check.py check_repro.sh a1late.py a1s3_split.py
 WC_SCOPE="bs_optimizer/bench $CONTRACT"
 # ---- refusals: nothing is created or written before wc_begin ----
 wc_check_absent_or_empty "$OUTD"
-wc_check_runq
 wc_check_clean
 wc_check_repro
 wc_check_contract "$CONTRACT" "$CONMD5"
@@ -85,7 +84,7 @@ wc_log "YDEV $YDEV"
 YOUT=$OUTD/out YIN=$YIN150 YRESMD5=$RESMD5 YPIN500=$S500 Y7I2JSON=$I2J Y7LABEL=$MODE Y7T6=${T6D:-} \
   timeout --signal=TERM --kill-after=60 $TLIM shifter --image=$IMG python -u "$CODED/p7i2.py" > "$OUTD/solve.log" 2>&1
 RC=$?; wc_log "p7i2.py exit $RC$([ $RC -eq 124 ] && echo " (hard timeout $TLIM: partial results in out/results.json)")"
-grep -E '^\[.*(REPLAY OK|REPLAY MISMATCH|GBAR OK|GBAR MISMATCH|ABORT|INVESTIGATE|TIMEOUT|READING |LEG |REREAD |d from t6|d: |P7I2 DONE)' "$OUTD/solve.log" | sed 's/^\[[^]]*\] //' | tee -a "$WC_P"
+grep -E '^\[.*(REPLAY OK|REPLAY MISMATCH|GBAR OK|GBAR MISMATCH|ABORT|INVESTIGATE|TIMEOUT|READING |LADDER |LEG |REREAD |d from t6|d: |P7I2 DONE)' "$OUTD/solve.log" | sed 's/^\[[^]]*\] //' | tee -a "$WC_P"
 RC3=0                                                              # import subset check (run_a1late.sh)
 LIST=$(cd "$CODED" && md5sum $(for f in $WC_FILES; do readlink -f $f; done) 2>/dev/null)
 for f in $(grep -h 'import md5 ' "$OUTD"/solve.log 2>/dev/null | sed 's/.*import md5 \([0-9a-f]*\)  \(.*\)$/\1:\2/' | sort -u); do

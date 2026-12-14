@@ -1,31 +1,36 @@
 #!/usr/bin/env python
-"""p7i2.py -- P7i2 rev 1.7 (contract active/inbox/2026-11-30_2024_active-admin_P7i2-lag-convergence-why-rev1.7.md,
-md5 76289b271db12ec39c431925b316feda; CONSOLIDATED ALL_FOUR_PASS, gates/notes/P7i2_active.md).  MEASURE-ONLY, CE, seed 5.
-code_r17 (from installed r16 dc0437bf): the new state k = 400, tau in {1e-6 (primary), 3e-7}, two labels, the pre-registered
-reading rule of rev 1.7.  k = 500 is NOT re-read (the contract fixes K = 400 for a full run).
+"""p7i2.py -- P7i2 (contract active/inbox/2026-12-14_P7i2.md, md5 c05bfb437d1fe98536ce62d2a5d1f0bf).  MEASURE-ONLY, CE, seed 5.
+From installed code_r17: the state, solves, caps, lags, detector and d are unchanged; new are the projection ladder, its
+guard, the saved vectors and the reading rule.  k = 500 is NOT re-read (the contract fixes K = 400 for a full run).
 
 At k = 400 (SOAP CE rate 0.025, seed 5, K 600: the F20 / P7 replay), with gbar = item 2's m-K at k = 400 (results.json
 item2/400: K = 1, batches [400]), for L in the label's lags on theta_{k-L}:
-  (i)   delta = tau * lambda_max(G_{k-L}) (30 power iterations); u_L(delta) = -(G_{k-L} + delta I)^{-1} gbar_L by CG
-        (p7i2_cg.cg_damped), gbar_L = gbar projected for theta_{k-L} (E9, 6 rounds).  Stop: relative residual <= 1e-4;
+  (i)   delta = tau * lambda_max(G_{k-L}) (30 power iterations); u_6(delta) = -(G_{k-L} + delta I)^{-1} gbar_6 by CG
+        (p7i2_cg.cg_damped), gbar_6 = gbar projected for theta_{k-L} (E9, 6 rounds).  Stop: relative residual <= 1e-4;
         caps 5000 at tau = 1e-6 (label t6), 9000 at tau = 3e-7 (label t3); a cap-set leg is unresolved.
   (ii)  label t6: tau = 1e-6, L = 0, 10, 5, then the convergence detector (tol/10, cap 6500, |delta e-hat| <= 0.01) at
         L = 0 and 10, then L = 30.  It saves d (the L = 0 undamped solve to residual 0.05, cap 2000) and records its md5.
         label t3: tau = 3e-7, L = 0, 10, 5 (L = 5 last, W-K3); it reads t6's d by md5 (Y7T6 = t6's OUT dir) and t6's
-        tau = 1e-6 legs from t6's results.json, and writes the final reading.
-  (iii) e-hat(L, tau) of u_L(delta) by E11 in the G_k-norm (a1late.ehat_of) against d; d's bias (e-hat low by ~0.01-0.016)
-        is printed on its own line; f_delta per (L, tau); raw q = f_delta(3e-7)/f_delta(1e-6) per L.
-Reading (rev 1.7, pre-registered; contract "Pre-registered reading rule"):
-  - a tau leg is ADMITTED only if its own baseline e-hat(0, tau) <= 0.05 (and the L = 0 leg is resolved, d converged, and at
-    tau = 1e-6 the L = 0 detector passed);
-  - e-hat(L) is RESOLVED only if the tau = 1e-6 leg is admitted and resolved (tol stop, not cap-set; detector passed where
-    run, L = 0 and 10); a leg cut by the 60-min lane limit is unresolved and not read;
-  - tau-spread (not an error bound) = max(0.05, |e-hat(L, other admitted resolved tau) - e-hat(L, 1e-6)|);
-  - what DERIV receives (F-L1, W16), per resolved L: e-hat(L); its tau-spread (not an error bound); d's bias, listed
-    separately; the CG tolerance 0.01; "numerical/readout, not a sampling interval; no seed or state spread; 1 seed,
-    1 state, preliminary";
-  - 0.2 is printed as a label only (P7 rev 5.1's interim 0.2); [0.184, 0.2) reads "below, within d's bias of 0.2" (W15);
-  - raw q with "class not interpretable at this tau pair" (W14: kappa rho_tau = 0.9 > 0.8); no class name.
+        tau = 1e-6 legs (ladder values included) from t6's results.json, and writes the final reading.
+  (iii) projection ladder, rounds r = 6, 20, 50, 200, with no second CG solve: z_r = gbar_6 - gbar_r lies in
+        null(G_{k-L}), so u_r = u_6 + z_r / delta and its residual is r_6 + G_{k-L} z_r / delta [exact identity].
+        Guard: b_r = ||G_{k-L} z_r|| / (delta ||gbar_r||) (one G_{k-L} product per r = 20, 50, 200); e-hat_r is valid
+        only if b_r <= 1e-4 (the CG tolerance) or z_r is negligible (||z_r|| <= 1e-9 ||gbar_6||, disclosed).
+  (iv)  e-hat_r by E11 in the G_k-norm (a1late.ehat_of: eta* and Phi_1 use gbar_6 at theta_k) against d.
+  Saved per leg in out/tensors/: u_6, gbar_6, gbar_200.
+Reading (contract "Pre-registered reading rule"):
+  - read value: e-hat(L, tau) = e-hat_200; e-hat_6, _20, _50 printed beside it; |e-hat_200 - e-hat_6| printed per leg;
+  - projection admitted at a leg: b_200 and b_50 valid and |e-hat_200 - e-hat_50| <= 0.01;
+  - a tau leg is ADMITTED only if e-hat(0, tau) <= 0.05 (valid), its L = 0 solve is a tol stop, d converged, the 6 -> 50
+    change of gbar at L = 0 is <= 1e-6 of ||gbar||, and at tau = 1e-6 the L = 0 detector passed;
+  - e-hat(L) is RESOLVED only if the tau = 1e-6 leg is admitted, tol-stopped, projection-admitted and passes the detector
+    where run (on the 6-round iterate: it checks CG); a leg cut by the 60-min lane limit is unresolved;
+  - tau-spread (not an error bound) = max(0.05, spread to the other tau leg if that one is admitted and resolved);
+  - raw q = f_delta(3e-7)/f_delta(1e-6) at 6 and 200 rounds, "class not interpretable at this tau pair" (W14);
+  - 0.2 is printed as a label only; [0.184, 0.2) reads "below, within d's bias of 0.2" (W15).
+  Printed, one line per value: READING P7I2_E5 / P7I2_E10 (e-hat_200 at this label's tau, a number only when that leg is
+  admitted, tol-stopped, projection-admitted and detector-passed where run; else "none") and READING P7I2_DPROJ5 / 10
+  (|e-hat_200 - e-hat_6|, a number when the leg is tol-stopped and e-hat_200 is valid; else "none").
 Non-finite values are never rewritten: any non-finite result -> INVESTIGATE, exit 8.
 Labels: 1 seed (5), CE, one state (k = 400), preliminary; u_L(delta) is a stand-in (CHARTER L393).
 Env (required): YOUT YIN YRESMD5 YDEV YLOSS=ce YSEED=5 Y7I2JSON Y7LABEL (t6 | t3); t3 also Y7T6.
@@ -52,7 +57,7 @@ import a1late as P  # noqa: E402  (operator Av, replay, soap_call, make_project,
 import p7i2_cg as C  # noqa: E402
 A, ys, log, RES, F64 = P.A, P.ys, P.log, P.RES, P.F64
 
-CON = "P7i2 rev 1.7 76289b271db12ec39c431925b316feda"
+CON = "P7i2 2026-12-14 c05bfb437d1fe98536ce62d2a5d1f0bf"
 I2MD5 = "31fc66ff91b8599772bb9f80f53b77d4"
 E = A.E
 ints = lambda s: [int(v) for v in s.replace(",", " ").split()]  # noqa: E731
@@ -72,7 +77,9 @@ RECAP = int(E("Y7RECAP", "6500"))
 REREAD = ints(E("Y7REREAD", _DEF["REREAD"]))           # convergence detector at tau = 1e-6, L = 0 and 10 (t6 only; W11)
 NPOW = int(E("Y7POWER", "30"))
 BUDGET = float(E("Y7BUDGET", "3600"))                  # the 60-min lane limit, from the script's start
-ROUNDS = (6, 20, 50)                                   # projection depths [disclosed design constants; a record]
+ROUNDS = (6, 20, 50, 200)                              # projection ladder (contract Method 2); 200 is the read depth
+LADDER = ROUNDS[1:]                                    # read from the 6-round solve by the shift identity
+GUARD_TOL = 1e-4                                       # e-hat_r valid only if b_r <= this (the CG tolerance; contract Method 3)
 DET_TOL = 0.01                                         # convergence detector |delta e-hat| <= 0.01; also the CG tolerance DERIV receives
 LABEL_02 = 0.2                                         # P7 rev 5.1's interim 0.2: a printed LABEL only, nothing reads it (F-K1)
 LABEL_02_BIAS = 0.184                                  # [0.184, 0.2): "below, within d's bias of 0.2" (W15)
@@ -81,8 +88,7 @@ SPREAD_FLOOR = 0.05                                    # tau-spread floor = the 
 D_BIAS = (0.01, 0.016)                                 # d's low bias of e-hat (contract Method 3), printed separately
 TAU_PRIMARY, TAU_SECOND = 1e-6, 3e-7
 REPLAY_TARGET = {400: 2.6399560149}                    # item 2's L_D at k = 400 (item2.log L318; contract Method 1, W-c)
-NS_READ = 0.1                                          # C-T2: f_delta at 20/50 rounds read only if the null-shift bound <= 0.1 f_delta
-NULL_TOL = 1e-6                                        # logged only (C-T2)
+NULL_TOL = 1e-6                                        # admission: 6 -> 50 change of gbar at L = 0, relative to |gbar|
 Z_NEGL = 1e-9                                          # z negligible [disclosed numerical tolerance]
 SEED_POW = 31091                                       # power-iteration start vector [disclosed choice]
 WANT = {"t6": {"K": 400, "LAGS": [0, 10, 5, 30], "TAUS": [1e-6], "TOL": 1e-4, "CAP": 5000, "RECAP": 6500, "REREAD": [0, 10],
@@ -109,7 +115,7 @@ LAB_EHAT = ("e-hat(L, tau) = E11 in the G_k-norm against d = the L = 0 undamped 
 LAB_GUIDE = "tm5's guide bound |delta e-hat| <= eps/(1 - eps), eps = r ||gbar_L|| / (2 sqrt(delta) ||u||_{G_k}): a record, decides nothing"
 LAB_DET = ("convergence detector (W8): the tol/10 re-read is ~0.9x the error at tol under geometric convergence in the "
            "(G_L + delta I)-norm, not a bound in the G_k-norm")
-LAB_W11 = "W11: L = 5 counts as resolved on its tol stop alone (round 4: tol 1e-4 moved e-hat by <= 1e-4 in the toy)"
+LAB_W11 = "W11: L = 5 has no detector re-read; its CG check is its tol stop alone (round 4: tol 1e-4 moved e-hat by <= 1e-4 in the toy)"
 LAB_W10 = ("W10: cap 5000 at 1e-6 is above the k = 500 counts (2324-2693), cap 9000 at 3e-7; the worst-case CG bound is ~8.4e3, so "
            "a cap-set leg is possible and is read as unresolved")
 LAB_READOUT = "numerical/readout, not a sampling interval; no seed or state spread; 1 seed, 1 state, preliminary"
@@ -133,6 +139,29 @@ def gnorm(g):
     return A.norm(g)
 
 
+def ladder_u(u6, g6, gr, delta):
+    """u_r = u_6 + z_r / delta, z_r = gbar_6 - gbar_r: the damped solve on gbar_r, exact when G_{k-L} z_r = 0"""
+    return A.add(u6, A.add(g6, gr, -1.0), 1.0 / delta)
+
+
+def guard(nGz, nz, ng_r, ng6, delta):
+    """b_r = ||G_{k-L} z_r|| / (delta ||gbar_r||): what the identity adds to the relative residual of u_r"""
+    negl = nz <= Z_NEGL * ng6
+    b = nGz / (delta * ng_r)
+    return {"b": b, "z_rel": nz / ng6, "negligible": negl, "valid": bool(negl or b <= GUARD_TOL)}
+
+
+def proj_admit(lad):
+    """projection admitted at a leg: b_200 and b_50 valid and |e-hat_200 - e-hat_50| <= 0.01.  Returns (ok, why_not)."""
+    why = ["b_%s = %.3g > %g" % (r, lad[r]["b"], GUARD_TOL) for r in ("200", "50") if not lad[r]["valid"]]
+    e2, e5 = lad["200"]["e_hat"], lad["50"]["e_hat"]
+    if e2 is None or e5 is None:
+        why.append("e-hat_200 or e-hat_50 not computed")
+    elif not abs(e2 - e5) <= DET_TOL:
+        why.append("|e-hat_200 - e-hat_50| = %.4g > %g" % (abs(e2 - e5), DET_TOL))
+    return not why, why
+
+
 def main():
     import signal
     signal.signal(signal.SIGTERM, A.on_term)
@@ -141,8 +170,8 @@ def main():
     for k_ in ("errata", "contract_rev3_still_signed"):
         RES.pop(k_, None)
     RES["settings"] = dict(HAVE, DREF=list(HAVE["DREF"]), smoke=SMOKE, device=P.DEV, torch=torch.__version__,
-                           ROUNDS=list(ROUNDS), DET_TOL=DET_TOL, LABEL_02=LABEL_02, LABEL_02_BIAS=LABEL_02_BIAS, ADMIT_E0=ADMIT_E0,
-                           SPREAD_FLOOR=SPREAD_FLOOR, D_BIAS=list(D_BIAS), label=LABEL, NULL_TOL=NULL_TOL, NS_READ=NS_READ, Z_NEGL=Z_NEGL, SEED_POW=SEED_POW, seeds={"D": P.SEED_D, "F": P.SEED_F, "A": P.SEED_A})
+                           ROUNDS=list(ROUNDS), GUARD_TOL=GUARD_TOL, DET_TOL=DET_TOL, LABEL_02=LABEL_02, LABEL_02_BIAS=LABEL_02_BIAS, ADMIT_E0=ADMIT_E0,
+                           SPREAD_FLOOR=SPREAD_FLOOR, D_BIAS=list(D_BIAS), label=LABEL, NULL_TOL=NULL_TOL, Z_NEGL=Z_NEGL, SEED_POW=SEED_POW, seeds={"D": P.SEED_D, "F": P.SEED_F, "A": P.SEED_A})
     RES["labels_p7i2"] = {"run": LAB, "e_hat": LAB_EHAT, "guide": LAB_GUIDE, "detector": LAB_DET, "W11": LAB_W11, "W10": LAB_W10,
                            "readout": LAB_READOUT, "d_bias": LAB_DBIAS, "W14": LAB_W14}
     RES["imports_start"] = A.imported_md5s()
@@ -315,28 +344,30 @@ def run():
         rec = {"L": L, "theta": "k-L = %d" % (K - L), "lambda_max": lam, "power_hist_last3": hist[-3:], "power_iterations": NPOW,
                "E9_P_null_gbar_rel": gnorm(A.add(gbar, gp, -1.0)) / gnorm(gbar), "norm_gbar_L": gnorm(gp),
                "power_s": time.time() - t_}
-        # (iv) projection depth: 6 (= gp), 20, 50 rounds; what one more round still removes at 50
-        gr = {6: gp, 20: prj(gbar, rounds=20), 50: prj(gbar, rounds=50)}
+        # projection ladder: gbar_6 (= gp), gbar_20, gbar_50, gbar_200; one G_{k-L} product per z_r for the guard
+        gr = {6: gp}
+        gr.update({r_: prj(gbar, rounds=r_) for r_ in LADDER})
         g51 = prj(gr[50], rounds=1)
+        rel_ = lambda a, b: gnorm(A.add(a, b, -1.0)) / gnorm(gbar)  # noqa: E731
         rec["projection_depth"] = {
-            "sym_null_6_minus_50_rel": gnorm(A.add(gr[6], gr[50], -1.0)) / gnorm(gbar),
-            "sym_null_20_minus_50_rel": gnorm(A.add(gr[20], gr[50], -1.0)) / gnorm(gbar),
-            "one_more_round_at_50_rel": gnorm(A.add(gr[50], g51, -1.0)) / gnorm(gbar),
-            "label": "symmetry-null part of gbar left after r rounds, read as its distance to the 50-round projection "
-                     "(and what a 51st round still removes), relative to |gbar|"}
-        nc = {}
-        for r_ in (20, 50):
+            "sym_null_6_minus_50_rel": rel_(gr[6], gr[50]), "sym_null_20_minus_50_rel": rel_(gr[20], gr[50]),
+            "sym_null_6_minus_200_rel": rel_(gr[6], gr[200]), "sym_null_50_minus_200_rel": rel_(gr[50], gr[200]),
+            "one_more_round_at_50_rel": rel_(gr[50], g51),
+            "label": "distance between the r-round projections of gbar (and what a 51st round still removes), relative to |gbar|; "
+                     "200 rounds is not shown to be the limit [truncation: rounds]"}
+        nz, nGz = {}, {}
+        for r_ in LADDER:
             z = A.add(gr[6], gr[r_], -1.0)
-            nz = gnorm(z)
-            nc[r_] = gnorm(GL(z)) / (lam * nz) if nz > 0 else 0.0
-            nc["z%d_rel" % r_] = nz / gnorm(gp)
-        rec["null_check_G_z_rel"] = nc
-        log("L=%d: lambda_max %.6e (power %d, last %s) E9 %.4g |gbar_L| %.6e; depth 6-50 %.3g 20-50 %.3g 50-51 %.3g; null check "
-            "20 %.3g 50 %.3g [%.0fs]" % (L, lam, NPOW, ["%.6e" % x for x in hist[-3:]], rec["E9_P_null_gbar_rel"], rec["norm_gbar_L"],
-                                         rec["projection_depth"]["sym_null_6_minus_50_rel"],
-                                         rec["projection_depth"]["sym_null_20_minus_50_rel"],
-                                         rec["projection_depth"]["one_more_round_at_50_rel"], nc[20], nc[50], time.time() - t_))
-        per[L] = {"thL": thL, "gp": gp, "gr": gr, "GL": GL, "lam": lam, "rec": rec, "legs": {}, "states": {}, "seqs": {}}
+            nz[r_] = gnorm(z)
+            nGz[r_] = gnorm(GL(z))
+        rec["null_check"] = {str(r_): {"norm_z": nz[r_], "norm_G_z": nGz[r_]} for r_ in LADDER}
+        log("L=%d: lambda_max %.6e (power %d, last %s) E9 %.4g |gbar_L| %.6e; depth 6-50 %.3g 6-200 %.3g 50-200 %.3g 50-51 %.3g "
+            "[%.0fs]" % (L, lam, NPOW, ["%.6e" % x for x in hist[-3:]], rec["E9_P_null_gbar_rel"], rec["norm_gbar_L"],
+                         rec["projection_depth"]["sym_null_6_minus_50_rel"], rec["projection_depth"]["sym_null_6_minus_200_rel"],
+                         rec["projection_depth"]["sym_null_50_minus_200_rel"], rec["projection_depth"]["one_more_round_at_50_rel"],
+                         time.time() - t_))
+        per[L] = {"thL": thL, "gp": gp, "gr": gr, "nz": nz, "nGz": nGz, "GL": GL, "lam": lam, "rec": rec, "legs": {}, "states": {},
+                  "seqs": {}}
         return per[L]
 
     def ehat(u):
@@ -362,23 +393,27 @@ def run():
         eps = inf["residual_true_final"] * pdL["rec"]["norm_gbar_L"] / (2 * math.sqrt(delta) * math.sqrt(uG)) if uG > 0 else None
         rec["guide"] = {"eps": eps, "bound": eps / (1 - eps) if (eps is not None and eps < 1) else None,
                         "label": LAB_GUIDE + " (None: eps >= 1 or u^T G_k u <= 0, no bound)"}
-        if tau == min(TAUS):                                          # (iv) f_delta at 20 and 50 rounds, null-shift identity
-            fr, fb = {}, {}
-            for r_ in (20, 50):
-                ncr = pdL["rec"]["null_check_G_z_rel"]
-                fval = C.f_delta_null_shift(u, delta, pdL["gp"], pdL["gr"][r_])
-                # C-T2: |delta f| <= ||G z||/(delta ||gbar_r||) = (nc/tau) ||z||/||gbar_r||  (tm5 ruling (2))
-                zr = ncr["z%d_rel" % r_] * C.nrm(pdL["gp"]) / C.nrm(pdL["gr"][r_])
-                bnd = (ncr[r_] / tau) * zr
-                fb[r_] = {"f_shift": fval, "bound": bnd, "nc": ncr[r_], "z_over_gbar_r": zr}
-                ok = ncr["z%d_rel" % r_] <= Z_NEGL or (fval is not None and bnd <= NS_READ * fval)
-                fr[r_] = fval if ok else None
-                log("NULLSHIFT %s r=%d: f %.6g bound (nc/tau)|z|/|gbar_r| %.3g (nc %.3g, |z|/|gbar_r| %.3g) -> %s" % (
-                    tag, r_, fval, bnd, ncr[r_], zr, "read" if ok else "not read (bound > %g f)" % NS_READ))
-            rec["f_delta_rounds"] = {"6": rec["f_delta"], "20": fr[20], "50": fr[50], "bounds": fb,
-                                     "rule": "null-shift identity from the 6-round solve (C-T2): read only where the bound "
-                                             "(nc/tau)||z||/||gbar_r|| <= %g f_delta, or ||z|| <= %g ||gbar_L||; else None"
-                                             % (NS_READ, Z_NEGL)}
+        if inf["stop"] != "timeout":                                  # the ladder (before the scoring on F)
+            lad = {"6": {"e_hat": eh.get("e_hat"), "f_delta": rec["f_delta"], "valid": True}}
+            for r_ in LADDER:
+                ur = ladder_u(u, pdL["gp"], pdL["gr"][r_], delta)
+                er = ehat(ur)
+                lad[str(r_)] = dict(guard(pdL["nGz"][r_], pdL["nz"][r_], gnorm(pdL["gr"][r_]), gnorm(pdL["gp"]), delta),
+                                    e_hat=er.get("e_hat"), ehat=er, f_delta=C.f_delta(ur, delta, pdL["gr"][r_]))
+                log("LADDER %s r=%d: e-hat %s f_delta %.4g b %.3g |z|/|gbar_6| %.3g -> %s" % (
+                    tag, r_, lad[str(r_)]["e_hat"], lad[str(r_)]["f_delta"], lad[str(r_)]["b"], lad[str(r_)]["z_rel"],
+                    "valid" if lad[str(r_)]["valid"] else "not valid"))
+            rec["ladder"] = lad
+            rec["projection_admitted"], rec["projection_why_not"] = proj_admit(lad)
+            tdir = os.path.join(os.environ["YOUT"], "tensors")
+            rec["saved"] = {}
+            for nm_, vec in (("u6", u), ("gbar6", pdL["gp"]), ("gbar200", pdL["gr"][200])):
+                name = "p7i2_%s_L%d_tau%g" % (nm_, L, tau)
+                A.save_t(name, vec)
+                fp = os.path.join(tdir, name + ".pt")
+                rec["saved"][nm_] = {"file": fp, "md5": md5f(fp) if os.path.isfile(fp) else None}
+        else:
+            rec["projection_admitted"], rec["projection_why_not"] = False, ["solve cut at the lane limit"]
         # r(L, tau) on F: corner as rev 5.1 (caps 32, 24; refine), paired against L = 0 at the same tau
         if time.time() < DEADLINE and inf["stop"] != "timeout":
             c, sq = P.corner("p7i2 %s" % tag, th, u, S, L0, F0, refine=True, extra={"label": LAB, "L": L, "tau": tau})
@@ -396,7 +431,7 @@ def run():
         rec["seconds"] = time.time() - tl
         pdL["legs"][tau] = rec
         rc = rec.get("r_c32")
-        log("LEG %s: stop %s it %d r_rec %.3g r_true %.3g f_delta %.4g e-hat %s (e %s) guide %s r(F,c32) %s resolved_solve %s [%.0fs]" % (
+        log("LEG %s: stop %s it %d r_rec %.3g r_true %.3g f_delta %.4g e-hat_6 %s (e %s) guide %s r(F,c32) %s resolved_solve %s [%.0fs]" % (
             tag, inf["stop"], inf["iterations"], inf["residual_recursive_final"], inf["residual_true_final"], rec["f_delta"],
             eh.get("e_hat"), eh.get("e"), rec["guide"]["bound"], ("%.4g q05 %.4g q95 %.4g" % (rc["r"], rc["r_q05"], rc["r_q95"])) if rc else None,
             rec["resolved_solve"], rec["seconds"]))
@@ -454,7 +489,8 @@ def run():
 
 
 def _leg_view(lag_rec, tau):
-    """the per-(L, tau) facts the reading needs, from this run's per[] or from t6's results.json lags entry"""
+    """the per-(L, tau) facts the reading needs, from this run's per[] or from t6's results.json lags entry.
+    e_hat is the read value e-hat_200, None unless its guard b_200 is valid."""
     if lag_rec is None:
         return None
     legs = lag_rec.get("legs", {})
@@ -462,8 +498,16 @@ def _leg_view(lag_rec, tau):
     if lg is None:
         return None
     rd = legs.get("reread")
-    return {"e_hat": (lg.get("e_hat") or {}).get("e_hat"), "resolved_solve": bool(lg.get("resolved_solve")),
-            "stop": (lg.get("solve") or {}).get("stop"), "f_delta": lg.get("f_delta"),
+    lad = lg.get("ladder") or {}
+    at = lambda r: lad.get(r) or {}  # noqa: E731
+    depth = (lag_rec.get("rec") or lag_rec).get("projection_depth") or {}
+    return {"e_hat": at("200").get("e_hat") if at("200").get("valid") else None,
+            "e_hat_6": at("6").get("e_hat"), "e_hat_20": at("20").get("e_hat"), "e_hat_50": at("50").get("e_hat"),
+            "valid": {r: at(r).get("valid") for r in ("20", "50", "200")},
+            "f_delta": lg.get("f_delta"), "f_delta_200": at("200").get("f_delta"),
+            "proj_ok": bool(lg.get("projection_admitted")), "proj_why": lg.get("projection_why_not"),
+            "dg_6_50": depth.get("sym_null_6_minus_50_rel"),
+            "resolved_solve": bool(lg.get("resolved_solve")), "stop": (lg.get("solve") or {}).get("stop"),
             "reread": None if rd is None else {"detector_pass": bool(rd.get("detector_pass")), "stop": (rd.get("solve") or {}).get("stop")}}
 
 
@@ -476,7 +520,7 @@ def _label_02(v):
 
 
 def reading_rule(per, d_conv, t6r):
-    """rev 1.7's pre-registered reading rule (contract "Pre-registered reading rule", "What DERIV receives")."""
+    """the contract's pre-registered reading rule; e-hat = e-hat_200 (_leg_view)."""
     if LABEL == "t6":
         tau_p, tau_s = TAUS[0], None
         views = {tau_p: {L: _leg_view(v, tau_p) for L, v in per.items()}}
@@ -490,7 +534,7 @@ def reading_rule(per, d_conv, t6r):
                  tau_s: {L: _leg_view(v, tau_s) for L, v in per.items()}}
         rereads = {L: (v or {}).get("reread") for L, v in views[tau_p].items()}
         det_planned = set(t6r["settings"]["REREAD"])
-    rd = {"tau_primary": tau_p, "tau_second": tau_s, "final": LABEL == "t3", "per_L": {}, "admitted": {}}
+    rd = {"tau_primary": tau_p, "tau_second": tau_s, "final": LABEL == "t3", "per_L": {}, "admitted": {}, "printed": {}}
     for t, vv in views.items():                                       # admission per tau leg (pre-registered)
         why = []
         b0 = vv.get(0)
@@ -502,67 +546,94 @@ def reading_rule(per, d_conv, t6r):
             if not b0["resolved_solve"]:
                 why.append("L = 0 solve %s" % b0["stop"])
             if b0["e_hat"] is None:
-                why.append("e-hat(0, tau) not computed")
-            elif b0["e_hat"] > ADMIT_E0:
+                why.append("e-hat_200(0, tau) not valid or not computed")
+            elif not b0["e_hat"] <= ADMIT_E0:
                 why.append("e-hat(0, tau) = %.4g > %g" % (b0["e_hat"], ADMIT_E0))
+            if b0["dg_6_50"] is None or not b0["dg_6_50"] <= NULL_TOL:
+                why.append("6 -> 50 change of gbar at L = 0 = %s > %g of |gbar|" % (b0["dg_6_50"], NULL_TOL))
             if t == tau_p and 0 in det_planned and not (rereads.get(0) or {}).get("detector_pass"):
                 why.append("L = 0 detector %s" % ("not run" if rereads.get(0) is None else "not passed"))
         rd["admitted"][str(t)] = {"admitted": not why, "e_hat_0": None if b0 is None else b0["e_hat"], "why_not": why}
         log("READING admission tau=%g: %s (e-hat(0, tau) %s)%s" % (t, "admitted" if not why else "not admitted",
                                                                    None if b0 is None else b0["e_hat"], "" if not why else " because %s" % why))
+
+    def leg_why(t, L):
+        """why leg (L, tau = t) is not resolved ([] = resolved)"""
+        p_ = views[t].get(L)
+        why = [] if rd["admitted"][str(t)]["admitted"] else ["tau = %g not admitted" % t]
+        if p_ is None:
+            return why + ["tau = %g leg not run (timeout, unresolved)" % t]
+        if not p_["resolved_solve"]:
+            why.append("tau = %g solve %s" % (t, p_["stop"]))
+        if not p_["proj_ok"]:
+            why.append("tau = %g projection not admitted: %s" % (t, p_["proj_why"]))
+        if t == tau_p and L in det_planned and not (rereads.get(L) or {}).get("detector_pass"):
+            why.append("detector %s at L = %d" % ("not run" if rereads.get(L) is None else "not passed", L))
+        if p_["e_hat"] is None:
+            why.append("e-hat_200 not valid or not computed")
+        return why
+
     lagsL = sorted({L for vv in views.values() for L in vv if L > 0})
-    res_count = {}
+    res_count, why_count = {}, {}
     for L in lagsL:
         p_ = views[tau_p].get(L)
-        why = []
-        if not rd["admitted"][str(tau_p)]["admitted"]:
-            why.append("tau = %g not admitted" % tau_p)
-        if p_ is None:
-            why.append("tau = %g leg not run (timeout, unresolved)" % tau_p)
-        else:
-            if not p_["resolved_solve"]:
-                why.append("tau = %g solve %s" % (tau_p, p_["stop"]))
-            if L in det_planned and not (rereads.get(L) or {}).get("detector_pass"):
-                why.append("detector %s at L = %d" % ("not run" if rereads.get(L) is None else "not passed", L))
-            if p_["e_hat"] is None:
-                why.append("e-hat not computed")
-        val = None if (why or p_ is None) else p_["e_hat"]
+        why = leg_why(tau_p, L)
+        val = None if why else p_["e_hat"]
         spread, others = SPREAD_FLOOR, {}
         if val is not None and tau_s is not None:
             s_ = views[tau_s].get(L)
-            ok_s = rd["admitted"][str(tau_s)]["admitted"] and s_ is not None and s_["resolved_solve"] and s_["e_hat"] is not None
+            ok_s = not leg_why(tau_s, L)
             others[str(tau_s)] = {"used": bool(ok_s), "e_hat": None if s_ is None else s_["e_hat"]}
             if ok_s:
                 spread = max(SPREAD_FLOOR, abs(s_["e_hat"] - val))
-        q = None
+        q = {"6": None, "200": None}
         if tau_s is not None:
             a_, b_ = views[tau_s].get(L), views[tau_p].get(L)
-            if a_ and b_ and a_["resolved_solve"] and b_["resolved_solve"] and a_["f_delta"] and b_["f_delta"]:
-                q = a_["f_delta"] / b_["f_delta"]                     # raw q = f_delta(3e-7) / f_delta(1e-6)
+            if a_ and b_ and a_["resolved_solve"] and b_["resolved_solve"]:
+                for r_, key in (("6", "f_delta"), ("200", "f_delta_200")):
+                    if a_[key] and b_[key]:
+                        q[r_] = a_[key] / b_[key]                     # raw q = f_delta(3e-7) / f_delta(1e-6)
         rec = {"resolved": val is not None, "e_hat": val, "not_resolved_because": why,
+               "e_hat_rounds": None if p_ is None else {"6": p_["e_hat_6"], "20": p_["e_hat_20"], "50": p_["e_hat_50"],
+                                                        "200": p_["e_hat"], "valid": p_["valid"]},
                "tau_spread_not_an_error_bound": spread if val is not None else None, "other_tau_legs": others,
                "d_bias_separate": list(D_BIAS), "cg_tolerance": DET_TOL, "label_0.2": _label_02(val) if val is not None else None,
-               "raw_q": q, "raw_q_label": LAB_W14, "readout_label": LAB_READOUT}
+               "raw_q_6_rounds": q["6"], "raw_q_200_rounds": q["200"], "raw_q_label": LAB_W14, "readout_label": LAB_READOUT}
         rd["per_L"][str(L)] = rec
-        res_count[L] = rec["resolved"]
+        res_count[L], why_count[L] = rec["resolved"], why
         if val is not None:
-            log("READING DERIV RECEIVES L=%d: e-hat %.6g; tau-spread (not an error bound) %.4g; %s; %s%s" % (
-                L, val, spread, _label_02(val), LAB_READOUT, "" if LABEL == "t3" else " [t6 only: tau = 3e-7 leg in t3]"))
+            log("READING THEORY RECEIVES L=%d: e-hat %.6g (rounds 6 %s, 20 %s, 50 %s); tau-spread (not an error bound) %.4g; %s; %s%s" % (
+                L, val, p_["e_hat_6"], p_["e_hat_20"], p_["e_hat_50"], spread, _label_02(val), LAB_READOUT,
+                "" if LABEL == "t3" else " [t6 only: tau = 3e-7 leg in t3]"))
         else:
             log("READING L=%d: unresolved because %s" % (L, why))
-        log("READING raw q L=%d: %s (%s)" % (L, "n/a" if q is None else "%.6g" % q, LAB_W14))
+        for r_ in ("6", "200"):
+            log("READING raw q L=%d at %s rounds: %s (%s)" % (L, r_, "n/a" if q[r_] is None else "%.6g" % q[r_], LAB_W14))
+    # one line per value at this label's tau (the PREDICT keys: the number is the last thing on the line)
+    cur = tau_p if LABEL == "t6" else tau_s
+    fmt = lambda v: "none" if v is None else "%.6g" % v  # noqa: E731
+    for L in (5, 10):
+        p_ = views[cur].get(L)
+        ev = None if leg_why(cur, L) else p_["e_hat"]
+        dp = None
+        if p_ and p_["resolved_solve"] and p_["e_hat"] is not None and p_["e_hat_6"] is not None:
+            dp = abs(p_["e_hat"] - p_["e_hat_6"])
+        rd["printed"][str(L)] = {"tau": cur, "E": ev, "DPROJ": dp}
+        log("READING P7I2_E%d = %s" % (L, fmt(ev)))
+        log("READING P7I2_DPROJ%d = %s" % (L, fmt(dp)))
     log("READING %s" % LAB_DBIAS)
     log("READING CG tolerance %g (|delta e-hat| detector); %s" % (DET_TOL, LAB_READOUT))
     if LABEL == "t3":
         r5, r10 = res_count.get(5, False), res_count.get(10, False)
         if r5 and r10:
-            oc = "resolved at both L = 5 and L = 10: DERIV may carry them as a labelled interim input (What DERIV receives), valued by E11"
+            oc = "resolved at L = 5 and L = 10: the THEORY.md 5.14(e) row carries both values with their tau-spreads"
         elif r5 or r10:
-            oc = "resolved at L = %d only: DERIV carries that L only; the other stays [open]" % (5 if r5 else 10)
+            oc = "resolved at L = %d only: that L only; the other stays [open]" % (5 if r5 else 10)
         else:
-            oc = ("unresolved at both: DERIV keeps refresh L [open]; contract routing text (the theory admin scores): MISS-ROUTED: "
-                  "p7i2_solve_k400_side | no task: a second state where the damped solve at tau in {1e-6, 3e-7} does not resolve "
-                  "e-hat(L) within +-0.05 ...")
+            oc = ("unresolved at both, the row stays [open]; contract routing text (the theory admin scores, taking the cause from "
+                  "the printed reasons L=5 %s, L=10 %s): MISS-ROUTED: p7i2_solve_k400_side | no task: a second state where the damped "
+                  "solve at tau in {1e-6, 3e-7} with a converged projection does not resolve e-hat(L) within +-0.05 shows the cut "
+                  "solve cannot place e-hat(L) on this bench at this cost" % (why_count.get(5), why_count.get(10)))
         rd["outcome"] = oc
         log("READING OUTCOME: %s" % oc)
     return rd

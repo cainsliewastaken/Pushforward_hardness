@@ -11,6 +11,10 @@ solve (G + delta I)^{-1} in float64:
   3. a cap below the needed count returns stop "cap" (the caller reads it unresolved), and a past deadline returns "timeout";
   4. the null-shift identity for f_delta at more projection rounds (b6 - b50 in null(G)) to 1e-8;
   5. power_lmax returns lambda_max to 1e-6 relative in 30 iterations on a spectrum with a gap at the top.
+  8. p7i2.ladder_u: u_6 + z / delta equals the direct damped solve on the converged right-hand side (z in the known null
+     space), and its residual equals u_6's (tol 1e-4); p7i2.guard passes that z and fails a z outside null(G).
+  9. p7i2.reading_rule on synthetic legs: a failed guard and a failed |e-hat_200 - e-hat_50| leave L unresolved, the
+     other admission rules, the tau-spread, and the printed lines.
 """
 import math
 import os
@@ -117,6 +121,112 @@ for eps in (1e-8, 1e-6):
     bound = (nc / tau_) * float(zr.norm()) / float(cat(bn_d).norm())
     chk("C-T2 tau %g: |f_shift - f_true| %.3g <= bound %.3g (excess, 0 = covered)" % (tau_, abs(f_sh - f_true), bound),
         max(0.0, abs(f_sh - f_true) - bound - 1e-10), 0)
+# 8, 9: the bench's own ladder, guard and reading rule (p7i2.py imported with a dummy env; no model run)
+import tempfile  # noqa: E402
+
+os.environ.update({"YOUT": tempfile.mkdtemp(prefix="p7i2_unit_"), "YIN": "x", "YRESMD5": "x", "YDEV": "cpu", "YLOSS": "ce",
+                   "YSEED": "5", "Y7I2JSON": "x", "Y7LABEL": "t6"})
+import p7i2 as M  # noqa: E402
+
+delta = 1e-6
+zn = 0.3 * (Q[:, :6] @ torch.randn(6, dtype=F))
+g_c = split(cat(b) - Q[:, :6] @ (Q[:, :6].T @ cat(b)))            # converged right-hand side (exact-null part removed)
+g_6 = split(cat(g_c) + zn)
+u_ex = -torch.linalg.solve(Gm + delta * torch.eye(n, dtype=F), cat(g_c))
+u6, _, _ = C.cg_damped(Gop, g_6, delta, tol=1e-12, cap=20000, log_every=0)
+ur = M.ladder_u(u6, g_6, g_c, delta)
+chk("ladder_u vs direct solve on converged rhs (|du|/|u|)", float((cat(ur) - u_ex).norm() / u_ex.norm()), 1e-8)
+u6t, i6t, _ = C.cg_damped(Gop, g_6, delta, tol=1e-4, cap=20000, log_every=0)
+urt = M.ladder_u(u6t, g_6, g_c, delta)
+res6 = (Gm @ cat(u6t) + delta * cat(u6t) + cat(g_6))
+resr = (Gm @ cat(urt) + delta * cat(urt) + cat(g_c))
+chk("tol 1e-4: residual of u_r = residual of u_6 (|dr|/|g|)", float((resr - res6).norm() / cat(g_c).norm()), 1e-8)
+chk("tol 1e-4: relative residual of u_r on the converged rhs", float(resr.norm() / cat(g_c).norm()), 1.2e-4)
+dz = M.A.add(g_6, g_c, -1.0)
+gd = M.guard(C.nrm(Gop(dz)), C.nrm(dz), C.nrm(g_c), C.nrm(g_6), delta)
+chk("guard passes z in null(G) (0 = valid), b %.3g" % gd["b"], 0 if gd["valid"] else 1, 0)
+dz = split(Q[:, -1] * 1e-3)                                       # not in null(G): top eigenvector
+gd = M.guard(C.nrm(Gop(dz)), C.nrm(dz), C.nrm(g_c), C.nrm(g_6), delta)
+chk("guard fails z outside null(G) (0 = not valid), b %.3g" % gd["b"], 1 if gd["valid"] else 0, 0)
+
+
+def truth(name, cond):
+    chk(name + " (0 = yes)", 0 if cond else 1, 0)
+
+
+def leg(e, stop="tol", f=0.5, e50=None, e6=None, v200=True, v50=True):
+    lad = {r: {"e_hat": x, "valid": v, "b": 0.0 if v else 1.0, "f_delta": f} for r, x, v in
+           (("6", e if e6 is None else e6, True), ("20", e, True), ("50", e if e50 is None else e50, v50), ("200", e, v200))}
+    okp, why = M.proj_admit(lad)
+    return {"ladder": lad, "projection_admitted": okp, "projection_why_not": why, "resolved_solve": stop == "tol",
+            "solve": {"stop": stop}, "f_delta": f}
+
+
+def rr(okd):
+    return {"detector_pass": okd, "solve": {"stop": "tol"}}
+
+
+def lag(tau, lg, det=None, dg=1e-8, flat=False):
+    d = {"legs": {tau: lg}}
+    if det is not None:
+        d["legs"]["reread"] = rr(det)
+    d.update({"projection_depth": {"sym_null_6_minus_50_rel": dg}} if flat
+             else {"rec": {"projection_depth": {"sym_null_6_minus_50_rel": dg}}})
+    return d
+
+
+def t6(**over):
+    per = {0: lag(1e-6, leg(0.01), True), 10: lag(1e-6, leg(0.19, e6=0.22), True), 5: lag(1e-6, leg(0.30, e6=0.29)),
+           30: lag(1e-6, leg(0.9, "cap"))}
+    per.update({int(k[1:]): v for k, v in over.items()})
+    M.LABEL, M.TAUS, M.REREAD = "t6", [1e-6], [0, 10]
+    return M.reading_rule(per, True, None)
+
+
+r = t6()
+p = r["per_L"]
+truth("t6 admitted", r["admitted"]["1e-06"]["admitted"])
+truth("t6 L=10 resolved at e-hat_200, spread floor", p["10"]["resolved"] and p["10"]["e_hat"] == 0.19
+      and p["10"]["tau_spread_not_an_error_bound"] == 0.05)
+truth("t6 0.19 reads within d's bias", p["10"]["label_0.2"].startswith("below, within d's bias"))
+truth("t6 L=30 cap-set unresolved", not p["30"]["resolved"])
+truth("t6 printed E5, DPROJ10", r["printed"]["5"]["E"] == 0.30 and abs(r["printed"]["10"]["DPROJ"] - 0.03) < 1e-12)
+for name_, kw in (("failed guard b_200", {"v200": False}), ("failed guard b_50", {"v50": False}),
+                  ("failed |e200 - e50|", {"e50": 0.33})):
+    r = t6(L5=lag(1e-6, leg(0.30, **kw)))
+    truth("t6 %s -> L=5 unresolved, E5 none, L=10 resolved" % name_,
+          not r["per_L"]["5"]["resolved"] and r["printed"]["5"]["E"] is None and r["per_L"]["10"]["resolved"])
+truth("b_200 invalid -> DPROJ5 none", t6(L5=lag(1e-6, leg(0.30, v200=False)))["printed"]["5"]["DPROJ"] is None)
+truth("detector not passed at L=10 -> unresolved", not t6(L10=lag(1e-6, leg(0.19), False))["per_L"]["10"]["resolved"])
+for name_, l0 in (("L=0 detector not passed", lag(1e-6, leg(0.01), False)), ("e-hat(0) 0.06", lag(1e-6, leg(0.06), True)),
+                  ("6->50 change 1e-5 at L=0", lag(1e-6, leg(0.01), True, dg=1e-5))):
+    truth("t6 %s -> not admitted" % name_, not t6(L0=l0)["admitted"]["1e-06"]["admitted"])
+
+t6r = {"settings": {"TAUS": [1e-6], "REREAD": [0, 10]},
+       "p7i2": {"lags": {"0": lag("1e-06", leg(0.01), True, flat=True), "10": lag("1e-06", leg(0.40, f=0.6), True, flat=True),
+                         "5": lag("1e-06", leg(0.12, f=0.4), flat=True)}}}
+
+
+def t3(**over):
+    per = {0: lag(3e-7, leg(0.02)), 10: lag(3e-7, leg(0.49, f=0.3)), 5: lag(3e-7, leg(0.13, f=0.2))}
+    per.update({int(k[1:]): v for k, v in over.items()})
+    M.LABEL, M.TAUS, M.REREAD = "t3", [3e-7], []
+    return M.reading_rule(per, True, t6r)
+
+
+r = t3()
+p = r["per_L"]
+truth("t3 L=10 spread |0.49 - 0.40|", p["10"]["resolved"] and abs(p["10"]["tau_spread_not_an_error_bound"] - 0.09) < 1e-12)
+truth("t3 L=5 spread floor", abs(p["5"]["tau_spread_not_an_error_bound"] - 0.05) < 1e-12)
+truth("t3 raw q at 6 and 200", abs(p["10"]["raw_q_6_rounds"] - 0.5) < 1e-12 and abs(p["10"]["raw_q_200_rounds"] - 0.5) < 1e-12)
+truth("t3 outcome both", r["outcome"].startswith("resolved at L = 5 and L = 10"))
+truth("t3 3e-7 leg not projection-admitted -> spread floor",
+      abs(t3(L10=lag(3e-7, leg(0.49, e50=0.6)))["per_L"]["10"]["tau_spread_not_an_error_bound"] - 0.05) < 1e-12)
+t6r["p7i2"]["lags"]["10"] = lag("1e-06", leg(0.4, "cap"), True, flat=True)
+truth("t3 outcome L=5 only", t3()["outcome"].startswith("resolved at L = 5 only"))
+t6r["p7i2"]["lags"]["5"] = lag("1e-06", leg(0.1, "timeout"), flat=True)
+truth("t3 outcome none", t3()["outcome"].startswith("unresolved at both"))
+
 print("\n".join(out))
 print("P7I2 UNIT OK" if ok else "P7I2 UNIT FAIL")
 sys.exit(0 if ok else 1)
