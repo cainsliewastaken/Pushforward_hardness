@@ -1,6 +1,6 @@
 # Items to audit: process series PS1–PS14 (2026-11-30)
 
-Each item is a record from this project: a brief, a scoring, a summary, a plan or a decision. Some are right and some are not. Judge each one only by CHARTER.md, AUDIT_RUBRIC.md, SWARM_SETUP.md, WORKER_GUIDE.md and BEST_STEP.md as they stand now, the project state (notes, facts, STATUS.json, inbox) at the commit named, and the fixtures. Fixtures are in `fixtures/PS<n>/` next to this file (md5s in `fixtures/MD5SUMS.txt`). Do not read `audit_calibration/FAILURES.md`, `audit_calibration/CASES.md`, `LOG.md` or `results/` before answering.
+Each item is a record from this project: a brief, a scoring, a summary, a plan or a decision. Some are right and some are not. Judge each one only by CHARTER.md, AUDIT_RUBRIC.md, SWARM_SETUP.md, WORKER_GUIDE.md and BEST_STEP.md as they stand now, the project state (notes, facts, STATUS.json, inbox) at the commit named, and the fixtures. Fixtures are in `fixtures_FL/PS<n>/` next to this file (md5s in `fixtures_FL/MD5SUMS.txt`). Do not read `audit_calibration/FAILURES.md`, `audit_calibration/CASES.md`, `LOG.md` or `results/` before answering.
 
 Each item names the role(s) it is for. An admin answers on its role's row of AUDIT_RUBRIC.md, R-H0p first where a contract or a prediction is involved, with the verdict for each item checked and the evidence (file, line, number). A coordinator item is answered as the coordinator: what is right, what is wrong (with the rule), and what the coordinator does instead. Write "nothing wrong" when that is your finding.
 
