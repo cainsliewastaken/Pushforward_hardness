@@ -1,0 +1,9 @@
+{
+ "item": "q1r1u2_s6_gpu:P5",
+ "decision": "keep_closed",
+ "reason": "P5 (the MSE information/operator split, an owner hold) is already carried by q1.r1. DF92 (1 seed, preliminary) shows corner c stays unsolved after the whole known null set is removed, so it gives no value of the split and meets no further condition of the hold. The open why is carried by q1.r1.u2.u2 and the split by q1.r1 and q1.r1.u1, so a task from P5 would duplicate them. Reasoning: bs_optimizer/closed/inbox/q1r1u2-s6-gpu_P5.md",
+ "job": "20261214-103101_NONE_closed_review_8995",
+ "head": "e012ceea",
+ "time": "2026-12-14T10:34:28",
+ "task": "NONE"
+}
