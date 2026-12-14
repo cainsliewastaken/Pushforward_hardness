@@ -200,6 +200,12 @@ t = K.load("PX"); K.apply(t, {"ev": "running", "label": "px_a"}); K.save(t)
 rc = run_task.main("PX", "px_a")
 T.ok(rc == 0 and "px_a exit=0" in open(os.path.join(nd, "done.txt")).read() and "1" in open(os.path.join(nd, "px_a.log")).read(), "run_task runs the signed command and writes the done line")
 T.ok(run_task.main("PX", "px_b") == 77 and "refused" in open(os.path.join(nd, "done.txt")).read(), "run_task refuses a run the gate refuses")
+# a CPU run does not wait for a held GPU lane lock (its own cpu lock)
+import fcntl as _fc
+_gl = open(os.path.join(os.path.dirname(os.path.abspath(nd)), "bso_runlock_lane0.flock"), "w"); _fc.flock(_gl, _fc.LOCK_EX)
+os.environ["SWARM_RUN_LIMIT_S"] = "30"; _t0 = time.time()
+T.ok(run_task.main("PX", "px_a") == 0 and time.time() - _t0 < 20, "run_task: a CPU run runs while the GPU lane lock is held")
+_fc.flock(_gl, _fc.LOCK_UN); _gl.close(); del os.environ["SWARM_RUN_LIMIT_S"]
 # the limit covers the command only; a run over it is killed and recorded as exit=124
 t = K.load("PX"); _cmd = t["run_specs"]["px_a"]["command"]; t["run_specs"]["px_a"]["command"] = "sleep 20"; K.save(t)
 os.environ["SWARM_RUN_LIMIT_S"] = "1"; _t0 = time.time()

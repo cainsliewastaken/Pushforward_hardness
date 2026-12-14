@@ -71,8 +71,18 @@ def main():
             r = json.load(open(f))
         except ValueError:
             continue
-        if r.get("launched") and not r.get("ended") and NOW - r["launched"] > float(r.get("minutes") or 60) * 60 * 2:
-            probs.append("RUN %s launched %.0f min ago (limit %s min), no end recorded" % (os.path.basename(f)[:-5], (NOW - r["launched"]) / 60, r.get("minutes")))
+        lab = os.path.basename(f)[:-5]
+        if not r.get("launched") or r.get("ended"):
+            continue
+        nd = os.path.join(os.environ.get("SCRATCH", ""), "hn_logs/node")
+        st = [os.path.getmtime(p) for p in (os.path.join(nd, lab + "_repro.log"), os.path.join(nd, lab + ".log")) if os.path.exists(p)]
+        if not st:      # run_task has not got its lane lock yet: queued, not overdue (2026-12-14)
+            if NOW - r["launched"] > 3 * 3600:
+                probs.append("RUN %s queued for its lane %.0f min (no log yet)" % (lab, (NOW - r["launched"]) / 60))
+            continue
+        t0 = min(st) if os.path.exists(os.path.join(nd, lab + ".log")) else max(st)
+        if NOW - t0 > float(r.get("minutes") or 60) * 60 * 2:
+            probs.append("RUN %s started %.0f min ago (limit %s min), no end recorded" % (lab, (NOW - t0) / 60, r.get("minutes")))
     for d in glob.glob(C.p("drivers", "*.log")):
         if not os.path.exists(d + ".done"):
             last = open(d).read().strip().split("\n")[-1:]

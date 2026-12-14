@@ -84,7 +84,10 @@ def main(tid, label):
         return end(77, "gate refused: " + "; ".join(probs))
     spec = t["run_specs"][label]
     # next to the node dir: $SCRATCH/hn_logs live; a test's own dir in tests (2026-12-14: the suite waited on a live lock)
-    lk = open(os.path.join(os.path.dirname(os.path.abspath(node)), "bso_runlock_lane%d.flock" % int(spec.get("lane", 0))), "w")
+    # CPU runs take their own lock: they need no GPU lane (2026-12-14: three 1-5 min CPU smokes on login05 waited behind
+    # five GPU runs on login13 for the one lane-0 lock)
+    lname = "bso_runlock_cpu.flock" if spec.get("where") == "cpu" else "bso_runlock_lane%d.flock" % int(spec.get("lane", 0))
+    lk = open(os.path.join(os.path.dirname(os.path.abspath(node)), lname), "w")
     fcntl.flock(lk, fcntl.LOCK_EX)
     bench = os.path.join(C.bso(), "bench")
     env = {"PATH": "/usr/bin:/bin", "HOME": os.path.expanduser("~"), "SCRATCH": C.SCRATCH, "LANG": "C.UTF-8",
