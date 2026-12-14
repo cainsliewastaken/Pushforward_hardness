@@ -221,3 +221,34 @@ QUOTE: bs_optimizer/knowledge/facts/DF82.md | | a1 k60 | −0.556515 | 0.0638 |
 QUOTE: bs_optimizer/knowledge/facts/DF82.md | | a1 k100 | −1.20842 | 0.052 |
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
+
+## Rev 8, knowledge row (knowledge dispatcher fork, job 20261214-123927_BGKSTEP_audit_403c)
+HEAD: c89d9a23
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 7b4e9b6344804ae17bf3e20849637414
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+
+RULINGS: (the two the knowledge items touch)
+- BEST_STEP.md L9: "The only cap is the edge of R." Obeyed: cap-set steps are labelled "cap-set", never "inside R".
+- BEST_STEP.md L191: "Anything about more than one step or about the final loss." Obeyed: the trajectories are read as fact-based measurements.
+
+### R-H0b (first): PARTLY_MEASURED
+Both rev 7 findings are answered. R-H0b and Lookups cite DF79, DF82, DF97, DF105, DF108 and DF88; "none is measured yet" is gone; the readouts already known are listed and marked as not predictions; CE's path and indeterminate rows are excluded by DF82 and the CE modal row is recorded as known and not scored.
+Numbers of the new "Known readouts" and "Decision" text checked against DF82 (alpha at a1/a2 k60, k100; free minus same; same minus family; the 0.1 contrasts) and DF97 (alpha 51.325, SE 1.53): all agree, with the arm naming (contract A1 = OH1 v4 arm 2, A2 = arm 1) applied correctly. The row 5 inference (two resolved alpha < 0 at A2 against at most 1 allowed) follows.
+Checked against what knowledge/ and the run log gained since rev 7's audit (50895f22): DF108-DF111 and the two theory submissions in knowledge/inbox/. None holds a trajectory under a greedy or free-sign rule, an A3 reading, or an A1/A2 readout at a cadence step listed as not measured. bgpu1_read (BGPRIOR.u1, done, no fact yet) reads states at k = 60, 100, 300 only, so it adds no cadence point. No bgkstep_ce_run2 or ce_read folder exists.
+
+### Row
+- R-H0b PASS.
+- R-H0b+ PASS: no quantity the design estimates contradicts a measured value in knowledge/.
+- R-H2 PASS; R-H11 PASS (seed 5, preliminary); R-H12 PASS (reused numbers tied to DF facts); R-H14 PASS (no directory move; new content version).
+- R-H15 PASS: SUMMARY's R14 bullet keeps the several-step part COVERED: BGKSTEP.
+- R-S1 PASS. R-S2 PASS.
+
+### Wording, not blocking
+- L191 says A1's MSE k = 100 grid and alignment have not run. bgprior_grid_mse_a2 started during this audit (bso_BGPRIOR/grid_mse_a2_wrap/grid.log); it and bgprior_align_mse_a2 are BGPRIOR's planned products at A1's t = 100 state, one of bgkstep_mse_read_a1's states. Name them as shared and print their values beside the label's, as for DF82 and DF97.
+Knowledge-side upkeep, not a contract finding: the ASSETS planned rows for BGKSTEP's CE labels still name rev 1's folders (ce_run/, ce_read/); the run is bgkstep_ce_run2.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | it is recorded as known and is not scored as a prediction
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | its grid and alignment have not run
+QUOTE: bs_optimizer/knowledge/facts/DF82.md | | a1 k60 | −0.556515 | 0.0638 |
+R-H0b: PARTLY_MEASURED
+ROW: PASS
