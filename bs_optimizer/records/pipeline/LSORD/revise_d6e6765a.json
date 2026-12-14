@@ -1,0 +1,96 @@
+{
+ "task": "LSORD",
+ "contract": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md",
+ "decision": {
+  "next": "whether designs keep the order-1 line scale or raise it to order 2 (or 4, 8), by Proposition 5.13's test",
+  "precision": "per state, the sign at 2 SE of Delta_k - (1+delta_k)*Delta_1, both on line arms",
+  "effort": "medium",
+  "effort_why": "one new harness script and its code audit; about 45 minutes of login-node GPU, no allocation",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:584",
+    "bs_optimizer/theory/THEORY.md:711",
+    "bs_optimizer/theory/THEORY.md:175"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/INDEX.md:97",
+    "bs_optimizer/knowledge/INDEX.md:98",
+    "bs_optimizer/knowledge/INDEX.md:72"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:16"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "lsord_smoke",
+   "command": "env CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=8 bash run_lsord.sh smoke",
+   "minutes": 5,
+   "mem_mib": 8000,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "lsord_mse",
+   "command": "bash run_lsord.sh mse",
+   "minutes": 25,
+   "mem_mib": 6000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "lsord_ce",
+   "command": "bash run_lsord.sh ce",
+   "minutes": 20,
+   "mem_mib": 6000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:29"
+  },
+  {
+   "finding": "closed.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:43"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:43"
+  },
+  {
+   "finding": "knowledge.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:30"
+  },
+  {
+   "finding": "theory.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:43"
+  },
+  {
+   "finding": "theory.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:30"
+  }
+ ],
+ "job": "20261214-004120_LSORD_revise_046d",
+ "head": "c10efe6",
+ "time": "2026-12-14T00:43:23",
+ "role": "active"
+}
