@@ -1,0 +1,26 @@
+{
+ "task": "D1",
+ "contract_md5": "41ee190f68f8c6aa795a3842546ca5af",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md:27",
+   "problem": "R-H6, wording. The 1e-4 nat floor on D_n is cited as part of E12 (d). theory/THEORY.md section 8(d) now has no default floor: a contract that still prints one labels it as a placeholder with no measured basis, prints the verdict without it, and reads a differing state as indeterminate. The branch of rule (1) is the same either way.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md:122",
+   "problem": "R-H2b/theory consistency, wording. A non-finite loss is labelled 'left R or unclassified' and gets INVESTIGATE only for a scale at most half of rho_hat_32. Under THEORY.md Theorem 6.1 it is an arithmetic bug on this bench at any finite real step. The installed code already denies the pass line on every stop marker, so only the label is wrong.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md:18",
+   "problem": "R-H1, wording. eta*_B and eta*_m use the unprojected m^Mu as numerator, a self-projection reading (THEORY.md section 2.8; DF10). Label both arms as self-projection stand-ins and, if the code is touched anyway, print the share of the numerator on the known null directions.",
+   "must": false
+  }
+ ],
+ "job": "20261213-204308_D1_audit_40dc",
+ "head": "3db1f43",
+ "time": "2026-12-13T23:28:37",
+ "role": "theory"
+}
