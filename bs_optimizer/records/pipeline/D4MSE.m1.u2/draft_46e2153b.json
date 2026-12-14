@@ -1,0 +1,41 @@
+{
+ "task": "D4MSE.m1.u2",
+ "contract": "bs_optimizer/theory/inbox/D4MSE.m1.u2.md",
+ "decision": {
+  "next": "the scale at which a gain arm is stepped in the next squared-error comparison, and which scale a squared-error step-scale estimator has to target (the batch steps' line scale s_b or their mean direction's c*)",
+  "precision": "sign of the Phi_1 contrast c* against c at the four states from the identity, and whether it equals the sign of the saved real-loss contrast A2 - A1",
+  "effort": "small",
+  "effort_why": "arithmetic on one saved results.json, seconds on a login node, no run or code change",
+  "at": 7
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:518"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF80.md:38",
+    "bs_optimizer/knowledge/facts/DF64.md:34",
+    "bs_optimizer/active/inbox/2026-12-14_D4MSE.m1.md:27"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_D4/onestep_mse_r1/results.json",
+ "job": "20261214-054124_D4MSE.m1.u2_draft_ba84",
+ "head": "5c8514b6",
+ "time": "2026-12-14T05:49:53",
+ "role": "theory"
+}
