@@ -312,6 +312,12 @@ _ct = K.new("PCF"); _ct.update(code=True, needed=list(_ct["needed"]) + ["code"],
 P._contract(_ct, {"contract": mr, "runs": [dict(RA, label="pcf_a")], "needs_code": False}, {"id": "t-pcf", "kind": "draft"})
 T.ok(_ct["code"] is False and "code" not in _ct["needed"], "a text with needs_code false clears an earlier code flag (%s %s)" % (_ct["code"], _ct["needed"]))
 T.ok(_ct["blocked_on"] == ["other"] and _ct["run_requires"] == [{"task": "Z"}], "a new text ends until-revise blockers and holds")
+# an experiment answered by a saved output (no_run, no specs) is audited, not sent back for run specs (CAPEST 12-14)
+_nr = K.new("NRX"); _nr.update(state="DRAFTED", kind="experiment", contract="bs_optimizer/active/inbox/PCP.md", md5="f" * 32, run_specs={},
+                               no_run="$SCRATCH/x/summary.log", blocked_on=[]); K.save(_nr)
+_o = []; P.rows(_o, set())
+T.ok(any(r[1].startswith("PIPE-audit-NRX-") for r in _o) and not any(r[1] == "PIPE-runs-NRX" for r in _o), "no_run contract goes to audit (%s)" % [r[1] for r in _o if "NRX" in r[1]])
+K.load("NRX"); _nr["state"] = "CLOSED"; K.save(_nr)
 # BENCH.f3 (b): only GATE= / RUNQ_LOCK= before runq.sh
 _ok = dict(RA, label="rq_a", command="GATE=X ./runq.sh rq_a env YDEV=cuda ./run.sh")
 _bad = dict(RA, label="rq_b", command="YDEV=cuda GATE=X ./runq.sh rq_b ./run.sh")

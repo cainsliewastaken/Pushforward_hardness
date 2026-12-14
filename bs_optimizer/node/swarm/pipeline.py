@@ -345,7 +345,7 @@ def rows(out, by_src):
                 out.append(("coordinator", "PIPE-contract-%s" % tid, "task %s is %s with no contract path or md5 in its "
                             "record: name the contract file" % (tid, st), "SW/tasks/%s.json" % tid))
             continue
-        if st == "DRAFTED" and t.get("kind", "experiment") == "experiment" and not t.get("run_specs"):
+        if st == "DRAFTED" and t.get("kind", "experiment") == "experiment" and not t.get("run_specs") and not t.get("no_run"):
             # a contract from before the record format names no runs: its author adds them before any audit
             if "records:revise:%s:%s" % (tid, t["md5"]) not in by_src:
                 out.append((author(t), "PIPE-runs-%s" % tid, "task %s: experiment contract with no run specs" % tid, t["contract"]))
