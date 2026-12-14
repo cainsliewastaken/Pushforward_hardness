@@ -1,0 +1,13 @@
+{
+ "item": "lsord_smoke",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "CPU smoke of contract L75 (1 seed, state k=60, 2 batches, F 64): exit 0, LSORD RUN OK, checks E1-E3 only and no verdict (node/lsord_smoke.log L61); scored held with cell check (LSORD_theory.md L83); the smoke outputs under bso_LSORD are not reusable products; the measurements belong to lsord_mse and lsord_ce",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-023352_LSORD_fact_ffea",
+ "head": "0f4d18a",
+ "time": "2026-12-14T02:40:11",
+ "task": "LSORD"
+}
