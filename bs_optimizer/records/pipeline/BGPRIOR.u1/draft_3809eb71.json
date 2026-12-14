@@ -1,0 +1,59 @@
+{
+ "task": "BGPRIOR.u1",
+ "contract": "bs_optimizer/theory/inbox/BGPRIOR.u1.md",
+ "decision": {
+  "next": "Which design item on the carried prior is studied next: the previous step's scale (slope estimate, curvature estimate, order or cap), or the prior's direction moving away from the previous step (the operator's average, the basis, the transport); D4, D6 and DERIV S2 read it",
+  "precision": "per state, one term carrying more than half of the previous step's end slope on F, or 'several'; the link between alpha and that slope to a factor of 2; the slope resolved at 2 SE",
+  "effort": "small",
+  "effort_why": "one replay of the two arms with the existing state saver (412 s + 110 s measured), one short read script and one wrapper, login-node GPU, no allocation",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:675",
+    "bs_optimizer/theory/THEORY.md:138"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF82.md:8",
+    "bs_optimizer/records/facts/bgprior_align.json:85"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:30"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "bgpu1_replay",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 ./run_bgpu1.sh replay /pscratch/sd/c/cainslie/hn_logs/bso_BGPRIOR_u1",
+   "minutes": 15,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgpu1_read",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 ./run_bgpu1.sh read /pscratch/sd/c/cainslie/hn_logs/bso_BGPRIOR_u1",
+   "minutes": 8,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-055725_BGPRIOR.u1_draft_d6e8",
+ "head": "dfd73312",
+ "time": "2026-12-14T06:05:31",
+ "role": "theory"
+}
