@@ -535,3 +535,32 @@ SCORED: p7i2_solve_k400_t6 | the run's decision item: ê(L) resolved at L = 5, 1
 Cause (estimator). z_r = ḡ_6 − ḡ_r lies in null(G_{k−L}), not in general in null(G_k). So u_r − u_6 = z_r/δ [exact] carries G_k energy at L > 0, divided by δ = 1e-6·λ_max: at L = 5, |z_200|/|ḡ_6| = 0.0039, |z_200/δ| about 1.4e3 against |d| = 2.1e3. At L = 0, z_r is in null(G_k) and ê is the same at r = 6 to 200 (L53-L55), as this requires. My audit's "200 rounds leaves about 1%" (one rate, from ḡ's change at k = 500) and the f_δ reading of 5-19% did not see this amplification. ê_r fell at every rung; no limit and no bound is claimed from that.
 Consequences. (1) The pre-written MISS-ROUTED (contract Outcomes) is conditioned on a converged projection and on both τ; neither holds, so it does not apply. (2) t3 cannot resolve ê(L): resolution needs the τ = 1e-6 leg admitted. (3) DF5's k = 500 values (ê = 0.125 / 0.555 / 0.930) are 6-round values; at k = 400 the 6-round value exceeds the 200-round one by 0.36 at L = 5, so they are not to be read as ê(L). (4) No THEORY.md statement is contradicted; §2.5 and §2.8 are as written, and the lag row of §5.14(e) stays open.
 MISS-ROUTED: p7i2_solve_k400_t6 | one task from this score's record: ê(L) with a direct orthogonal projection onto range(G_{k−L}) in place of alternating rounds (saved u_6, ḡ_6, ḡ_200 per leg), before any further lag run
+
+# P7i2: theory audit of the closing revision (dispatcher fork of the theory expert, job 20261214-050422_P7i2_audit_ae4f, HEAD 2100031)
+Contract: bs_optimizer/active/inbox/2026-12-14_P7i2.md, contract_md5 3dfcbaa937eabfc0fa1ad187d702808d (md5sum checked). Scored on the whole contract. No signature line: the verdict goes in the job's record.
+
+## RULINGS (verbatim, best_step/BEST_STEP.md)
+- L21 (§1): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: δ = τ·λ_max and the projection rounds are labelled truncations of a stand-in solve.
+- L22: the kernel is the one at the end of the step. u_L is a labelled lagged-kernel stand-in; nothing is called the best step.
+- L191 (§8): "Anything about more than one step or about the final loss." Not touched.
+
+DECISION: from this task THEORY.md §5.14(e)'s row "value of an operator lag L" stays [open]; the ê(L) reading passes to P7i2.m1.
+
+VERDICT: PASS (no must finding; three non-blocking notes)
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_P7i2.md | 200-round values are neither limits nor bounds.
+QUOTE: bs_optimizer/theory/THEORY.md | | value of an operator lag $L$ | open |
+
+## Checks
+- R-H1b (ladder and guard, the trace owed since the contract audit). bench/p7i2.py at 85244040, unchanged at HEAD (git diff empty). u_r = u_6 + (ḡ_6 − ḡ_r)/δ (L142-L144): (G+δ)u_r = −ḡ_r + r_6 + Gz_r/δ [exact]. b_r = ‖Gz_r‖/(δ‖ḡ_r‖), valid if b_r ≤ 1e-4 or z_r negligible (L147-L151). Projection admission |ê_200 − ê_50| ≤ 0.01 with both valid (L154-L156). η* and Φ₁ use ḡ_6 at θ_k (L19 header; a1late.ehat_of L1348-L1358). Agrees with Method 2-4 and the reading rule. PASS.
+- Result section. The ê ladders and the differences 0.095, 0.059 equal DF72's table. Unresolved at L = 5, 10, 30 follows from the pre-registered admission rule. git log 85244040..3d5dd19 -- bench lists exactly the four named commits; their net diff touches d4_gain_split.py, d4_onestep.py, e9ru1_mem.py, none in WC_FILES (run_p7i2.sh L40).
+- Not rerunning: the same method with the same rounds reproduces an unadmitted ladder, and τ = 3e-7 cannot admit the τ = 1e-6 leg. The cause (z_r in null(G_{k−L}), not in null(G_k), divided by δ) is as scored above; P7i2.m1 is the one routed task.
+- THEORY.md cites L173 and L765 point at the §2.5 sentence and the §5.14(e) lag row.
+
+## R rows
+R-H0p PASS: no theory object is a design choice; unadmitted values are read as neither limits nor bounds; the lag avenue is not closed. R-H0a PARTLY_ANSWERED as stated. R-H00 PASS (no run, small; the row stays [open]). R-H1, R-H1b PASS. R-H2 N/A. R-H2a PASS: the saved legs show the rounds do not meet the precision and m1 takes the direct projector. R-H2b PASS: scored (p7i2_solve_k400_t6), cause ruled as estimator. R-H3 PASS. R-H6 PASS: L = 10 is an interim fallback, labelled not derived. R-H7 PASS. R-H8 N/A (no run). R-H11 PASS: 1 seed, 1 state, preliminary. R-H14 PASS.
+
+## Non-blocking notes
+1. Decision, "and so whether the next operator-class candidate may reuse an operator": no value of ê decides reuse (noisy δΔ*, Proposition 5.11), as P7i2.m1 says. Nothing is decided from this task.
+2. The "Why question" paragraph still reads as of rev 1.7 ("never ran", "no longer starts"); the header and Result give the present state.
+3. P7's revive condition fires on DONE without an ê(L); the contract says so, and P7 keeps L = 10 labelled not derived.
