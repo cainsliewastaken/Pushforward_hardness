@@ -346,3 +346,17 @@ The two relabel requests: theory's L208 and knowledge's L44 and L45 are not rela
 
 FOLLOW-UP: 20261214-013742_Tb_followup_e644 -> answered: bs_optimizer/active/gates/notes/Tb_code.md
 FOLLOW-UP: 20261214-013841_Tb_followup_3cd3 -> answered: bs_optimizer/active/gates/notes/Tb_code.md
+
+## gate_check rev7 delta review (fork of the code expert, job 20261214-015617_Tb_followup_7730)
+
+Reviewed: commit 792d797 (branch swarm-cost-fix), bench/gate_check.py only; diff $SCRATCH/hn_logs/held/review/gate_check_rev7b.diff, md5 78fb52a5. Its changed lines are the same as `git diff HEAD 792d797` on that file (HEAD 6c28d53), and `git apply --check` passes there. Against the tested h/gc_fix.py only two comments differ. The comment above the loop now states the rev7 exception.
+
+Method: installed and 792d797 gates run in new clones under $SCRATCH/hn_logs/held/review/rev7b_e2e_1774986/ (login node, CPU): h/e2e.py at 36ad9d9 (Tb's notes, K1-K13, A1-A3, T1), and task mode plus the RUN labels of Tb_active.md at 36ad9d9 and at 68a2d80.
+
+- K11 (never-committed path, then a counted quote) now refuses. This was the defect.
+- Removed-file cases are as before: K1, K3, K4, K10 and T1 pass with the warning; K2, K5, K6, K9 refuse. K7, K8, K12, K13 refuse. A1 and A2 (invented bench path) refuse; A3 (outside the role's set) passes as under the installed gate's rule.
+- A failing `git rev-list` prints nothing, so the branch is not taken and the quote refuses (by reading the code; not run).
+- Tb, task mode and all six RUN labels (tb_smoke_ce, tb_smoke_mse, tb_ce, tb_mse, tb_ce_k300, tb_mse_k300), at both commits: installed gate refuses, 792d797 passes.
+- gate_check.py is not in Tb's USES, so the install does not stale the CODE signature.
+
+GATE-REV7: PASS
