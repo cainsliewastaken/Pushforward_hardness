@@ -1,0 +1,22 @@
+{
+ "task": "BGKSTEP.u1",
+ "contract_md5": "7ea44bf55e87b01b07436ca34b33f181",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:56",
+   "problem": "The two holds (CE: R10 under C1-C3; MSE: T1-T4) need a closed/INDEX.md line when the closed role merges this; 'Done means' names only the note and the knowledge cover as the record.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:38",
+   "problem": "The MSE bullet cites DF24's k = 300 and 500 readings but does not name msegap_B's sign turn between k = 100 and 300 (R14, REQUESTED); T1-T4 should be read as carrying it.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-062126_BGKSTEP.u1_audit_9897",
+ "head": "04358232",
+ "time": "2026-12-14T06:34:11",
+ "role": "closed"
+}
