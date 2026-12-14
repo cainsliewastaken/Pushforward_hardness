@@ -298,3 +298,40 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=P7 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0c
 ROW: PASS
 SIGN gate=P7 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+---
+# P7 closing contract (decided from saved output, no run) — closed audit, dispatcher fork, job 20261214-055230_P7_audit_9471, HEAD dbbe9abb, 2026-12-14
+Contract: bs_optimizer/active/inbox/2026-12-14_P7.md, md5 8da77736c8b4d5f7f617f996b20be970 (checked). 
+
+RULINGS: (BEST_STEP.md, the two the contract touches)
+- L22: - Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step.
+- L191: - Anything about more than one step or about the final loss.
+- L22: OBEYED. Every lagged or current operator in the contract is a labelled stand-in (L16, L39). L191: OBEYED. One-step readings and per-step flop counts only; no end-loss claim.
+
+### R-H0p (whole contract): PASS
+The options are "P7 gets a run" or "P7 ends from saved output". Neither makes a claim about R, the cap or the best step, and no optimizer is a bar (L3, L16). Withdrawing L = 10 removes a stand-in's reading from the design inputs; it sets no new L (L39).
+
+### Already tried (R-H0c first): NOT_DONE_BEFORE
+No closed or held entry decides P7 from these outputs. No run is asked for, so nothing is repeated. closed/INDEX.md L27: P7 on hold, revived when P7i2 reaches DONE. The swarm task record has P7i2 DONE (signed no-run contract 3dfcbaa9, DF72) and P7 HELD -> PROPOSED on that trigger, so the hold's condition is met. (STATUS.json's P7i2 entry still says running; it is stale.) The closed review of p7i2_solve_k400_t6 asked that P7i2 DONE not be read as settling item 2: the contract says item 2's L is not read (L25) and leaves ê(L) to P7i2.m1 (RUNNING) and P7i2.u2.
+
+### Row
+- R-H9: PASS. This ends a task from saved output; it closes no direction. Items 1 and 3 are scored measurements (DF41, DF43; 1 seed, preliminary). Item 2's remainder is narrow: a lag of the matrix-free full Gauss–Newton solve saves no product (a count, not a negative run), so it needs no seeds. Reuse of a separately built operator stays open (L28-L37, L46) with a stated trigger. No §8 closure and no owner approval is owed for that. Precedent for the index line: rows Tb and RUN.u3 ("not a research closure").
+- R-H14: PASS. Record history: HELD (owner review, prompt 64) -> PROPOSED (trigger) -> DRAFTED. New since the hold: DF72, P7i2 DONE, and the §5.11b counts. Not a loop.
+- R-H5: PASS. Decision, Needed? and Lookups are present. No new run. Facts are cited and reused; DF5's iteration counts, DF41's drift and horizon, DF43's K = 1, F20's 0.0193 / 0.0028 and the three results.json md5s check. The §-line citations are right at 2e92ddc4.
+- Follow-up of every gap: ê(L) -> P7i2.m1, P7i2.u2. Reused structured operator -> O3-a with the L46 trigger, which also covers the 11-30 revive condition (a design reusing a lagged operator or needing L). Seen against fresh batches -> R21 (held, TRIGGER label bgprior_align exists). Squared-error split -> q1.r1. Drift with and without transport -> O2-d (theory's open row). Lag of SOAP's own statistics (P7i2's left-open) -> the L46 "reuses an operator built at earlier steps" trigger. No gap is dropped.
+- R-H1: PASS for the closed row. Lagged operators are named stand-ins; the F20 split is labelled a readout.
+- R-H3: PASS. Point 3 is labelled a count on bench shapes; no truncation is read as the target.
+- R-H4: N/A (no optimizer comparison).
+- R-H11: PASS. L3: every number is 1 seed, preliminary, one-step.
+
+### Wording (non-blocking)
+- W1 (L7): "it was never measured" overstates. L = 10 is rev 3 item 2's reading under e(L) < 0.2 at k = 500 and 550 from unconverged CG-250 solves (DF40), kept as rev 5.1's fallback (DF27). Say "read only from unconverged stand-in solves, never resolved".
+- W2 (L54): the index line should read "done from saved output; not a research closure (no direction closed); items 1 and 3 preliminary, item 2's L not read", with the L46 trigger (a design sets another refresh interval or reuses an operator built at earlier steps) as its reopen condition. Most "Left open" bullets name carriers, not conditions.
+- W3 (L23, L44-L49): the CE operator part that F20 leaves unestablished has no carrier named here. The operator-class test on CE states (active/inbox/2026-12-14_A1_Mop_contract.md) is the live one; name it.
+- W4 (L60): the movement line omits P7's earlier STATUS "done" before rev 4.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_P7.md | P7 was held, not closed; no entry decides it from these outputs.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_P7.md | Nothing here sets an L.
+DECISION: whether P7 gets a run of its own or ends DONE from saved output, and whether L = 10 stays a design input.
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS
