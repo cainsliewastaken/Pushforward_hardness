@@ -213,3 +213,36 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.m
 QUOTE: bs_optimizer/knowledge/facts/DF82.md | the carried prior's direction is uphill at all three of OH1 v4 arm 1's states
 ROW: FAIL
 VERDICT: BLOCK
+
+## Rev 8, closed row (closed dispatcher fork, job 20261214-123927_BGKSTEP_audit_3ca4, 2026-12-14)
+RULES_AT: c89d9a23 (job HEAD). No gate signature lines: the verdict goes to code in the job's record block.
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 7b4e9b6344804ae17bf3e20849637414 (md5sum checked; diffed against the rev 7 text at 8d51f1d3, md5 ff025e24)
+DECISION: as rev 4. On CE it is now narrower: per-step is already decided (DF82), and the CE labels choose the row among rows 2–5.
+
+RULINGS: (BEST_STEP.md §0–§1 and §8 lines the contract touches)
+- L9 "The only cap is the edge of R": obeyed; cap-set at 0.999·ρ̂₃₂ is labelled, never "inside R".
+- L21 "no partial sum is a result": obeyed; the order-1 fits are design stand-ins, labelled order 1.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels": obeyed; one scalar gain or two coefficients per step.
+- L191 "Anything about more than one step or about the final loss" is not proved: obeyed; trajectories are labelled fact-based measurements.
+
+## R-H0c (has it been done before?)
+Rev 8 changes text only: no arm, run, key or rule. bso_BGKSTEP holds bgkstep_mse_a12 only (DF88); bgkstep_ce_run ended REPRO_FAIL before its command. No trajectory under a greedy or free-sign gain in knowledge/ or closed/. The facts merged since the rev 7 audit (DF109–DF111) are other questions. OH1 is closed by the owner (that task only). OH5 stays on hold until BGPRIOR is DONE; the contract does not claim to settle it. MSEgap:q2 is kept closed on this task's MSE k = 60 state and reading: both are kept. CR56 stays on hold on BGPRIOR.
+R-H0c: NOT_DONE_BEFORE
+
+## M3 of the rev 7 section, checked on this text
+M3 fixed. DF79, DF82, DF97, DF105 and DF108 are cited, their readouts are marked known, and "none is measured yet" is gone. The numbers quoted from DF82 (α at A2's and A1's CE states, the free/same and same/family contrasts) and DF97 (α 51.325, SE 1.53) match the fact files. The CE exclusion follows from the contract's own rules: α_F + 2·SE < 0 at k = 60 and 100 of A2's states, and condition (iv) allows one. So path and indeterminate are out on CE, the CE labels choose among rows 2–5, and the CE modal row is not scored. No CE row among 2–4 is already decided by the known readouts: each count of 10 can still reach its threshold. W8 (rows 2–5) is applied.
+
+## R-H0p (whole contract)
+The known CE outcome rests on measured readings and the contract's rules, not on a theory claim. The path reading stays last and per loss. No reading takes a run leaving R as evidence about the theory, no published optimizer is a bar, the cap is not a design option, and no outcome closes anything.
+
+## Row items
+R-H9 PASS: no outcome row closes anything. R-H14 PASS: revised inside active/ with new content (cited facts, CE outcome); no directory move. R-H5 PASS: not a repeat; Lookups and the Needed? block agree with the facts and closed/. R-H1 PASS: stand-ins carry their own names in the body. R-H3 PASS: order 1 labelled; trajectories not extrapolated. R-H4 PASS: no published optimizer run or ranked. R-H11 PASS: seed 5, preliminary, seed-6 trigger per loss.
+
+## Wording (never blocks)
+W6, W7 (carried): the title keeps "per-step best gain" for stand-ins; "rev 2 answers a first-round block" in Lookups is stale.
+W9. The title says "rev 7" and the status line says rev 8; the file is named rev2.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | CE has no path reading and no indeterminate outcome
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | Nothing in closed/ or on hold takes several steps under a greedy or free-sign gain.
+ROW: PASS
+VERDICT: PASS
