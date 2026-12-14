@@ -1,0 +1,30 @@
+{
+ "range": "faba4f7ef684..e20302a8928c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/node/predict_score.py:38",
+   "problem": "The script reads PREDICT lines only from active/gates/notes/Tb.u1_theory.md, which does not exist; the eight lines are in theory/inbox/Tb.u1.md:57-64, so neither tbu1 label will be scored by script. Theory scores by hand or files the lines in that note before the run.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_tbu1.sh:37",
+   "problem": "A failed or timed-out label leaves the u1_<loss> and _wrap folders, so the same pinned command is refused until they are moved; GATE is not required, so a hand start with an accepted REPRO log could fill them and block the gated run.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/tb_why.py:347",
+   "problem": "The flop estimate counts four G products per state where the code makes two (cost figure only; already noted in Tb.u1_code.md).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/tb_why.py:84",
+   "problem": "A line optimum at the grid's lower end is classed against the grid bottom instead of marked unreadable (already noted in Tb.u1_code.md).",
+   "must": false
+  }
+ ],
+ "job": "20261214-025315_NONE_bench_review_69ff",
+ "head": "e20302a",
+ "time": "2026-12-14T02:56:11",
+ "task": "NONE"
+}
