@@ -1,0 +1,14 @@
+{
+ "task": "E9R",
+ "dir": "held/E9R/code_r01/",
+ "install": [
+  {
+   "file": "e9r_rounds.py",
+   "to": "bs_optimizer/bench/e9r_rounds.py"
+  }
+ ],
+ "job": "20261214-020953_E9R_code_fe11",
+ "head": "7426d3a",
+ "time": "2026-12-14T02:16:31",
+ "role": "code"
+}
