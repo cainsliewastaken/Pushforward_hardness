@@ -31,11 +31,11 @@ Use this page to find things; take every number from the fact it cites [DF1, DF2
 ## Gain-readout bias checks (T6BIAS, T6BIASMSE)
 
 - CE, 3 seeds: d = bias_lw − m is +0.03056 (SE 0.00664), resolved one-sided: the CE miss is the comparator, not the estimator [DF15].
-- MSE, 2 seeds, k ≤ 100: not resolved (matched median mean −0.03019, SE 0.01308, 1 dof); the seed-6 bias_lw recomputes to −0.0505 against the logged −0.0648, unexplained (R17) [DF13].
+- MSE, 2 seeds, k ≤ 100: not resolved (matched median mean −0.03019, SE 0.01308, 1 dof); the seed-6 bias_lw recomputes to −0.0505 against the logged −0.0648 because the two scripts mask non-finite rows differently (two definitions of one readout, neither shown in error; R17) [DF13].
 - MSE at k ≤ 52 (a different phase): not used by theory [DF14].
 - The readout's own small-window bias is small: jackknife medians −0.0001 to −0.0084 by phase, while the logged b is positive (+0.0001 to +0.0259) [DF16]; on the CE logs the bootstrap bias is −0.00172 (SE 0.00047), outcome A [DF18].
 - At χ = 0.05 the clip alone biases the estimator by up to +0.0473 (T = 3, synthetic), and the bootstrap recovers only 0.18–0.44 of it; at χ ≥ 0.3 the gap is at most 0.0022, the basis of the 0.003 floor [DF17, DF18].
-- The clip touches at most 0.8% of the S-weight on CE and MSE seed 5, but 0.124 (r > 0.9) at MSE seed 6, the seed whose bias_lw does not reproduce (R17) [DF19, DF13].
+- The clip touches at most 0.8% of the S-weight on CE and MSE seed 5, but 0.124 (r > 0.9) at MSE seed 6 [DF19].
 
 ## State replays
 
