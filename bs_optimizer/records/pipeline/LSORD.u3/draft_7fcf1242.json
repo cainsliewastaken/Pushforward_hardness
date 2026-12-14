@@ -1,0 +1,53 @@
+{
+ "task": "LSORD.u3",
+ "contract": "bs_optimizer/theory/inbox/LSORD.u3.md",
+ "decision": {
+  "next": "whether designs on cross-entropy keep the order-1 line scale or raise it to order 2 (or 4, 8), by Proposition 5.13's test",
+  "precision": "per state, the sign at 2 SE of Delta_k - (1+delta_k) Delta_1, one step, seed 5",
+  "effort": "small",
+  "effort_why": "the harness exists and is audited; one check level and two output paths change, then one run of about 20 min (estimated) on the login-node GPU, no allocation",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:719",
+    "bs_optimizer/theory/THEORY.md:177",
+    "bs_optimizer/theory/THEORY.md:933"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF69.md:23",
+    "bs_optimizer/records/scores/lsord_ce.json:3"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:16",
+    "bs_optimizer/closed/INDEX.md:37"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "lsord_ce_r2",
+   "command": "bash run_lsord.sh ce",
+   "minutes": 20,
+   "mem_mib": 6000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-061104_LSORD.u3_draft_e0da",
+ "head": "12c816d8",
+ "time": "2026-12-14T06:16:11",
+ "role": "theory"
+}
