@@ -1,0 +1,26 @@
+{
+ "task": "D4.u1",
+ "contract_md5": "889dc5368a38a7632ceb1b49ff99dbbb",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u1.md:63",
+   "problem": "V is close to the noise-to-signal ratio in the step's metric that DF38 row 7 and active/inbox/2026-12-01_1345_theory-admin_E6-RW-s-vs-r.md record as unmeasured; the draft cites neither. The knowledge submission should call V a partial reading at four CE states (spread against the pooled-gain mean step), not r itself.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u1.md:32",
+   "problem": "The Answer table does not carry DF63's labels (CE, 1 seed, 4 states of one trajectory, oracle, weight-basis stand-ins, preliminary); they appear only in Lookups and the own-scale section.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u1.md:32",
+   "problem": "The run folder and results.json md5 are named but the code commit is only referred to through DF63 (HEAD 8a2d696 to 4b9993e, d4_onestep.py md5 29675253).",
+   "must": false
+  }
+ ],
+ "job": "20261214-013653_D4.u1_audit_5c1f",
+ "head": "f537a56",
+ "time": "2026-12-14T01:41:14",
+ "role": "knowledge"
+}
