@@ -1,0 +1,26 @@
+{
+ "task": "D6.u1",
+ "contract_md5": "f3da8925a93d9ac77c50e7eb791c711f",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u1.md:14",
+   "problem": "R-H5: the draft has a Needed? block but no Lookups section (WORKER_GUIDE section 4). Add it: theory relied on with hypotheses; facts used with labels (DF111, DF110, DF102, DF85, DF95, DF6, DF10); assets reused (d6_replay states, etad_test.json) and produced (per-cell output, path and contents); closed and held entries consulted; movement-history line.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u1.md:16",
+   "problem": "R-H0c/R-H0b: 'DF110 and DF102 read line optima of other directions, not split by these factors' is wrong for DF102, and DF85 (its MSE half) is not named. DF102 gives Gauss-Newton curvature c, Hessian curvature h and real-loss s_line along published Muon's step and its parts at CE states 150 and 500, which are this contract's residual-curvature and higher-order factors on set A. At 150 along d, ln(c/h) is about -0.001 and s_line/s*_H = 0.83. Name the match and what differs (other optimizer, directions and states); the same edit can answer the active audit's finding on DF110.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u1.md:6",
+   "problem": "Wording: the title and question ask why awa/bwb gain at SOAP's length while a09/b09 lose, which L19-L29 already answer from saved output. The run, decision and predictions ask why kappa > 1; state the question that way.",
+   "must": false
+  }
+ ],
+ "job": "20261214-125132_D6.u1_audit_3d80",
+ "head": "2c1bd338",
+ "time": "2026-12-14T13:07:34",
+ "role": "closed"
+}
