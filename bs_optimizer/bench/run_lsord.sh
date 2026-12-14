@@ -1,5 +1,5 @@
 #!/bin/bash
-# LSORD wrapper (contract active/inbox/2026-12-13_2359_propose-next_active.md, md5 d6e6765a2536e2b23fd6616009552dd7).
+# LSORD wrapper (contract active/inbox/2026-12-13_2359_propose-next_active.md, md5 5ae6957913da717b90930fc18e4a5ed2).
 # Every refusal (args, clean tree, repro_ok, contract, pins, GPU memory, output dirs) runs BEFORE any mkdir or write (wrap_common).
 # Every label is launched by node/swarm/run_task.py LSORD <label>, which holds the lane lock, runs check_repro.sh and sets
 # GATE (every label, the smoke included) and REPRO_LOG; this wrapper takes no runq lock.
@@ -18,7 +18,7 @@ esac
 [ $# -eq 1 ] || { echo "usage: run_lsord.sh smoke|mse|ce"; exit 2; }
 wc_init LSORD
 [ "${YSEED:-5}" = 5 ] || { echo "YSEED must be 5"; exit 2; }
-CONMD5=d6e6765a2536e2b23fd6616009552dd7
+CONMD5=5ae6957913da717b90930fc18e4a5ed2
 CONTRACT=bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md
 IMG=nersc/pytorch:26.01.01
 SOAPPY=$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py
@@ -27,7 +27,10 @@ SMS=$H/bso_MSEgap_B/mse_s5_gapB_states
 SCE=$H/bso_BESTGAIN/states_ce
 OUT=$H/bso_LSORD/$MODE; WD=$H/bso_LSORD/${MODE}_wrap
 WC_FILES="run_lsord.sh wrap_common.sh lsord_onestep.py oh1.py bso.py yardstick_seq.py series.py rootR.py repro_ok.sh gate_check.py check_repro.sh runq.sh"
-WC_SCOPE="bs_optimizer/bench $CONTRACT"
+# Provenance scope (contract rev 3): the contract and the files this run lists and executes, not all of bs_optimizer/bench,
+# so that an install of another task's file during the run does not give exit 5. A commit to one of these still does.
+WC_SCOPE=$CONTRACT
+for f in $WC_FILES; do WC_SCOPE="$WC_SCOPE bs_optimizer/bench/$f"; done
 # ---- refusals: nothing is created or written before wc_begin ----
 if [ "$MODE" = smoke ]; then
   [ "$YDEV" = cpu ] || wc_refuse "smoke is a login-CPU run (YDEV=cpu)"
