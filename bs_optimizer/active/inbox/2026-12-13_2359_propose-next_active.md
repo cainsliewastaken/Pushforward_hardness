@@ -15,9 +15,9 @@ So every order here is a truncation, a design choice of the scale rule, never th
 
 ## Needed? (R-H0)
 - R-H0a theory: PARTLY. Proposition 5.13 (THEORY L519) gives the rule; the shortfall E[h(s1) − h(sk)] it needs is listed open (§9, O4-a, L646). Theorem 2.6 (L175) gives the order-k model. So the contrast is a measurement.
-- R-H0b knowledge: PARTLY. DF49, DF50 are end losses over 600 steps (INDEX L97, L98): MSE order 2 ends below jvp at seeds 5–7, CE has no consistent order. DF24 (INDEX L72) has, at MSE k = 60, 100, 300, 500 with the same memory rules, the order-1 scale and the real-loss line optimum, both capped: equal and cap-set at k = 60, 100 for u_c; at k = 300, 500 the real-loss optimum decreases u_c more (−0.0113 vs −0.0108; −0.0023 vs −0.0012). It does not answer this contract: one scale batch per state, the optimum is read on a 256-sequence pool (not on the scale's batch, so order and batch noise are mixed), no paired SE between the two, no finite order k ≥ 2, only the pool cap, MSE only.
+- R-H0b knowledge: PARTLY. DF49, DF50 are end losses over 600 steps (INDEX L97, L98): MSE order 2 ends below jvp at seeds 5–7, CE has no consistent order. DF24 (INDEX L72) has, at MSE k = 60, 100, 300, 500 with the same memory rules, the order-1 scale and the real-loss line optimum, both capped: equal and cap-set at k = 60, 100 for u_c; at k = 300, 500 the real-loss optimum decreases u_c more (−0.0113 vs −0.0108; −0.0023 vs −0.0012; `bso_MSEgap_B/mse_s5_gapB_onestep/onestep.json`, dirs/uc dh_ii vs dh_i). It does not answer this contract: one scale batch per state, the optimum is read on a 256-sequence pool (not on the scale's batch, so order and batch noise are mixed), no paired SE between the two, no finite order k ≥ 2, only the pool cap, MSE only.
 - R-H0b products: reused: the MSEgap_B states `bso_MSEgap_B/mse_s5_gapB_states/state_k{60,100,300,500}.pt` with `pools.pt` (ASSETS; DF24); the BESTGAIN CE states `bso_BESTGAIN/states_ce/a2/state_k{60,100}.pt` and `a1/state_k300.pt` (ASSETS "State files on disk"). Made: per-batch scales, caps and per-sequence decreases (new `bso_LSORD/`). No replay.
-- R-H0c closed: not tried. P1 rev 6.2 (the order question, "is it the cap?") never ran and P1 rev 12.2 does not compare orders (DF49). OH1 (closed/INDEX L16) is on hold; this one-step test does not judge it and does not meet its settle condition.
+- R-H0c closed: not tried. OH1 is closed (owner, 2026-12-13; closed/INDEX L16), with the scope "this task only, no research avenue" and no revive condition; its order-k arms were end-loss grid arms (DF54, confounded), not a per-step order contrast, so nothing closed is rerun. P1 rev 6.2 (the order question, "is it the cap?") never ran and P1 rev 12.2 does not compare orders (DF49).
 
 ## Lookups
 - Theory: Theorem 2.4; Theorem 2.6 [exact inside ρ(u); squared error; the order-3+ CE loss series has its own radius, open]; Proposition 5.11, 5.13, 5.13a; §8(a), (b), (d); §6 (cap = edge of R; classification). CE's order-k line model is a truncation with no radius guarantee, labelled. No new mathematics.
@@ -68,6 +68,11 @@ New `bench/lsord_onestep.py` and `bench/run_lsord.sh`: state loading as `mse_gap
 
 ## Cost and runs
 Per state and direction: 64 series of order 32 on 32 sequences, one pool series, and at most 9 loss forwards of F per batch. Estimated, not timed: MSE 20 min (8 state-directions), CE 15 min, smoke 5 min on CPU (1 state, 2 batches, F 64; checks E1–E3 only). Login-node GPU through `bench/runq.sh`, lane 0, ≤ 6000 MiB; no Slurm.
+
+Runs, in order, from `bs_optimizer/bench/`:
+- `lsord_smoke` (CPU, 5 min): `env CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=8 bash run_lsord.sh smoke`
+- `lsord_mse` (login GPU, 20 min, ≤ 6000 MiB): `bash run_lsord.sh mse`
+- `lsord_ce` (login GPU, 15 min, ≤ 6000 MiB): `bash run_lsord.sh ce`
 
 ## Done means
 The three checks pass; a table per state (scales, caps, Δ_k, Z, D, SEs, fractions); the verdict per loss by the rule; SCORED lines against the theory's PREDICT lines; a knowledge fact and ASSETS row.
