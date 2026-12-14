@@ -1,0 +1,27 @@
+{
+ "task": "D4.m1.u1.u1",
+ "contract_md5": "a3ad346e07f448f7cd6e86b54e03744e",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:8",
+   "problem": "Branch (b) closes a design option ('no short list of pairs or coarse grouping by layer stands in') and L57 closes the task as decided from it. Every reading is F_cross of one gain for all tensors; L18 says the per-tensor gain error is a different system and is not read. On the contract's own reading, block grouping is inside the stated factor of 2 on squared error (0.522-0.544) and outside it on CE (0.445-0.449), and all readings are 1 seed, single problem, preliminary. Fix: limit (b) to what is read (or read Theorem 4.13's per-tensor solve with full, grouped and diagonal M from the saved arrays) and state the grouping result per loss.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:60",
+   "problem": "Lookups omits theory/inbox/D4MSE.m1.u1.md, which read F_cross on both losses from the same saved arrays (noise-corrected MSE values 0.219/0.205/0.193/0.224 against the raw 0.222/0.207/0.194/0.222 here), and omits the closed/active entries searched and the movement history (stuck loop: no).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:51",
+   "problem": "The open why (mean cosine 0.28-0.40) has only a prose revive condition; the knowledge fact should carry it as open with that condition so it is not read as answered.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-065035_D4.m1.u1.u1_audit_246d",
+ "head": "3a6f9d3f",
+ "time": "2026-12-14T06:59:47",
+ "role": "closed"
+}
