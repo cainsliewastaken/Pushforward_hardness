@@ -1,0 +1,26 @@
+{
+ "run": "b2_repro",
+ "predictions": [
+  {
+   "id": "P1",
+   "quantity": "REPRO OK on all three problems (cls, lm, dyn) at first try",
+   "predicted": "REPRO OK on all three at first try (85%)",
+   "measured": "REPRO OK and B2 REPRO PASS for cls, lm, dyn; a single b2_repro entry in done.txt, exit=0",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_repro.log:4",
+   "hit": true
+  },
+  {
+   "id": "repro-equals-pin",
+   "quantity": "b2_repro END held-out values against b2_pin, 6 printed decimals",
+   "predicted": "equal on all three (cls 4.508384, lm 8.372066, dyn 23.720036)",
+   "measured": "cls 4.508384, lm 8.372066 (log L8), dyn 23.720036 (log L12), each equal to its pin with the same pin md5",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_repro.log:4",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-055957_BENCH2_score_judgement_b4fc",
+ "head": "1503dbe9",
+ "time": "2026-12-14T06:11:03",
+ "task": "BENCH2"
+}
