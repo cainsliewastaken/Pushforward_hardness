@@ -1,0 +1,106 @@
+{
+ "item": "bgprior_align",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF82",
+   "values": [
+    {
+     "name": "alpha_a1_k60",
+     "value": "-0.556515",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:16"
+    },
+    {
+     "name": "alpha_a1_k100",
+     "value": "-1.20842",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:46"
+    },
+    {
+     "name": "alpha_a1_k300",
+     "value": "-0.07738",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:76"
+    },
+    {
+     "name": "alpha_a2_k60",
+     "value": "0.121933",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:106"
+    },
+    {
+     "name": "alpha_a2_k100",
+     "value": "-0.133575",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:135"
+    },
+    {
+     "name": "d01_10_a1_k60",
+     "value": "0.017391",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:40"
+    },
+    {
+     "name": "d01_10_a1_k100",
+     "value": "0.0167253",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:70"
+    },
+    {
+     "name": "d01_05_a1_k300",
+     "value": "0.00462872",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:99"
+    },
+    {
+     "name": "d01_10_a2_k60",
+     "value": "0.0139941",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:130"
+    },
+    {
+     "name": "d01_05_a2_k100",
+     "value": "0.0115195",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:158"
+    },
+    {
+     "name": "dJ_free_same_a1_k100",
+     "value": "0.000349534",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:66"
+    },
+    {
+     "name": "dJ_same_family_a1_k100",
+     "value": "-0.00108538",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:68"
+    },
+    {
+     "name": "lineopt_V_a2_k60",
+     "value": "-0.00409938",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:166"
+    },
+    {
+     "name": "flops",
+     "value": "1.63e+13",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:168"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why is the carried prior's direction uphill on fresh data at OH1 v4 CE arm 1 k = 60, 100, 300 and arm 2 k = 100, but downhill at arm 2 k = 60?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "The cause. BGPRIOR reads the sign and whether free signs beat one signed scale; it does not test why the prior is uphill. The seen-batch against fresh-set and transported against carried prior tests are held (CR56) and should include arm 2 k = 60 and 100.",
+   "opened": "BGPRIOR.u1"
+  },
+  {
+   "question": "Why does one step rank g = 0.1 below g = 0.5 and 1 at both arms' own CE states, while over the arms' own runs the fixed gain 0.1 leads early and ties at the end?",
+   "cover": "partial",
+   "task": "BGKSTEP",
+   "uncovered": "BGKSTEP (unsigned, no run) reads several steps only to k = 100. MSE past k = 100 is in no task. CE past k = 100 has only the one-step reading at arm 1 k = 300.",
+   "opened": "BGKSTEP.u1"
+  }
+ ],
+ "bears_on_closed": [
+  "CR56"
+ ],
+ "job": "20261214-054125_BGPRIOR_fact_839e",
+ "head": "ab317e5c",
+ "time": "2026-12-14T05:57:25",
+ "task": "BGPRIOR"
+}
