@@ -29,3 +29,30 @@ Premise table (L19-29) against MF3; both doubled-side interaction rows; the rati
 - The derived numbers bound for knowledge (L19-36) come from MF3 cells; the entry should carry MF3's run folders and commits (R-H12, knowledge's item).
 
 QUOTE: bs_optimizer/theory/inbox/RUN.u4.md | The interaction is resolved on both losses and has opposite signs.
+
+## RUN.u4 — active audit (job 20261214-052410_RUN.u4_audit_7bbc), delta on the revision
+
+Contract theory/inbox/RUN.u4.md, md5 131a377cd60d4a92020adba5504ea1fe, HEAD 4dba3368.
+
+VERDICT: PASS
+
+## Delta on the block of md5 6503f05b
+Required fix 1 (name the side of the interaction, give a1 = a0/2): met. L33-L36 give both sides, L36 names the side of each sign, L53 hands both to knowledge. Recomputed per seed from MF3.md L10-L15, all twelve values and the four means match; all four means are at least 4 paired SE from 0 (the smallest, CE a0/2, is 4.2).
+
+## Scores, whole contract
+- R-H00 — PASS. L9-L12: decision, precision (yes/no per trigger) and a small effort; a met trigger would change the result.
+- R-H0p — PASS. No theory object is a design choice, Muon is a reference point, nothing beyond one step is claimed as theory (L42, L50).
+- R-H0a/b — PASS. partly; the end loss stays open (THEORY.md L688, L884; DF76.md L19).
+- R-H0c — PASS. not_tried; a deferral is not a closure; nothing in closed/ is reopened.
+- R-H5 — PASS. Declared a repeat of R8/R11; Lookups L56.
+- R-H6 — PASS. No design, change or constant.
+- R-H8, R-H10, R-H13 — N/A. No run.
+- R-H14 — PASS. No new attempt and no move of an item.
+- R-S3 — PASS. Lookup only.
+R8's end-loss part and R11 stay requested with T1-T3 (L50), so both differences remain recorded.
+
+## Not blocking
+- L47: a BENCH2 run exists (node/done.txt: b2_pin, a repro pin, 04:51). The reason T3 is not met is the first sentence of that line (no per-problem Muon tuning on BENCH2 has run), not the absence of RUN lines.
+- L45: active/inbox/2026-12-14_0520_propose-next_active.md (unaudited) proposes closing Tb's CE leg at (c). T1 is not met either way.
+
+QUOTE: bs_optimizer/theory/inbox/RUN.u4.md | So on CE the interaction changes sign between the two sides.
