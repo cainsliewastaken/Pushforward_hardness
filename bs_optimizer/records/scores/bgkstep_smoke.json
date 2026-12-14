@@ -1,0 +1,9 @@
+{
+ "run": "bgkstep_smoke",
+ "not_scorable": "cut-size CPU code smoke (3 steps, F cut to 256, 2 batches); no PREDICT line names this label and no number is read. Its contract pass condition was met: 9 of 9 steps exit 0, BGKSTEP OK (bgkstep_smoke), PROVENANCE UNCHANGED",
+ "predictions": [],
+ "job": "20261214-052521_BGKSTEP_score_judgement_646e",
+ "head": "e87cb65d",
+ "time": "2026-12-14T05:31:32",
+ "task": "BGKSTEP"
+}
