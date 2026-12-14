@@ -1,0 +1,13 @@
+{
+ "item": "d4_smoke_cpu_r26",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "CPU code smoke of the D4 onestep wrapper on a tiny model (contract rev 2.8 RUN PLAN 1; HEAD 20fdf34; exit 0, SMOKE OK); it checks code paths only, its numbers are not bench measurements, and it leaves no reusable product (D4_theory.md L552-L554 scores it check).",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-005400_D4_fact_a749",
+ "head": "9dcdfb5",
+ "time": "2026-12-14T00:58:51",
+ "task": "D4"
+}
