@@ -1,0 +1,31 @@
+{
+ "task": "q1.r1.u2.u2.u1",
+ "contract_md5": "b3af32b897638299848e9e8575ffc495",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:21",
+   "problem": "The least Krylov residual's order at seed 7 gets no run (q1.r1.u2.u2 is seed 6 only). The fact should record it as declined, with the stated reason that no decision reads it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:80",
+   "problem": "Lookups has no 'Tried before' line (WORKER_GUIDE section 4).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:40",
+   "problem": "'Only these changes' to q1r1u3_mem.py omits the hard-coded label, contract, keys, seed guard, the new carrier rule of opposite sign and the new records.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:47",
+   "problem": "At a call where Delta_p(7) - Delta_p(6) is not negative, the carrier rule counts unchanged factors as carriers.",
+   "must": false
+  }
+ ],
+ "job": "20261214-113804_q1.r1.u2.u2.u1_audit_ef5a",
+ "head": "873c7031",
+ "time": "2026-12-14T11:53:19",
+ "role": "closed"
+}
