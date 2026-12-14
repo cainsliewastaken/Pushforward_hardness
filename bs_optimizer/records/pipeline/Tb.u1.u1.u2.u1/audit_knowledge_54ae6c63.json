@@ -1,0 +1,27 @@
+{
+ "task": "Tb.u1.u1.u2.u1",
+ "contract_md5": "54ae6c6362b52f857c735ebc97768a24",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:44",
+   "problem": "Reading 3 calls 0.565 'the CE 500 common multiplier', which in DF102 means one scale on both parts; in that sense it is not within 5 % of D* at CE 150 (about 18 % below). The range is for the Muon part's multiplier, one value at both states, with the aux part re-optimised at each. The THEORY.md and knowledge records should say so.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:57",
+   "problem": "Scope omits that the multipliers are those of one batch's call per state (DF84).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:45",
+   "problem": "Reading 4 says no SE of the difference is saved; it follows from the saved per-sequence F losses (dec(d)-dec(d_mu) at state 500: -5.36e-4, se 3.69e-4). The conclusion stands.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-120833_Tb.u1.u1.u2.u1_audit_86f3",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:17:50",
+ "role": "knowledge"
+}
