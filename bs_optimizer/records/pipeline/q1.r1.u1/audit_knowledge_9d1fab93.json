@@ -1,0 +1,27 @@
+{
+ "task": "q1.r1.u1",
+ "contract_md5": "9d1fab93c16905fc5e60463835609dd9",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:55",
+   "problem": "R-H0b/R-H00: 'No saved output answers the seed 7 reading' is false. DF99 has a1, a, b at all 10 seed 7 states with the SE of failing-minus-fine a1; from these, information passes at most 3 of the 4 shortfall steps and scale 0, whatever the SEs of h, so no part can be named whatever the s7r1 rerun or seed 5 give. The SEs of h_P, h_info, h_scale and the pass counts (2, 3, 0) are also in theory/inbox/q1.r1.u1.u1.u1.md table 1 and $SCRATCH/hn_logs/dbg_q1r1u1u1u1_theory/read.log (same corner files, same bootstrap). L16 and L40 omit this. Fix: cite both, close from saved output (no part named; state against P stays open), and remove the q1r1u1_s7r1_gpu and q1r1u1_s5_gpu RUN lines or state a question each result can change; a seed reading, if wanted, is a CPU read of the corner files. Keep seed 7 in the combination.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:59",
+   "problem": "q1r1u1_split.py prints the combination and seed reading only when split.json of all three seeds exists. If the s7r1 run is dropped and s5 kept, neither is printed; say where they are read.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:64",
+   "problem": "Lookups, Facts used omits DF91 and DF99. A closing record that uses the seed 7 SE table (no knowledge fact holds it) should name read.log and the input runs' commits (q1r1_s7_gpu b0ae430e, q1r1_s6_gpu 3a318d02, q1r1u1_s6_gpu 87978b14).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-120833_q1.r1.u1_audit_a8fa",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:21:41",
+ "role": "knowledge"
+}
