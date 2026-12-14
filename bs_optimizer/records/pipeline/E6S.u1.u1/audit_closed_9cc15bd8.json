@@ -1,0 +1,21 @@
+{
+ "task": "E6S.u1.u1",
+ "contract_md5": "9cc15bd8af9fe83eecfab8633674a3be",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.u1.md:59",
+   "problem": "Revive trigger T3 is ambiguous: MSE k100 and k300 on one trajectory already differ in r_P/r_M by a factor 3.12, so its second condition holds on today's data and it would fire on any new E6S state whatever that state shows. Say the change is between new states, or why the MSE pair does not count.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.u1.md:16",
+   "problem": "'Theorem 4.9(6) implies no correlation' is stronger than theory/THEORY.md:410, which says the theory does not imply such a correlation.",
+   "must": false
+  }
+ ],
+ "job": "20261214-105359_E6S.u1.u1_audit_57d2",
+ "head": "b40a27e7",
+ "time": "2026-12-14T11:03:23",
+ "role": "closed"
+}
