@@ -16,7 +16,7 @@ Effort: small (arithmetic on saved output; CPU, seconds).
 Result: **neither.** No run.
 
 ## Needed? (R-H0a–c)
-R-H0a theory: partly. The one-step dependence on one group's rate with the other part taken is an identity (`theory/THEORY.md:722`) and it is read on MSE only (`theory/THEORY.md:731`).
+R-H0a theory: partly. The one-step dependence on one group's rate with the other part taken is an identity (`theory/THEORY.md:724`) and it is read on MSE only (`theory/THEORY.md:733`).
 R-H0b knowledge: partly. The CE slopes, curvatures, cross term, two-scale step and the arithmetic are recorded (`knowledge/facts/DF102.md:18`, `knowledge/facts/DF102.md:25`, `knowledge/facts/DF102.md:26`); no record says how sharply the loss fixes the joint Muon multiplier.
 R-H0c closed: not_tried. The Tb row of `closed/INDEX.md` is a task done at (c), not a research closure.
 
@@ -41,7 +41,7 @@ Identities **[exact for Φ₁]**:
 
 1. **With the aux part taken, the Muon part's order-1 best multiplier is below 0 at both CE states**: c_μa exceeds a_μ, so the aux step has already used up the slope along d_μ, and adding any of d_μ raises Φ₁. This holds with the aux part held at 1 only. With the aux part shortened it turns positive (s_a < a_μ/c_μa = 0.945 at 150, 0.858 at 500), and at the joint optimum it is positive. So it does not say the Muon part is useless. The aux part with Muon taken is below 1 too: both parts are long, as on MSE; "the Muon part is shorter than its line optimum" holds with the aux part held at 0 only.
 2. **Why the joint Muon multiplier is 0.99 at 150 and 0.39 at 500 [order 1].** z is in one range at all four state-losses (0.46–0.55). What differs at CE 500 is q: the aux part's alone decrease is 2.4 times Muon's (q² = 2.40), against 1.07–1.14 at the other three, so zq = 0.78 and 1 − zq is small.
-3. **The difference is weakly fixed by the loss.** Within 5 % of D* the Muon multiplier moves by ±0.45 (150) and ±0.54 (500) on CE, ±0.45 to ±0.49 on MSE. The CE 500 range holds the CE 500 common multiplier (0.565) and reaches up to 0.93; the two CE ranges overlap over 0.54–0.93. So "0.42 against MSE's value near 1" is not a difference that one step's loss resolves at the 5 % level, and the near-1 values are as loose. The order-1 gain of two scales at CE 500 (0.005) says the same.
+3. **How sharply one step fixes the Muon multiplier [order 1].** Within 5 % of D* the Muon multiplier moves by ±0.45 (150) and ±0.54 (500) on CE, ±0.45 to ±0.49 on MSE. The two CE ranges, 0.54 to 1.43 and −0.15 to 0.93, overlap over 0.54–0.93: a common multiplier there is within 5 % of D* at both CE states (the CE 500 common multiplier, 0.565, is in it). A multiplier near 1 is not: with the aux part re-optimised it costs about 6 % of D* at CE 500 (5.8 % at 0.976, 6.1 % at 0.989, 6.3 % at 1; MSE 150's 0.920 is still inside, at 4.8 %). The order-1 gain of two scales over one at CE 500 (0.005) is measured against the common 0.565, not against 1. These are order-1 values (CE joint 0.99 and 0.39), without the real-line factor.
 4. **Real-loss check (saved, set F).** At s = 1, order 1 on A predicts dec(d) − dec(d_a) = −7.4e-3 (150), −6.1e-4 (500), read −6.9e-3, −6.0e-4; dec(d) − dec(d_μ) = −2.76e-2 (150), read −2.82e-2. At 500 the last is predicted +4.9e-5 and read −5.4e-4; no SE of the difference is saved (se of dec(d) 4.4e-4), so whether the conditional aux multiplier at CE 500 is above or below ½ is **not resolved**.
 
 Not derived **[open]**: why a_μ, c_μμ, c_μa and q take these values at these states (Muon's own path). No decision reads them.
@@ -49,10 +49,10 @@ Not derived **[open]**: why a_μ, c_μμ, c_μa and q take these values at these
 ## Reading rule and revive triggers
 Closed as decided from saved output. No design takes a rate or a per-group multiplier from Muon; a design reads its scale at each state from the line optimum (Theorem 2.4) under the edge of R, and a design that does set two rates reads them jointly or conditionally with the flat range stated, never each part alone. DF102's outcome C stands: no per-group candidate and no "one scale" conclusion on CE.
 
-The one-step ratios and the end-loss-tuned rates are different objects (BEST_STEP §8); R8's end-loss part and R11 stay **requested**. Triggers as in `theory/THEORY.md:730`: T2 (a design contract sets two coupled rates for different parameter groups) not met; T3, T4 (BENCH2 per-problem Muon tuning) not met; T1, T5 cannot fire. This task adds none.
+The one-step ratios and the end-loss-tuned rates are different objects (BEST_STEP §8); R8's end-loss part and R11 stay **requested**. Triggers as in `theory/THEORY.md:732`: T2 (a design contract sets two coupled rates for different parameter groups) not met; T3, T4 (BENCH2 per-problem Muon tuning) not met; T1, T5 cannot fire. This task adds none.
 
 ## Done means
-This note is signed and Tb.u1.u1.u2.u1 closes from the saved output. For `theory/THEORY.md`, under Proposition 5.12c: the joint-multiplier identity, the flat-range identity, and readings 1–3 with their scope. For knowledge: the table as arithmetic on DF102 and DF85 (preliminary, 1 seed, 2 states, order 1), beside DF102.
+This note is signed and Tb.u1.u1.u2.u1 closes from the saved output. For `theory/THEORY.md`, under Proposition 5.12c: the joint-multiplier identity, the flat-range identity, and readings 1–3 with their scope. For knowledge: the table as arithmetic on DF102 and DF85 (preliminary, 1 seed, 2 states, order 1), beside DF102. Both records carry reading 3 in these words: a common Muon multiplier in 0.54–0.93 is within 5 % of D* at both CE states, and a multiplier near 1 costs about 6 % of D* at CE 500 (order 1, aux part re-optimised).
 
 Scope: seed 5, states 150 and 500, one step, preliminary.
 
