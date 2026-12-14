@@ -1,0 +1,36 @@
+{
+ "task": "Tb.u4",
+ "contract_md5": "0a8661965967742404967b49acc88956",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:35",
+   "problem": "Item 4 cites F17 as 3 seeds; F17 has two admissible seeds (5, 7) and seed 6 is not admissible. Write '2 admissible seeds'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:34",
+   "problem": "dec(d) - dec(d_mu) at state 500 from DF70's printed digits is -5.365e-4, not -5.366e-4.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:23",
+   "problem": "The open P6_aux WHY-OPEN pair on the tuned aux rate (active/gates/notes/P6_theory.md L627-L628, TEST = Tb; kept open in DF70 until k = 300) is not named beside Tb.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:41",
+   "problem": "Trigger T3 covers only the lr_M x aux interaction on BENCH2 (R11), not the aux rate's dominance there, which is R8's own difference.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:45",
+   "problem": "The promise that the Tb.u1 scorer adds s*_{a|mu} to the two facts has no carrier: Tb.u1's contract does not ask it and facts are written by the knowledge role. An OWED line would keep it from being lost.",
+   "must": false
+  }
+ ],
+ "job": "20261214-033420_Tb.u4_audit_7705",
+ "head": "fadde5f",
+ "time": "2026-12-14T03:36:16",
+ "role": "knowledge"
+}
