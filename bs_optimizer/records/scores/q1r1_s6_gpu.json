@@ -1,0 +1,69 @@
+{
+ "run": "q1r1_s6_gpu",
+ "predictions": [
+  {
+   "id": "T1",
+   "quantity": "a1 (decrease of SOAP's actual step on S), failing run against fine run at matched calls; consistency check",
+   "predicted": "failing below fine",
+   "measured": "0.207<0.660 (c22), 0.236<1.105 (c52), 0.292<0.438 (c97): 3 of 3 read",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1/s6/results.json:257",
+   "hit": true
+  },
+  {
+   "id": "T2",
+   "quantity": "s_A, line optimum of SOAP's own step on A, at read states with k<=77",
+   "predicted": "below 1 at most read states of both runs",
+   "measured": "2.66, 1.00, 1.47, 2.15, 1.47: below 1 at 0 of 5",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1/s6/results.json:82",
+   "hit": false,
+   "miss": {
+    "action": "task",
+    "kind": "experiment",
+    "cause": "readout",
+    "question": "Is fact F3's early squared-error reading (rate 0.01, steps 25-105: SOAP's step 2-60x longer than its line optimum) a line-search artefact? F3's grid excluded s=1 and its frac above 1 shows s_line was not the minimum. Re-read s_line at those states with s=1 in the grid and the optimum refined. Only if it stays below 1, find why rates 0.025/0.03 differ.",
+    "task": "q1.r1.m1"
+   }
+  },
+  {
+   "id": "P3-partner",
+   "quantity": "decrease on S of the failing rate's step against the fine run's own step, at the fine state",
+   "predicted": "the failing rate's step lowers S less",
+   "measured": "0.756/0.660 (c22), 1.301/1.204 (c37), 1.254/1.105 (c52), 0.403/0.438 (c97): less at 1 of 4",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1/s6/results.json:74",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Same premise (F3: SOAP's step too long) and same first cause (readout) as the T2 miss; the task raised for T2 covers it."
+   }
+  },
+  {
+   "id": "T3",
+   "quantity": "real-loss decrease d against c on S at states where d is solved",
+   "predicted": "d > c at most states",
+   "measured": "d > c at 5 of 5 (c is not a solve at any of them)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1/s6/results.json:141",
+   "hit": true
+  },
+  {
+   "id": "T4",
+   "quantity": "CG true residual of corners c and d at 250 iterations against 0.2",
+   "predicted": "c above 0.2 at half or more of the states; d below 0.2 at most",
+   "measured": "c above 0.2 at 7 of 7; d below 0.2 at 5 of 7",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1/s6/results.json:48",
+   "hit": true
+  },
+  {
+   "id": "P4",
+   "quantity": "|O_v|/d at states where d is solved",
+   "predicted": "below 0.1 at most states",
+   "measured": "0.031, 0.004, 0.013, 0.001, 0.005: below 0.1 at 5 of 5",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1/s6/results.json:206",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-025612_q1.r1_score_judgement_c010",
+ "head": "e15c1a1",
+ "time": "2026-12-14T03:00:51",
+ "task": "q1.r1"
+}
