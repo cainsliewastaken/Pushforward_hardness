@@ -1,0 +1,16 @@
+{
+ "task": "RUN.u1",
+ "diff_md5": "e2d1ff7415e72ffd784b001c202596bb",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.md:59",
+   "problem": "The two PREDICT lines are bulleted in the contract and there is no RUN.u1_theory.md, so node/predict_score.py will not score them; the theory role scores by hand or writes them into its note before the run.",
+   "must": false
+  }
+ ],
+ "job": "20261214-051731_RUN.u1_code_review_434f",
+ "head": "bb162fa9",
+ "time": "2026-12-14T05:20:20",
+ "role": "code"
+}
