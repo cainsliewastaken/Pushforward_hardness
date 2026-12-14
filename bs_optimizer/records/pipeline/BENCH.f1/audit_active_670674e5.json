@@ -1,0 +1,21 @@
+{
+ "task": "BENCH.f1",
+ "contract_md5": "670674e5582f823d28f98f6aeb02a7bf",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:23",
+   "problem": "The carrier for the print and save (D4MSE's code round) is named but not yet binding: D4MSE's contract has no line for it, so neither its code job nor its code review is required to add it (follow-up 20261214-022650_D4MSE_followup_97d4). Add the line to D4MSE's contract or raise it as a must finding at D4MSE's code review; BENCH.f1 itself needs no change.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:13",
+   "problem": "The product list omits bso_D4/onestep_r26/perseq_k<k>.pt and bso_D4/dump_u2/. Neither holds Cbar or the G_E blocks, so the conclusion that the ratio cannot be recomputed is unaffected.",
+   "must": false
+  }
+ ],
+ "job": "20261214-022703_BENCH.f1_audit_9504",
+ "head": "f0458da",
+ "time": "2026-12-14T02:31:06",
+ "role": "active"
+}
