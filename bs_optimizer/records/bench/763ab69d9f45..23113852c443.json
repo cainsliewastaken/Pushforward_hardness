@@ -1,0 +1,26 @@
+{
+ "range": "763ab69d9f45..23113852c443",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/e9ru1_mem.py:33",
+   "problem": "Pins d1_scale.py at md5 ac3bb8cf6418ce6e54a7c594b70a87ba, but this range installed 850e0f11951bdf1ad85d67ac25e2d13d (D1 code_r02). E9R.u1's signed run e9ru1_mem, launched on login13 and still waiting at 05:16, will halt at the extract of d1_scale.py with exit 9, after making its output folder, with nothing measured. Set only this pin to the new md5 (the extracted names are unchanged by AST); do not edit e9r_rounds.py, whose md5 is pinned by e9ru1_mem.py and run_q1r1u2.sh.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/bench/e9r_rounds.py:31",
+   "problem": "Same stale d1_scale.py pin. E9R is DONE, so no present run meets it; a rerun would halt.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_bgk.sh:30",
+   "problem": "run_bgk.sh and run_tbm1.sh do not require GATE, unlike the other new wrappers; a hand launch with a repro log would run without the field gate. run_task.py launches are gated.",
+   "must": false
+  }
+ ],
+ "job": "20261214-050742_NONE_bench_review_f8ae",
+ "head": "d836e83",
+ "time": "2026-12-14T05:18:38",
+ "task": "NONE",
+ "opened": "BENCH.f4"
+}
