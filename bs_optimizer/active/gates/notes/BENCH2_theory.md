@@ -192,3 +192,9 @@ Non-blocking:
 2. L46 still calls 75 lines "an upper count" (rev 3 note above). It is the sizing count, not the code's maximum: SOAP and Adam may each extend, and Muon may run a second round. The stage-2 revision should say so and state B2_TALL or what happens at the deadline.
 
 VERDICT (theory): pass
+
+----
+
+# BENCH2 b2_pin scored (theory, job 20261214-045233_BENCH2_score_judgement_f59e, HEAD 3f426a2)
+
+SCORED: b2_pin | no prediction names this label: P1 and the "b2_repro equals b2_pin" expectation are about b2_repro; P2, P3 and the F/step expectations are about b2_timing; contract "Done means: three pins" | exit=0; three pins set on NVIDIA_A100-PCIE-40GB (login13): cls 4.508384, lm 8.372066, dyn 23.720036 ($SCRATCH/hn_logs/node/b2_pin.log L2, L6, L10); B2 PIN DONE for all three; installed bench md5s = code_r01 | not scorable | self-pinned first measurement: the pins reproduce nothing until b2_repro; SOAP F/step and s/step on these 30-step lines are not the b2_timing readings and are not scored here
