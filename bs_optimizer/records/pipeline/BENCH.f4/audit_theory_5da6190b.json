@@ -1,0 +1,11 @@
+{
+ "task": "BENCH.f4",
+ "contract_md5": "5da6190b8030139d2260525db0307364",
+ "verdict": "pass",
+ "findings": [],
+ "question": "",
+ "job": "20261214-052244_BENCH.f4_audit_8703",
+ "head": "b858fc3a",
+ "time": "2026-12-14T05:31:31",
+ "role": "theory"
+}
