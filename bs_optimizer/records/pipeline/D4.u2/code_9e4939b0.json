@@ -1,0 +1,18 @@
+{
+ "task": "D4.u2",
+ "dir": "held/D4.u2/code_r01/",
+ "install": [
+  {
+   "file": "d4_onestep.py",
+   "to": "bs_optimizer/bench/d4_onestep.py"
+  },
+  {
+   "file": "d4_gain_split.py",
+   "to": "bs_optimizer/bench/d4_gain_split.py"
+  }
+ ],
+ "job": "20261214-014243_D4.u2_code_824a",
+ "head": "36ad9d9",
+ "time": "2026-12-14T01:48:20",
+ "role": "code"
+}
