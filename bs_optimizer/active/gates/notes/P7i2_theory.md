@@ -477,3 +477,45 @@ Question (knowledge's flag): the smoke legs print "CPU: P(m) vs d_SOAP rel 0.002
 Decision: the RUN NOTICE for p7i2_solve_k400_t6 / _t3 may go. The 0.0027–0.0031 is a CPU (smoke-state) effect; the GPU check at call 401 has passed at 3.05e-4 on the same state. No code item and no contract line are needed: an abort here would be the code's existing ABORT (exit 1), and the run plan's stop on a non-zero exit already covers it.
 PREDICT: p7i2_solve_k400_t6 | soap_call P(m)_vs_d_SOAP_rel | 2.5e-4..3.6e-4
 Prediction: the check passes on both legs (99%), with rel = 3.05e-4 to 3 digits if the replay is bitwise as in P7r5 item 2 (90%).
+
+# P7i2: theory audit of the 2026-12-14 contract (dispatcher fork of the theory expert, job 20261214-022702_P7i2_audit_fb56, HEAD f0458da)
+Contract: bs_optimizer/active/inbox/2026-12-14_P7i2.md, contract_md5 c05bfb437d1fe98536ce62d2a5d1f0bf (md5sum checked). Scored on the whole contract. No signature line: the verdict goes in the job's record.
+
+## RULINGS (verbatim, best_step/BEST_STEP.md)
+- L21 (§1): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: δ = τ·λ_max and the projection rounds are labelled truncations of a stand-in solve.
+- L22: the kernel is the one at the end of the step. u_L is a labelled lagged-kernel stand-in; nothing is called the best step.
+- L191 (§8): "Anything about more than one step or about the final loss." Not touched.
+
+DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the size of a lagged operator estimator's loss ê(L), with its τ-spread (not an error bound) and d's bias stated separately, read at one new state under a rule fixed before its data.
+(The line above is the active note's last DECISION; the contract's own decision line now names THEORY.md §5.14(e)'s lag row, the next operator-class candidate and P7's hold.)
+
+VERDICT: PASS (no must finding; three non-blocking notes)
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_P7i2.md | No second CG solve: with z_r = ḡ_6 − ḡ_r in null(G_{k−L}), u_r = u_6 + z_r/δ
+QUOTE: bs_optimizer/theory/THEORY.md | (full information), which over- or under-states it by the change in the noise terms.
+
+## Checks
+- Identity (contract Method 2). −(G+δI)⁻¹ḡ_r = −(G+δI)⁻¹ḡ_6 + (G+δI)⁻¹z_r, and Gz_r = 0 gives (G+δI)⁻¹z_r = z_r/δ [exact]. u_6 + z_r/δ has, as a solve for ḡ_r, the residual of u_6 plus Gz_r/δ, for any z_r [exact]. So b_r ≤ 1e-4 keeps u_r a solve at about twice the CG tolerance; no null assumption is left unchecked.
+- Guard is passable. b_r is the quantity the k = 500 run printed as the null-shift bound: at most 1.35e-9 at r = 20, 50, τ = 1e-6 ($SCRATCH/hn_logs/bso_P7i2/solve_k500/solve.log; 1 seed, one state, preliminary). The global-scale direction in nl_null is null only up to ε_LN; b_r measures that too.
+- Limit. The converged iteration removes only elements of the constraint span and ends orthogonal to it, so a converged ḡ_r is the orthogonal projection although nl_null is not one projector. Convergence itself is read, not proved (E9R has not run).
+- Rounds (R-H2a). From the same log, one more round at 50 changes ḡ by 1.5e-5 to 6.5e-5 against a 20-to-50 change of 7e-4 to 3e-3: a single-rate reading gives about 0.975 per round, so 200 rounds leaves about 1% of the 6-round leftover [estimate from one state, one rate assumed]. The |ê_200 − ê_50| ≤ 0.01 detector is then adequate for ±0.05. Contract states the truncation.
+- Admission. The L = 0 condition on the 6 → 50 change of ḡ (measured 2.8e-12 at k = 500) is what lets every ê_r keep ḡ_6 at θ_k in Φ₁.
+- d's bias direction: Theorem 2.5(3) [exact]; its size is from a toy, printed separately.
+
+## R rows
+R-H0p PASS (first, whole contract): ê is E11 / Theorem 2.5 on a labelled stand-in; no theory object is a design choice; 0.2 decides nothing; no optimizer is a bar.
+R-H0a PARTLY_ANSWERED, as the contract states: THEORY.md §2.5 gives the valuation and no size. R-H00 PASS: the lag row of §5.14(e) changes with the outcome; ±0.05; medium with reason (note 1).
+R-H1 PASS: ḡ, G_{k−L}, u_L(δ), d, ê, b_r named; stand-ins and truncations labelled. R-H1b: trace owed after the code round (ladder, guard, which ḡ enters η* and Φ₁).
+R-H2 N/A. R-H2a PASS. R-H2b PASS (the k = 500 runs are scored). R-H3 PASS: τ, tol, caps, rounds. R-H6 PASS: constants disclosed. R-H7 PASS: the open DF5 why is the one this run answers. R-H8 PASS (below). R-H11 PASS: 1 seed, 1 state, preliminary. R-H14 PASS: new finding (6-round leftover divided by δ) and a launcher that no longer starts.
+
+## Theory prediction (before the run; facts-based, the theory gives no size or sign for ê_200 − ê_6)
+- b_r ≤ 1e-4 at every run leg: 97%. ê(0, 1e-6) ≤ 0.05: 92%.
+- |ê_200 − ê_50| ≤ 0.01: L = 5 80%, L = 10 75%.
+- |ê_200 − ê_6| ≤ 0.05: L = 5 85%, L = 10 70%.
+- ê_200(5) in [0.08, 0.22]: 70%. ê_200(10) in [0.35, 0.66]: 65%.
+- Both L resolved: 55%; one: 25%; neither: 20%.
+
+## Non-blocking notes
+1. No value of ê maps to "may reuse" or "may not". ê is the full-information order-1 loss of the full Gauss–Newton solve; reuse in a candidate is decided by the noisy Δ* (Proposition 5.11, THEORY.md L514). At scoring the §5.14(e) row carries ê as a lag loss with that label and its value per flop stays open.
+2. Method / reading rule: say that the admission ê(0, τ) is ê_200, that η* and Φ₁ in every ê_r use ḡ_6 at θ_k, that the other τ leg enters the τ-spread only if it is also projection-admitted, and give the number behind "z_r is negligible" (the installed code has 1e-9).
+3. The pre-written MISS-ROUTED line overstates: k = 500 was unresolved by the τ = 1e-4 admission rule, not by the solve (its τ = 1e-6 legs converged), so one more unresolved run does not show that the cut solve cannot place ê(L). The scorer takes the cause from the printed reason (cap, lane cut, guard, detector, admission) under R-H2b.
