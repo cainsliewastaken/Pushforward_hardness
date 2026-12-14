@@ -25,3 +25,22 @@ Not must:
 
 QUOTE: bs_optimizer/theory/inbox/Tb.u7.md | `active/inbox/2026-11-30_A1-T-rootlin-rev2_T-a.md` L3 quotes the same 2–60; knowledge to flag it there.
 QUOTE: bs_optimizer/active/inbox/2026-11-30_A1-T-rootlin-rev2_T-a.md | and 2–60× beyond the linearised one (F2), yet the loss falls.
+
+## Re-audit of the revision (job 20261214-040734_Tb.u7_audit_953c, HEAD 56bc440)
+
+Contract: theory/inbox/Tb.u7.md, md5 c24b9e8be489991665cf0e201790b1c6 (md5sum checked). VERDICT: PASS.
+
+Earlier musts:
+- active.1 / closed.1 / knowledge.1 (the A1-T-rootlin T-a line): fixed at "Done means"; the note now says that line cites F2's multiple of the linearised edge and stands. Read the line: it does.
+- knowledge.2 (q1.r1.m1 not cited): fixed. The section on F3's early line cites q1.r1.m1, its planned run and the knowledge role's OWED relabel (q1.r1.m1_knowledge.md L35, which names F3 and AF1); Lookups names the contract. No bso_q1m1 folder and no done.txt line, so "not run" holds at this HEAD.
+
+Checks run again (CPU, read only):
+- Item 2 table, the capped flags, and s_best == grid top at steps 5-125 recomputed from mse-soap-0.01.json (md5 e73ed5be): match. frac at steps 25-105 is 1.98-51.96; s = 1 is in the grid only when the top exceeds 1 (bench/diag.py appends it), as the note says.
+- Items 3-5 arithmetic: 0.361, 0.084, ratios 3.9-4.5 at steps 145-165 and 2.2 at 185; schedule factors within 0.03 of Muon's 0.75.
+- THEORY.md 157, 665, 879, F3 L6, DF71 L34, closed/INDEX.md L24 (A3) are the cited statements.
+
+Items: R-H00, R-H0a-c, R-H5, R-H14, R-S3 PASS as in the first pass; R-H12 (record accuracy) now PASS. R-H6, R-H8, R-H10, R-H13 N/A (no design, no run). Result "none" (no measurement, no design change) stands, with triggers T1 and T2.
+
+For the merge (not must):
+- knowledge/SUMMARY.md's bullet on SOAP against Muon should keep the two levels of eta-dagger/eta0 named as open; this note explains the sign only.
+- State 500 (Muon, level 0.084) against SOAP's step 505 (level 0.15) is a near-matched schedule pair already in items 2-3; item 4 does not spell it out.
