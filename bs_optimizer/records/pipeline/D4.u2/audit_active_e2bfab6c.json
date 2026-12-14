@@ -1,0 +1,27 @@
+{
+ "task": "D4.u2",
+ "contract_md5": "e2bfab6cd47bdb1122276cc3d6041d7e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u2.md:41",
+   "problem": "The reading rule leaves an outcome unnamed: g_u\u00b0 above max(0.1, g_I) at a late state but within 2 jackknife SE is neither A nor B. Call it indeterminate with no design choice changed, give B's 'below' the same 2 SE condition, and state what A concludes if P2 fails (one-block and per-tensor contrasts differ in sign).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u2.md:31",
+   "problem": "Agreement in sign and in size within 10 % between Phi_1 on D and the real loss on A is an observation on two sets, not a proof that higher orders and the cap play no part. A1 at k=150 also has one batch of 64 outside the r_lin estimate.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u2.md:61",
+   "problem": "No CPU smoke of the changed YD4DUMP path is named (R-H10). The code task should run smoke_d4.sh with YD4DUMP=1 and d4_gain_split.py on the tiny-model output before the GPU run.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-013458_D4.u2_audit_ed98",
+ "head": "47ebe1d",
+ "time": "2026-12-14T01:42:35",
+ "role": "active"
+}
