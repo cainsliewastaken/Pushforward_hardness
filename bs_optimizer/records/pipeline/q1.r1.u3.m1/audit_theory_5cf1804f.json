@@ -1,0 +1,26 @@
+{
+ "task": "q1.r1.u3.m1",
+ "contract_md5": "5cf1804f00ef3cb7f7b991d2615e9f38",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:44",
+   "problem": "delta_L was computable from A2's dnorm when predicted (disclosed), so a hit on the two delta_L PREDICT lines is not a test of the judgement behind them.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:17",
+   "problem": "The 3%, 20%, 24% are an arithmetic share of delta_Gamma. N-bar also depends on the path, so the next why on Gamma should not read it as a causal share.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:8",
+   "problem": "End state (d) can hold with the gap spread over factors each below delta_D/2; at scoring it needs its own follow-up, as (c) does.",
+   "must": false
+  }
+ ],
+ "job": "20261214-105638_q1.r1.u3.m1_audit_8aa5",
+ "head": "3ed6ae0a",
+ "time": "2026-12-14T11:05:44",
+ "role": "theory"
+}
