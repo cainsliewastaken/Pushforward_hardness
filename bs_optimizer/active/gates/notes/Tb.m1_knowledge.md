@@ -1,0 +1,28 @@
+# Tb.m1 knowledge audit (dispatcher fork of the knowledge expert, job 20261214-035854_Tb.m1_audit_9e55, HEAD cbd53ff)
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md, contract_md5 c0f6ce8641418cf29fa869a04c3ed3ee (md5sum checked). Not the author. No signature line: the verdict goes in the job's record.
+
+DECISION: what the first component of a per-group rule (matrix group, vector group) in our design must change for that group: its operator, its information (memory and gain), both, or either
+
+RULINGS (best_step/BEST_STEP.md L191, verbatim):
+- "Anything about more than one step or about the final loss."
+- Obeyed: one step per state, two states; contract L77 says nothing about training, the end loss, the best step or R. Muon is a reference point, no rankings (L3): obeyed. Rays, v_x and K are labelled stand-ins (L100): obeyed.
+
+First item, R-H0b (PARTLY_MEASURED, PASS): INDEX.md and ASSETS.md read through DF71. K10, K01 per Muon group are not measured. Nearest matches: DF71 (actual step's fractions, MSE; information and operator not separated), F20 (the four corners for SOAP on CE), DF68 (the same split attempted for SOAP on MSE, not established), DF65 (smoke), planned d1_ehat (D1: Muon's operator error on block mu, CE, k = 150, 500; other loss, other quantity). Products: reused ones verified on disk, all md5s of L16 match (two MF3 states, g_D, r_mu, r_a at both states, both results.json); the made ones (u_x, w_mu, v_x, batch gradient of call k+1) are in no ASSETS row.
+
+Row:
+- R-H0p PASS: one-step measurement of stand-ins at two states; no theory object is an option; 0.5 is a disclosed convention.
+- R-H0b+ FAIL (K1): the design's estimator of the information corner, v_x, is a kind of solve the facts measured as failing.
+- R-H2 PASS apart from K1. R-H11 PASS (1 seed, one step per state, preliminary, L100). R-H12 PASS (L16 names files and md5s; output folder named).
+- R-H14 PASS (new task from the missed fraction prediction). R-H15 PASS: the SUMMARY bullet "Why each part of Muon's step keeps about 0.1" is COVERED: Tb.m1; if K1 is not met the cover can be only partial.
+- R-S1 PASS. R-S2 PASS.
+
+Findings:
+- K1 (must): v_x = -(CG 250 on G_xx v = -g_hat_x), g_hat_x a momentum average over earlier batches, K01 unreadable above residual 0.1 (L30, L55). The recorded solves of this kind did not meet such a limit: DF68 (SOAP's m, MSE, this bench) corner c is not a G^+ solve at 7 of 7 states, residual 0.867 to 50.1 although the right-hand side was projected onto range(G_D), while g_D solved at 5 of 7; F20 (CE) corner c residual 3.41 and 0.77 against d 0.053 and 0.072; F23 puts about 8 per cent of SOAP's m in G's null space. Muon's buffers and block restriction differ, so this is not proof, but it is the only evidence, and the contract cites DF68 nowhere, gives P5 (an unreadable K01 cell) 30 per cent, and in Lookups states x in range(G) (true of x_x, not of g_hat_x). With K01 unreadable the run can return only "operator must change / need not change", so the question in its title and the information half of the decision stay open, and the Stop condition forbids a second pass. Minimal fix: cite DF68 and F23 in Lookups and R-H0b (L15: the split was attempted on MSE and failed); then either fix before the run how v_x is made solvable (right-hand side projected per group with E9 and the removed share printed, best-residual or MINRES iterate, residuals at 64, 250 and more, with the pass limit), or restate Decision, Reading rule and P5 so that an unsolved v_x still gives a usable reading (for example K01 above 0.5 from the printed iterate is readable one-sided, since it is a real F decrease of a direction built from the step's information).
+- W1: the contract does not mention D1's planned d1_ehat (ASSETS planned rows), which measures Muon's block operator error on CE.
+- W2: ASSETS needs planned rows for bso_Tbm1/mse_r1 when the contract is approved (knowledge's page).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | Qualifiers: (i) K01 is unreadable if v_x's CG residual at 250 exceeds 0.1
+QUOTE: bs_optimizer/knowledge/facts/DF68.md | is **not a G⁺ solve at 7 of 7 states**
+QUOTE: bs_optimizer/knowledge/facts/F20.md | Corner c is a stand-in, not $-G_D^+m$
+
+VERDICT: BLOCK (knowledge row: K1).
