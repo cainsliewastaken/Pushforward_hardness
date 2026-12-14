@@ -1,0 +1,22 @@
+{
+ "task": "P7i2.m1",
+ "dir": "held/P7i2.m1/code_r01/",
+ "install": [
+  {
+   "file": "p7i2m1.py",
+   "to": "bs_optimizer/bench/p7i2m1.py"
+  },
+  {
+   "file": "p7i2m1_unit.py",
+   "to": "bs_optimizer/bench/p7i2m1_unit.py"
+  },
+  {
+   "file": "run_p7i2m1.sh",
+   "to": "bs_optimizer/bench/run_p7i2m1.sh"
+  }
+ ],
+ "job": "20261214-042502_P7i2.m1_code_1f8c",
+ "head": "69d959a",
+ "time": "2026-12-14T04:35:03",
+ "role": "code"
+}
