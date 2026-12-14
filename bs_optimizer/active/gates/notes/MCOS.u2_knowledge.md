@@ -85,3 +85,44 @@ QUOTE: bs_optimizer/theory/THEORY.md | A batch $B_j$, $j\le k$, used in training
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
 VERDICT: BLOCK (M2)
+
+# MCOS.u2: knowledge audit of the second revision (knowledge role, dispatcher fork, job 20261214-065035_MCOS.u2_audit_eec3)
+CONTRACT: bs_optimizer/theory/inbox/MCOS.u2.md md5 39c68d5a78e27a55170e701fecee8a7b
+HEAD: ca3bdafd (job HEAD 3a6f9d3f)
+DECISION: does a memory design take it as a premise that the mean gradient persists over the momentum window, or is an age-by-age replay run first?
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+§8 (not proved): "Anything about more than one step or about the final loss." Obeyed: the two causes along the trajectory are marked "reading, not proved"; reversal and turnover are left open.
+
+## First item, R-H0b: PARTLY_MEASURED
+Searched: knowledge/INDEX.md, ASSETS.md, SUMMARY.md (MCOS, F4, F22, imprint and seen-batch lines); DF81, DF75, DF21, F22; node/mcos_ce.log; theory/THEORY.md Lemma 3.5.
+- a = c/S is measured (DF81, run mcos_ce), the line scales are saved (DF75), and the why is REQUESTED R20. No run is asked and none is remade. No fact splits the share by age.
+
+## Earlier findings (audit of md5 41b3efac)
+M2 applied: c/S is now sum w_j C_j + N, with N the used batches' noise, stated not mean zero for j >= 1 and its size open; the negative past share is a reading of the calls' gradients as computed; reversal of the past mean gradients is open beside turnover (text, Answer, Revive, merge text). W7 and W6 were applied; the cited lines have moved again (W9). W8 is not applied.
+
+## Checked
+Recomputed from node/mcos_ce.log: a, the past share, sd(a), the past-share sd at all six states; 2.4, 2.3, 2.6 sd; SE of c over S 0.002, 0.004, 0.006; |m|^2 - V = 0.00024, -0.00013, -0.00015; the scatter 0.0009; S/19. results.json md5 cf4f5dce matches.
+Persistence argument: with a constant mean gradient over the window each xi_(k-j).g(theta_(k-j)) has mean zero (theta_(k-j) is fixed before batch k-j) and sum w_j C_j = 1, so a near 0.02 excludes it. The Decision rests on this and on no reading of the C_j.
+
+## Non-blocking (wording)
+W8. L37: DF21 records cos(m-, g_D), g_D being D's group mean that DF21 reads as not resolved at its 10% stop; the note writes it with the true mean gradient.
+W9. Line cites at HEAD ca3bdafd: Lemma 3.5 starts at theory/THEORY.md:287 (L24 says 279); the more-than-one-step line is 914 (L17 says 903, a blank line); the R20 bullet is knowledge/SUMMARY.md:125 (L18 says 124).
+W10. After signing, knowledge updates DF81 Open (2) and the SUMMARY bullet: persistence is excluded as the expectation, the cause stays a reading, so the why is not explained.
+
+## Row
+R-H0b+: N/A (no design estimate).
+R-H2: PASS. The reading is no longer stated as the past mean gradients' share; sd truncation named.
+R-H11: PASS. 1 seed, CE, one trajectory, 3 early states, labelled preliminary.
+R-H12: PASS. Run folders, md5 and the DF75 commit named.
+R-H14: PASS. A revision with changed content.
+R-H15: PASS. No new optimizer difference; the SUMMARY bullet stays REQUESTED.
+R-S1: PASS. "Mode" is not used.
+R-S2: PASS.
+
+QUOTE: bs_optimizer/theory/inbox/MCOS.u2.md | So $\sum_jw_jC_j$, the share for the mean gradients alone, is not read by $a$.
+QUOTE: bs_optimizer/theory/inbox/MCOS.u2.md | It is not an error bar on the past mean gradients' share
+QUOTE: bs_optimizer/knowledge/facts/DF81.md | (2) Why m's component along ḡ is so small at k = 105–305.
+R-H0b: PARTLY_MEASURED
+ROW: PASS
+VERDICT: PASS
