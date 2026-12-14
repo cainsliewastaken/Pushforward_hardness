@@ -60,3 +60,27 @@ Not recompute from saves: confirmed for the traces. The output folder also holds
 Non-blocking: the line numbers L1071 and L1480-1481 are those of md5 29675253; the installed file is now 14a855ac (M_full L1078, refusal L1497-1498).
 
 VERDICT (theory): pass
+
+----
+
+# BENCH.f1: theory role audit of the second revision (job 20261214-022702_BENCH.f1_audit_ec51, 2026-12-14)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md, md5 670674e5582f823d28f98f6aeb02a7bf (checked on disk). HEAD f0458da. Read only; no GPU, nothing run.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md | this contract installs nothing and runs nothing; the print and save left open below is carried by D4MSE's code round.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md | D4MSE's traces are squared-error values: they do not score the cross-entropy prediction at D4_theory.md:421, which stays unscored.
+
+Change against ccbebe82 (passed by this role): only the carrier of the open print and save, and line numbers.
+
+- **R-H0p PASS.** No ruling of BEST_STEP §0-§1 or §8 is touched; the ratio stays called a prediction.
+- **R-H00 PASS.** No run, no code and no decision of its own. The traces stay unscored; the print goes into a code round that edits and runs the script anyway.
+- **R-H0a PASS (not_answered).** Lemma 4.12(1) scales expectations; the weighted traces at real states, with a weight built from D's inputs (Lemma 4.12(3)), are not decided by the theory.
+- **R-H1, R-H1b, R-H2, R-H2a, R-H3, R-H7: N/A for this contract.** What is handed to D4MSE (QC, QS_full, M_full) are the terms of Theorem 4.13(1)'s M with Lemma 4.12's noise correction; printing and saving them changes no computed value.
+- **R-H2b PASS.** Keeps D4_theory.md's score row (not measured; neither hit nor miss) and does not let the squared-error traces score the cross-entropy line.
+- **R-H6, R-H8, R-H11, R-H14 PASS** (R-H8: no smoke is contracted).
+
+Checked: installed bench/d4_onestep.py md5 14a855ac, M_full L1078, traces printed only at L1297-1298, refusal L1497-1498; staged held/D4MSE/code_r01 md5 f2ce476f, M_full L1214, traces only in the non-PD message; follow-up 20261214-022650_D4MSE_followup_97d4 queued from the revise job and started (jobs.jsonl).
+
+Non-blocking (unchanged from the last row): the product list at L13 omits perseq_k<k>.pt; it holds per-sequence losses, not gradients, so "not recomputable from saves" stands.
+
+VERDICT (theory): pass
