@@ -50,12 +50,66 @@ def unstart(tid, label, why):
     C.append_jsonl(C.p("runs_unstarted.jsonl"), {"time": C.now(), "task": tid, "label": label, "why": why, "job": rec.get("job")})
 
 
+def _alive(host, pid):
+    if not pid.isdigit():
+        return None
+    if host == socket.gethostname():
+        try:
+            os.kill(int(pid), 0)
+            return True
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            return True
+    r = subprocess.run(["ssh", "-q", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", host, "kill -0 %s" % pid],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return {0: True, 1: False}.get(r.returncode)
+
+
+def runq_lock(path, label):
+    """runq.sh's directory lock for the lane (owner line 'host pid time label'), so a pipeline GPU run and a legacy run
+    (login_run.sh -> runq.sh) never share the lane (2026-12-14: oh1v4mse_a1_s7 hit its own time cap while pipeline GPU
+    runs, under a different lock, shared login13's GPU).  Waits; removes a lock whose owner is dead, as runq does."""
+    me = "%s %d %d %s" % (socket.gethostname(), os.getpid(), int(time.time()), label)
+    while True:
+        try:
+            os.mkdir(path)
+            with open(os.path.join(path, "owner.tmp.%d" % os.getpid()), "w") as f:
+                f.write(me + "\n")
+            os.rename(os.path.join(path, "owner.tmp.%d" % os.getpid()), os.path.join(path, "owner"))
+            return me
+        except FileExistsError:
+            try:
+                own = open(os.path.join(path, "owner")).read().split()
+            except OSError:
+                own = []
+            if len(own) >= 2 and _alive(own[0], own[1]) is False:
+                tmp = "%s.stale.%d" % (path, os.getpid())
+                try:
+                    os.rename(path, tmp)
+                    subprocess.run(["rm", "-rf", tmp])
+                    continue
+                except OSError:
+                    pass
+            time.sleep(30)
+
+
+def runq_unlock(path, me):
+    try:
+        if open(os.path.join(path, "owner")).read().strip() == me:
+            subprocess.run(["rm", "-rf", path])
+    except OSError:
+        pass
+
+
 def main(tid, label):
     node = os.environ.get("SWARM_NODE_DIR") or os.path.join(C.SCRATCH, "hn_logs/node")
     os.makedirs(node, exist_ok=True)
     log, done = os.path.join(node, label + ".log"), os.path.join(node, label + ".done")
 
     def end(rc, why=None, t0=None):
+        if started.get("rq"):
+            runq_unlock(*started.pop("rq"))
         if why:
             open(log, "a").write("run_task: %s\n" % why)
         with open(os.path.join(node, "done.txt"), "a") as f:
@@ -68,6 +122,8 @@ def main(tid, label):
 
     def on_term(sig, _frm):
         if started["cmd"] is None:      # never ran: put the run back so the pipeline launches it again
+            if started.get("rq"):
+                runq_unlock(*started.pop("rq"))
             unstart(tid, label, "signal %d before the command started" % sig)
             sys.exit(143)
         started["cmd"].kill()
@@ -90,6 +146,9 @@ def main(tid, label):
     lname = "bso_runlock_cpu.flock" if spec.get("where") == "cpu" else "bso_runlock_lane%d.flock" % int(spec.get("lane", 0))
     lk = open(os.path.join(os.path.dirname(os.path.abspath(node)), lname), "w")
     fcntl.flock(lk, fcntl.LOCK_EX)
+    if spec.get("where") != "cpu":
+        rq = os.path.join(os.path.dirname(os.path.abspath(node)), "bso_runlock_lane%d" % int(spec.get("lane", 0)))
+        started["rq"] = (rq, runq_lock(rq, label))
     bench = os.path.join(C.bso(), "bench")
     env = {"PATH": "/usr/bin:/bin", "HOME": os.path.expanduser("~"), "SCRATCH": C.SCRATCH, "LANG": "C.UTF-8",
            "CUDA_VISIBLE_DEVICES": "0", "GATE": tid}

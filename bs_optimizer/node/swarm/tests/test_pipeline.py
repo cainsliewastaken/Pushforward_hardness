@@ -173,6 +173,11 @@ T.ok(P.run_gate(K.load("PX"), "px_a") and any("not installed" in x for x in P.ru
 debt_to_jobs()
 ij = pend("records:install:PX:")
 T.ok(len(ij) == 1 and ij[0]["kind"] == "install", "one install job (scripted)")
+os.environ["SWARM_NODE_DIR"] = os.path.join(C.p("ins_test"), "node"); os.makedirs(os.environ["SWARM_NODE_DIR"])
+_rl = os.path.join(C.p("ins_test"), "bso_runlock_lane7"); os.makedirs(_rl)
+_w = P.install(dict(ij[0]))
+T.ok(_w[0] == "wait" and "bso_runlock_lane7" in _w[1], "install waits while a runq lane lock is held (%s)" % (_w,))
+os.rmdir(_rl)
 _ot = K.new("POTH"); _ot.update(state="INSTALLED", installed_files={"bs_optimizer/bench/px_run.py": "0" * 32}); K.save(_ot)
 st, msg = P.install(ij[0]); done(ij[0])
 _rs = [j for st_ in Q.STATES for j in Q.jobs("code", st_) if j["source"].startswith("records:resign:POTH:")]
@@ -213,6 +218,14 @@ _pr = _sp.Popen([sys.executable, "-c", "import sys,os,signal,time;sys.path.inser
 _t0h = time.time(); time.sleep(4); _pr.send_signal(_sg.SIGHUP)
 T.ok(_pr.wait(timeout=60) == 0 and time.time() - _t0h >= 8, "run_task ignores a hang-up during its command and finishes its run")
 t = K.load("PX"); t["run_specs"]["px_a"]["command"] = _cmd0; K.save(t)
+# a GPU run holds runq's lane directory lock while it runs, and waits for a live one
+t = K.load("PX"); t["run_specs"]["px_a"]["where"] = "gpu"; t["run_specs"]["px_a"]["command"] = "test -d ../../bso_runlock_lane0 || test -d %s/bso_runlock_lane0" % os.path.dirname(os.path.abspath(nd)); K.save(t)
+T.ok(run_task.main("PX", "px_a") == 0 and not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(nd)), "bso_runlock_lane0")),
+     "run_task: a GPU run holds the runq lane lock during its command and removes it after")
+_rq = os.path.join(os.path.dirname(os.path.abspath(nd)), "bso_runlock_lane0"); os.makedirs(_rq)
+open(os.path.join(_rq, "owner"), "w").write("%s 999999 1 old\n" % __import__("socket").gethostname())
+T.ok(run_task.main("PX", "px_a") == 0 and not os.path.exists(_rq), "run_task: a runq lock of a dead owner is removed, then the run goes")
+t = K.load("PX"); t["run_specs"]["px_a"]["where"] = "cpu"; t["run_specs"]["px_a"]["command"] = _cmd0; K.save(t)
 # a CPU run does not wait for a held GPU lane lock (its own cpu lock)
 import fcntl as _fc
 _gl = open(os.path.join(os.path.dirname(os.path.abspath(nd)), "bso_runlock_lane0.flock"), "w"); _fc.flock(_gl, _fc.LOCK_EX)

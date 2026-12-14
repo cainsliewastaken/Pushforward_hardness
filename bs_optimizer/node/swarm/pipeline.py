@@ -32,6 +32,7 @@ Debt rows (each a field condition; the job it becomes is job_for_debt):
   PIPE-review-<task>           CODE with a diff md5, no review of it
   PIPE-contract-<task>         DRAFTED.. with no contract path (a migrated task): the owner's, never a job
 """
+import glob
 import hashlib
 import json
 import os
@@ -515,6 +516,27 @@ def install_job(t):
                   fields={"item": t["id"], "md5": t["code_pass"]}, write=[])
 
 
+def runs_in_command():
+    """Runs whose command is going: a runq lane lock held (legacy runs and wrappers) or a pipeline run whose log is newer
+    than its launch with no done line.  2026-12-14: the install of D4.m1.u1 at 03:14 changed bench/ during tb_ce, whose
+    provenance guard (whole bench/) then ended it with exit 5 after its work was done."""
+    nd = os.environ.get("SWARM_NODE_DIR") or os.path.join(C.SCRATCH, "hn_logs", "node")   # as run_task.py
+    hl = os.path.dirname(os.path.abspath(nd))
+    out = [os.path.basename(p) for p in glob.glob(os.path.join(hl, "bso_runlock*")) if os.path.isdir(p)]
+    try:
+        done = open(os.path.join(nd, "done.txt"), errors="replace").read()
+    except OSError:
+        done = ""
+    for f in glob.glob(C.p("runs", "*.json")):
+        lab = os.path.basename(f)[:-5]
+        r = C.read_json(f, {}) or {}
+        lg = os.path.join(nd, lab + ".log")
+        if r.get("launched") and os.path.exists(lg) and os.path.getmtime(lg) >= r["launched"] \
+                and not re.search(r"^%s exit=" % re.escape(lab), done, re.M):
+            out.append(lab)
+    return out
+
+
 def install(job):
     """Scripted install: staged files whose md5s match the reviewed MD5SUMS are copied to their bench paths, committed,
     and the task moves to INSTALLED.  Returns (state, message)."""
@@ -523,6 +545,13 @@ def install(job):
     t = K.load(job["task"])
     if not t or t.get("state") != "CODE_PASS":
         return "error", "task %s is not CODE_PASS" % job["task"]
+    busy = runs_in_command()
+    first = job.get("wait_since") or C.now()
+    if busy and C.now() - first < 2 * 3600:
+        job["wait_since"] = first
+        return "wait", "runs in progress (%s): an install now would change bench/ under them" % ", ".join(busy[:4])
+    if busy:
+        C.alarm("pipeline", "install of %s after 2 h of waiting for runs %s" % (t["id"], busy[:4]))
     d = t["code_dir"]
     if file_md5(d.rstrip("/") + "/MD5SUMS") != t["code_pass"]:
         return "error", "MD5SUMS of %s is not the reviewed %s" % (d, t["code_pass"][:8])

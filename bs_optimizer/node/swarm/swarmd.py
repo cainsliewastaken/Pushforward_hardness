@@ -942,7 +942,10 @@ def run_script(job):
         C.alarm("swarmd", "script %s for %s: %r" % (job["kind"], job["id"], e))
         state, msg = "error", repr(e)
     if state == "wait":
-        Q.move(job, "running", "pending", "wait: %s" % msg[:200], update={"not_before": C.now() + C.limits()["CYCLE_S"]})
+        up = {"not_before": C.now() + C.limits()["CYCLE_S"]}
+        if job.get("wait_since"):
+            up["wait_since"] = job["wait_since"]
+        Q.move(job, "running", "pending", "wait: %s" % msg[:200], update=up)
         return
     finish(job, state, msg)
 
