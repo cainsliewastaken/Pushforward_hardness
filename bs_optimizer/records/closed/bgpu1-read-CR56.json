@@ -1,0 +1,9 @@
+{
+ "item": "bgpu1_read:CR56",
+ "decision": "keep_closed",
+ "reason": "No new reopening: CR56 is already reopened and live as CR56.r1 (audits on edba6338 and code review d8ac2fb0 pass; cr56_trace was killed and its rerun has no output). DF115 (CE, seed 5, preliminary) shows the sign of the carried prior's slope on fresh data is set by the previous step's end slope, but reads neither C-R5 (seen against fresh readings) nor C-R6 (without or with full transport), so CR56.r1 is not answered or made moot and a second task would repeat it. DF115's open points are separate questions under BGPRIOR.u1.u1, BGPRIOR.u1.u2 and BGPRIOR.u2.u1. The stale 'on hold' CR56 row in closed/ is noted in closed/inbox/bgpu1-read_CR56.md.",
+ "job": "20261214-125714_NONE_closed_review_d9b3",
+ "head": "e98ecf32",
+ "time": "2026-12-14T13:03:23",
+ "task": "NONE"
+}
