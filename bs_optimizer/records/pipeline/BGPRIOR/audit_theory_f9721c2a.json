@@ -1,0 +1,27 @@
+{
+ "task": "BGPRIOR",
+ "contract_md5": "f9721c2a9d7cd86389e5f17272744337",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:9",
+   "problem": "'With the scale optimised, g only picks the direction' holds for the oracle scale only (THEORY.md Theorem 4.10 item 2). The reachable set it is used for holds whatever the scale.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:119",
+   "problem": "A resolved (b) can also mean the unbiased-prior hypothesis of Theorem 4.13(2) fails for this m\u207b, not only that the combination of prior and reading is wrong. C-R5/C-R6 separate the two.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:119",
+   "problem": "'(a) if (a) is supported at every state where \u03b1 is resolved' holds vacuously if \u03b1 is resolved at no state. Adding 'and at least one' would close this.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-022540_BGPRIOR_audit_d77e",
+ "head": "d106372",
+ "time": "2026-12-14T02:28:59",
+ "role": "theory"
+}
