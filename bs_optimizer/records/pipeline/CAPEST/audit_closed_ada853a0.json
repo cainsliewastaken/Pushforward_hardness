@@ -1,0 +1,26 @@
+{
+ "task": "CAPEST",
+ "contract_md5": "ada853a0f137e0e022fded93612571f9",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:50",
+   "problem": "'P1's pooled CE rule had refused r_lin' is wrong: P1's rule was over candidates 2-5 at every point of both losses, and r_lin was excluded by the closed line, not refused by a rule. Say it was excluded by closed/SUMMARY.md, its pooled CE row has 1 of 40 outside, and the split by direction was chosen after seeing that row.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:59",
+   "problem": "A1-T-rootlin revive condition (c), a source-radius evaluation in minutes per point, is not about MSE; none of the three conditions is met.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:45",
+   "problem": "The two OWED lines sit in an inbox file, which debt_check does not read; file the closed and knowledge requests as tracked items when CAPEST is signed.",
+   "must": false
+  }
+ ],
+ "job": "20261214-041128_CAPEST_audit_9ecd",
+ "head": "863034f",
+ "time": "2026-12-14T04:14:49",
+ "role": "closed"
+}
