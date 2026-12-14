@@ -1,0 +1,41 @@
+{
+ "task": "D4.m1.u1.u1",
+ "contract": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md",
+ "decision": {
+  "next": "which Gauss-Newton products the next derived memory-gain design forms for the cross-tensor part: the whole step's one product (one gain for all tensors) or one forward-mode product per tensor with their inner products (per-tensor gains)",
+  "precision": "a factor of 2 in the gain at each state",
+  "effort": "small",
+  "effort_why": "CPU seconds on 20x20 Gauss-Newton matrices two runs already saved; no run, no new bench code",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 13,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:394",
+    "bs_optimizer/theory/THEORY.md:229",
+    "bs_optimizer/theory/THEORY.md:448"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF87.md:25"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 15,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/d4m1u1u1_cross.log",
+ "job": "20261214-064526_D4.m1.u1.u1_draft_c769",
+ "head": "2460444c",
+ "time": "2026-12-14T06:49:41",
+ "role": "theory"
+}
