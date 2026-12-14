@@ -142,7 +142,7 @@ def launch_cmd(f, node):
         inner = "timeout %d bash %s %s %s %s" % (tmo, shlex.quote(lr), shlex.quote(f["gate"]), shlex.quote(f["label"]), shlex.quote(str(f["lane"])))
     else:   # the limit covers the command only, not the wait for the lane lock (2026-12-14: d4u2_split killed while queued)
         inner = "SWARM_RUN_LIMIT_S=%d python3 %s %s %s" % (tmo, shlex.quote(os.path.join(C.bso(), "node/swarm/run_task.py")), shlex.quote(f["gate"]), shlex.quote(f["label"]))
-    wrapped = "nohup bash -lc %s > /dev/null 2>&1 & echo $!" % shlex.quote(inner)
+    wrapped = "setsid nohup bash -lc %s > /dev/null 2>&1 < /dev/null & echo $!" % shlex.quote(inner)   # own session
     if node is None:
         return ["bash", "-c", wrapped]
     return [os.environ.get("SWARM_SSH", "ssh"), "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", node, wrapped]

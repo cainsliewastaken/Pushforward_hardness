@@ -200,6 +200,14 @@ t = K.load("PX"); K.apply(t, {"ev": "running", "label": "px_a"}); K.save(t)
 rc = run_task.main("PX", "px_a")
 T.ok(rc == 0 and "px_a exit=0" in open(os.path.join(nd, "done.txt")).read() and "1" in open(os.path.join(nd, "px_a.log")).read(), "run_task runs the signed command and writes the done line")
 T.ok(run_task.main("PX", "px_b") == 77 and "refused" in open(os.path.join(nd, "done.txt")).read(), "run_task refuses a run the gate refuses")
+import signal as _sg, subprocess as _sp
+t = K.load("PX"); _cmd0 = t["run_specs"]["px_a"]["command"]; t["run_specs"]["px_a"]["command"] = "sleep 8"; K.save(t)
+_pr = _sp.Popen([sys.executable, "-c", "import sys,os,signal,time;sys.path.insert(0,%r);import run_task;"
+                 "signal.signal(signal.SIGHUP, signal.SIG_DFL);os.environ['SWARM_RUN_LIMIT_S']='30';"
+                 "sys.exit(run_task.main('PX','px_a'))" % os.getcwd()], env=dict(os.environ))
+_t0h = time.time(); time.sleep(4); _pr.send_signal(_sg.SIGHUP)
+T.ok(_pr.wait(timeout=60) == 0 and time.time() - _t0h >= 8, "run_task ignores a hang-up during its command and finishes its run")
+t = K.load("PX"); t["run_specs"]["px_a"]["command"] = _cmd0; K.save(t)
 # a CPU run does not wait for a held GPU lane lock (its own cpu lock)
 import fcntl as _fc
 _gl = open(os.path.join(os.path.dirname(os.path.abspath(nd)), "bso_runlock_lane0.flock"), "w"); _fc.flock(_gl, _fc.LOCK_EX)

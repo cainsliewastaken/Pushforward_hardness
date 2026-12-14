@@ -47,6 +47,7 @@ T.ok(C.read_json(C.p("runs", "r_fit.json"))["class"] == "a", "run record written
 T.ok("timeout 1800" in " ".join(SR.launch_cmd({"minutes": "20", "gate": "D4", "label": "x", "lane": "1"}, "login12")), "timeout = 1.5 x stated time")
 _lr = os.environ.pop("SWARM_LOGIN_RUN", None)
 _c = " ".join(SR.launch_cmd({"minutes": "20", "gate": "D4", "label": "x", "lane": "1"}, "login12"))
+T.ok(_c.lstrip().split(" -c ", 1)[-1].lstrip("'\"").startswith("setsid nohup") or "setsid nohup" in _c, "launch: the run gets its own session (a dispatcher restart cannot hang it up)")
 T.ok("SWARM_RUN_LIMIT_S=1800" in _c and "timeout 1800" not in _c, "run_task path: limit passed to run_task, no outer timeout over the lock wait")
 if _lr is not None:
     os.environ["SWARM_LOGIN_RUN"] = _lr

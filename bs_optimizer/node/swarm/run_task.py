@@ -74,7 +74,8 @@ def main(tid, label):
         end("KILLED", "signal %d during the command" % sig, started.get("t0"))
         sys.exit(143)
     signal.signal(signal.SIGTERM, on_term)
-    signal.signal(signal.SIGHUP, on_term)
+    signal.signal(signal.SIGHUP, signal.SIG_IGN)   # 2026-12-14: a dispatcher restart hung up its session and killed
+                                                   # mop_smoke_cpu; a hang-up is never a reason to stop a run
 
     t = K.load(tid)
     if not t:
