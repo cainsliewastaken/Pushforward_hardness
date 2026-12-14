@@ -1,0 +1,32 @@
+{
+ "task": "BGPRIOR.u1",
+ "contract_md5": "cce31e4340f71723efc4390de8672ee5",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:25",
+   "problem": "R-H0b products: L21 and L25 say CR56.r1 reuses this task's replay and states and that cr56_replay runs after bgpu1_replay and replays nothing. CR56.r1 at HEAD (revised c71f7f3a, after this revision) runs cr56_trace, a full replay of the same two runs, has no cr56_replay and says no run is shared. Fix (text only): state that cr56_trace replays separately and that its output lacks xe, ye, lambda-hat, basis and u_taken at k-1; delete the REUSE, one-replay-run and cr56_replay sentences.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:91",
+   "problem": "Done means names output paths and md5s but not the code commit (R-H12).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:32",
+   "problem": "The remainder term is named R, the symbol for the region of convergence.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:96",
+   "problem": "ASSETS.md line numbers: the five state files are L217-L221, not L216-L220; bso_BGPRIOR/align/ is L281, not L280 (a planned BGKSTEP row).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-062413_BGPRIOR.u1_audit_1b5c",
+ "head": "c46e8854",
+ "time": "2026-12-14T06:34:07",
+ "role": "knowledge"
+}
