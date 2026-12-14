@@ -690,3 +690,26 @@ QUOTE: bs_optimizer/bench/q1r1u3u1_align.py | if not worst_s <= TOL_SUM:
 3. bench/run_q1r1u2u2u1.sh:35: the contract is under theory/inbox/ and enters only the provenance md5 list; a move by a theory merge during the run ends it with PROVENANCE CHANGED (exit 5), no OK marker.
 
 CODE: PASS
+
+## Range c89d9a2378be..2c1bd3389e39, code expert fork, job 20261214-125133_NONE_bench_review_b1ef
+
+VERDICT: PASS (no must)
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md | An identity of the definitions; Δ = ln(θ_b,fail/θ_b,fine) = Δ_R + Δ_K + Δ_U. The use of the median for S is a choice.
+QUOTE: bs_optimizer/bench/p12141142ac_top.py | if not emiss <= QUAD_REL:
+
+### Checked
+- Range: diff md5 f61f51d8f35b131d8d81363a511c81b0 (recomputed), installs da168939 and fe28b1ed: p12141142ac_top.py d0d1a8cc and run_p12141142ac.sh 6dbdde48 (new), run_cr56.sh 92917571 (header md5 and CONMD5 only); each equals its staged copy passed in P12141142ac_code.md and CR56.r1_code.md. bench/ is clean.
+- P12141142ac against its contract (md5 1430fc12): the body and whole operators, Lanczos, R, K, U and S, verifications 1-3, the carrier and end-state rules, the keys, the OK / INVESTIGATE markers and both RUN labels agree. The six state md5s and DF92's results.json md5 match the files on disk.
+- CR56.r1: the new pin equals the committed contract (md5 edba6338).
+- Refusals before any write: GATE, YLOSS, YSEED, device, non-empty folder, clean tree, pin, smoke, repro and GPU memory precede wc_begin. Run here: the wrapper with GATE unset exits 3 with nothing written. bash -n passes on both wrappers.
+- Non-finite values: every G v and Rayleigh quotient is tested finite, the limits are written "not x <= limit" (a NaN R, K or U fails R K U = theta_b), Delta <= 0 or NaN halts; exit 8, no end state.
+- Not rerun here: the CPU test of the same md5 in P12141142ac_code.md. No run of p12141142ac_* or cr56_*_r2 is in done.txt.
+
+### Findings (none a must)
+1. bench/p12141142ac_top.py:236: the running maxima (also lines 254-256) use max(old, new), which drops a NaN new value. No path was found where a NaN stays hidden: it would also enter G v or e, which are tested.
+2. bench/run_p12141142ac.sh:28: the contract md5 is recorded, not checked (no wc_check_contract); the field gate of run_task.py checks the contract before launch.
+3. The three PREDICT lines are in the contract only; P12141142ac_theory.md has none, so node/predict_score.py will not score the run (as in P12141142ac_code.md).
+4. bench/cr56_trace.py:2 and cr56_read.py:2 still name the old contract md5 fbf9934e (comment only).
+
+CODE: PASS
