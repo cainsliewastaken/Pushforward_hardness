@@ -20,3 +20,25 @@ B2 (must). mcos_smoke is refused every time it is launched. The signed command i
 
 QUOTE: bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md | G = Ψᵀ H Ψ on H (256 sequences, seed 31061, in no group)
 QUOTE: bs_optimizer/node/swarm/run_task.py | "CUDA_VISIBLE_DEVICES": "0", "GATE": tid}
+
+# MCOS code review of held/MCOS/code_r02/ (code role, dispatcher fork, job 20261214-024154_MCOS_code_review_332e, HEAD 99a474b)
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md signed md5 c93864b76ea171639b2dd23ba42f8197 (file at HEAD: 9f7031adf211498b96804ea5e02364c2, see below)
+diff_md5 e6575fd72f935b0c7b0867535a15a018; mcos.py md5 c5e6d37612617441da86700cb7472607; run_mcos.sh md5 c43c602c965ca0bc9078bfea4e9e881c.
+
+## Verdict: PASS
+
+r01 -> r02 (full diff read): mcos.py changes only the H seed 31061 -> 31097 (docstring line 13 and line 69). run_mcos.sh changes only the header comments, the smoke branch (L14 exports YDEV=cpu and an empty CUDA_VISIBLE_DEVICES), CONMD5 (L21) and the removed smoke refusals.
+- B1 closed on the code side (fix a): seed and pin now equal the signed text (git show d5ff032 of the contract has md5 c93864b7, the task record's md5 and all four passes).
+- B2 closed: run_task.py's environment (CUDA_VISIBLE_DEVICES=0, no YDEV) is overridden before wc_init. The ce branch is unchanged and gets YDEV=cuda, GATE=MCOS and REPRO_LOG from run_task.py.
+- End to end: the coder's wrapper smoke in a repo clone holding the signed contract ($SCRATCH/hn_logs/held/MCOS/wrapsmoke_2116170, login05, CPU) runs these two md5s: TREE CLEAN, CONTRACT OK, PINS OK, mcos.py exit 0, SELFTEST OK, saved-file m rel 0, MCOS OK, PROVENANCE UNCHANGED, MCOS RUN OK. bash -n and MD5SUMS pass here.
+- The R-H1 / theory-to-code trace, the pinned inputs, the PREDICT keys and the reading rule are as recorded in the r01 section above; no line they rest on changed except H's seed, which is disjoint from D (31001) and F (31002).
+
+## Still owed outside the diff
+The contract file in the tree is still 9f7031ad, so pipeline.run_gate (L542) and the wrapper's wc_check_contract both refuse mcos_smoke and mcos_ce until L46 is restored. This refuses safely and needs no code change. The request from the previous code job is in follow-up job 20261214-024140_MCOS_followup_abee, whose write set is empty, so that job cannot edit the file itself.
+OWED: restore L46 of the MCOS contract to the signed text (seed 31097, md5 c93864b7) before mcos_smoke | active | none
+
+## Not blocking
+- run_mcos.sh L7 and L50 say and check 6000 MiB; the run spec states 12000. The launcher waits for the larger figure.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md | G = Ψᵀ H Ψ on H (256 sequences, seed 31061, in no group)
+QUOTE: bs_optimizer/node/swarm/pipeline.py | changed since it was signed
