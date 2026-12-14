@@ -1,0 +1,21 @@
+{
+ "task": "q1.r1.u1",
+ "contract_md5": "7f38c2f4067bebc8afc17bc536a6b101",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:16",
+   "problem": "'calls 37 and 77 of the failing run are not scored' omits rate 0.025 call 77, which has no corner file either (the count of 3 unscored states at seed 6 is right).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:36",
+   "problem": "Two of the three unread pairs in the combination are seed 5's, so 'accounts in at least two unread pairs' can be met by one seed; the result should say so.",
+   "must": false
+  }
+ ],
+ "job": "20261214-032018_q1.r1.u1_audit_8ed6",
+ "head": "4dae98c",
+ "time": "2026-12-14T03:22:39",
+ "role": "knowledge"
+}
