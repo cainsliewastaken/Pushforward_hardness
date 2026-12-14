@@ -1,0 +1,44 @@
+{
+ "task": "D4.m1.u1.u3",
+ "contract": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md",
+ "decision": {
+  "next": "whether the next derived memory-gain design may drop its step-length reading and use a fixed Gauss-Newton length on the innovation instead (result: no, read it per state; no design change)",
+  "precision": "a factor of 2 in the length at each of k = 150, 300, 500, 550",
+  "effort": "small",
+  "effort_why": "identities on Theorem 4.13(1)'s objects and a CPU read of arrays run d4m1u1_dump already saved; no run, no bench code",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 13,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:158",
+    "bs_optimizer/theory/THEORY.md:396",
+    "bs_optimizer/theory/THEORY.md:692"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF87.md:17",
+    "bs_optimizer/knowledge/facts/DF87.md:25"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:20"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/node/d4m1u1_split.log",
+ "job": "20261214-064526_D4.m1.u1.u3_draft_4054",
+ "head": "2460444c",
+ "time": "2026-12-14T06:49:42",
+ "role": "theory"
+}
