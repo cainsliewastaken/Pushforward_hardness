@@ -1,0 +1,31 @@
+{
+ "task": "Tb.m1",
+ "contract_md5": "f5efcc2fcdc291a213f52ce98cf5a8a6",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:61",
+   "problem": "The prediction basis cites F20's corner c as 'the exact-operator corner on m did not' without its labels (stand-in, not a G+ solve, 1 seed); only guesses rest on it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:30",
+   "problem": "'the hb and head mean removals' is ambiguous: lin_proj has two on head, and only the dim-0 one is cross-entropy only; the dim-1 (LayerNorm centring) removal is null for squared error too and is kept in bench/q1r1_parts.py.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/ASSETS.md:245",
+   "problem": "D1's planned d1_ehat (Muon's operator error on block mu, CE) is not mentioned in the contract; it is another loss and quantity.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:16",
+   "problem": "ASSETS planned rows for bso_Tbm1/mse_r1 (batch gradient, u_x, w_mu, v_x) are owed when the contract is approved (knowledge's page).",
+   "must": false
+  }
+ ],
+ "job": "20261214-040734_Tb.m1_audit_17bb",
+ "head": "56bc440",
+ "time": "2026-12-14T04:10:40",
+ "role": "knowledge"
+}
