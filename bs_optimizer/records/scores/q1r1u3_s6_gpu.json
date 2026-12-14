@@ -1,0 +1,83 @@
+{
+ "run": "q1r1u3_s6_gpu",
+ "predictions": [
+  {
+   "id": "repro_max",
+   "quantity": "Q1R1U3_REPRO_MAX (F1c gate, both rates)",
+   "predicted": [
+    0,
+    0.0001
+   ],
+   "measured": 0,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:24",
+   "hit": true
+  },
+  {
+   "id": "dlnd_22",
+   "quantity": "Q1R1U3_DLND_22 (ln Dbar failing - ln Dbar fine, call 22)",
+   "predicted": [
+    0.1,
+    0.9
+   ],
+   "measured": -0.0269698,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:43",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Same question as miss dlnd_52; the one task opened there reads calls 22, 52 and 97 from the same saved replays."
+   }
+  },
+  {
+   "id": "dlnd_52",
+   "quantity": "Q1R1U3_DLND_52 (ln Dbar failing - ln Dbar fine, call 52)",
+   "predicted": [
+    0.1,
+    0.9
+   ],
+   "measured": -0.312788,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:44",
+   "hit": false,
+   "miss": {
+    "action": "task",
+    "kind": "experiment",
+    "cause": "path",
+    "per_step_ruled_out": [
+     "target",
+     "estimator",
+     "readout",
+     "code"
+    ],
+    "question": "Why is Dbar (the |g_t|-weighted mean over SOAP's memory of |theta_{k-1}-theta_{t-1}|/|theta_{k-1}|) smaller in the failing MSE run (rate 0.03) than in the fine run (0.025), seed 6, ln ratio -0.03, -0.31, -0.31 at calls 22, 52, 97 against a predicted +0.1 to +0.9? From the saved $SCRATCH/hn_logs/bso_q1r1u3/s6/replay_r0.025.pt and replay_r0.03.pt (theta_{t-1}, g_t; CPU, no new run): split the ln ratio into |theta_{k-1}|, the per-call step lengths, how much successive steps cancel (net displacement over summed step length) and the |g_t| weighting. Then say what this means for Gamma, which has Dbar in its denominator (delta_Dbar+delta_Gamma = 1.02, 1.24, 0.96 against delta_Gamma = 1.05, 1.55, 1.27).",
+    "task": "q1.r1.u3.m1"
+   }
+  },
+  {
+   "id": "dlnd_97",
+   "quantity": "Q1R1U3_DLND_97 (ln Dbar failing - ln Dbar fine, call 97)",
+   "predicted": [
+    0.1,
+    0.9
+   ],
+   "measured": -0.310282,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:45",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Same question as miss dlnd_52; the one task opened there reads calls 22, 52 and 97 from the same saved replays."
+   }
+  },
+  {
+   "id": "end_state",
+   "quantity": "end state of the factor split",
+   "predicted": "(c) 40%, (d) 30%, (a) 25%, (b) 5%",
+   "measured": "(c) C differs between calls",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:48",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-081711_q1.r1.u3_score_judgement_f95a",
+ "head": "b0ae430e",
+ "time": "2026-12-14T10:28:32",
+ "task": "q1.r1.u3"
+}
