@@ -50,6 +50,14 @@ def unstart(tid, label, why):
     C.append_jsonl(C.p("runs_unstarted.jsonl"), {"time": C.now(), "task": tid, "label": label, "why": why, "job": rec.get("job")})
 
 
+def drained():
+    try:
+        import pipeline
+        return bool(pipeline.draining())
+    except Exception:   # noqa: BLE001  never block a run on a broken check
+        return False
+
+
 def _alive(host, pid):
     if not pid.isdigit():
         return None
@@ -145,7 +153,13 @@ def main(tid, label):
     # five GPU runs on login13 for the one lane-0 lock)
     lname = "bso_runlock_cpu.flock" if spec.get("where") == "cpu" else "bso_runlock_lane%d.flock" % int(spec.get("lane", 0))
     lk = open(os.path.join(os.path.dirname(os.path.abspath(node)), lname), "w")
-    fcntl.flock(lk, fcntl.LOCK_EX)
+    while True:     # 2026-12-14 (3f8c): an install waiting for runs to end gets its window: no command starts meanwhile
+        while drained():
+            time.sleep(15)
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        if not drained():
+            break
+        fcntl.flock(lk, fcntl.LOCK_UN)
     if spec.get("where") != "cpu":
         rq = os.path.join(os.path.dirname(os.path.abspath(node)), "bso_runlock_lane%d" % int(spec.get("lane", 0)))
         started["rq"] = (rq, runq_lock(rq, label))
@@ -161,6 +175,11 @@ def main(tid, label):
         if not ok:
             return end("REPRO_FAIL", "check_repro did not print REPRO OK (see %s_repro.log)" % label)
         env["REPRO_LOG"] = ok[-1].rsplit("log ", 1)[-1].rstrip(")")
+    if drained():    # an install began waiting during check_repro: put the run back, its command never started
+        if started.get("rq"):
+            runq_unlock(*started.pop("rq"))
+        unstart(tid, label, "an install is waiting for runs to end (install_drain.json)")
+        return 0
     t0 = iso()
     lim = int(os.environ.get("SWARM_RUN_LIMIT_S") or 0) or None
     with open(log, "w") as f:

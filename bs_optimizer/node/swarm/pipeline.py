@@ -576,11 +576,49 @@ def install(job):
         return "error", "task %s is not CODE_PASS" % job["task"]
     busy = runs_in_command()
     first = job.get("wait_since") or C.now()
-    if busy and C.now() - first < 2 * 3600:
-        job["wait_since"] = first
-        return "wait", "runs in progress (%s): an install now would change bench/ under them" % ", ".join(busy[:4])
     if busy:
-        C.alarm("pipeline", "install of %s after 2 h of waiting for runs %s" % (t["id"], busy[:4]))
+        # 2026-12-14 (request 3f8c): while an install waits no run starts its command (drain_add; run_task waits), so
+        # the runs in flight end and the install gets a window; it never forces under a live run
+        job["wait_since"] = first
+        drain_add(t["id"])
+        if C.now() - first > 2 * 3600 and not job.get("wait_alarm"):
+            job["wait_alarm"] = True
+            C.alarm("pipeline", "install of %s has waited 2 h for runs %s" % (t["id"], busy[:4]))
+        return "wait", "runs in progress (%s): an install now would change bench/ under them" % ", ".join(busy[:4])
+    try:
+        return _install(job, t)
+    finally:
+        drain_del(t["id"])
+
+
+DRAIN = "install_drain.json"
+
+
+def drain_add(tid):
+    d = C.read_json(C.p(DRAIN), {}) or {}
+    d.setdefault(tid, C.now())
+    C.write_json(C.p(DRAIN), d)
+
+
+def drain_del(tid):
+    d = C.read_json(C.p(DRAIN), {}) or {}
+    d.pop(tid, None)
+    d = {k: v for k, v in d.items() if (K.load(k) or {}).get("state") == "CODE_PASS"}   # installs that ended elsewhere
+    if d:
+        C.write_json(C.p(DRAIN), d)
+    elif os.path.exists(C.p(DRAIN)):
+        os.remove(C.p(DRAIN))
+
+
+def draining():
+    """Installs waiting for runs to end (task -> since); empty when none."""
+    d = C.read_json(C.p(DRAIN), {}) or {}
+    return {k: v for k, v in d.items() if (K.load(k) or {}).get("state") == "CODE_PASS"}
+
+
+def _install(job, t):
+    import shutil
+    import runrec
     d = t["code_dir"]
     if file_md5(d.rstrip("/") + "/MD5SUMS") != t["code_pass"]:
         return "error", "MD5SUMS of %s is not the reviewed %s" % (d, t["code_pass"][:8])
@@ -695,6 +733,8 @@ def task_of_label(label):
 
 
 def run_rows(out, by_src):
+    if draining():
+        return                     # an install is waiting for the runs in flight: no new launch until it is in
     for t in _tasks():
         if t.get("blocked_on"):
             continue

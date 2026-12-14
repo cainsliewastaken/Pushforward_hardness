@@ -177,9 +177,14 @@ os.environ["SWARM_NODE_DIR"] = os.path.join(C.p("ins_test"), "node"); os.makedir
 _rl = os.path.join(C.p("ins_test"), "bso_runlock_lane7"); os.makedirs(_rl)
 _w = P.install(dict(ij[0]))
 T.ok(_w[0] == "wait" and "bso_runlock_lane7" in _w[1], "install waits while a runq lane lock is held (%s)" % (_w,))
+_x = []; P.run_rows(_x, set())
+T.ok(P.draining() and _x == [], "a waiting install drains: no new launch row while it waits (%s)" % P.draining())
+import run_task as _RT
+T.ok(_RT.drained(), "run_task sees the drain (its command waits)")
 os.rmdir(_rl)
 _ot = K.new("POTH"); _ot.update(state="INSTALLED", installed_files={"bs_optimizer/bench/px_run.py": "0" * 32}); K.save(_ot)
 st, msg = P.install(ij[0]); done(ij[0])
+T.ok(not os.path.exists(C.p(P.DRAIN)) and not _RT.drained(), "the install that ran removed the drain")
 _rs = [j for st_ in Q.STATES for j in Q.jobs("code", st_) if j["source"].startswith("records:resign:POTH:")]
 T.ok(len(_rs) == 1 and _rs[0]["write"] == ["bs_optimizer/active/gates/notes/POTH_code.md"] and "px_run.py" in _rs[0]["fields"]["why"],
      "install: a live task whose installed file changed gets one re-sign review (%s)" % [j["source"] for j in _rs])
