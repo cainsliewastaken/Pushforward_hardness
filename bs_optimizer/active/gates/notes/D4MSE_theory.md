@@ -1,0 +1,66 @@
+# D4MSE: theory audit (dispatcher fork of the theory expert, job 20261214-014655_D4MSE_audit_b904, HEAD 9124f99)
+Contract: bs_optimizer/active/inbox/2026-12-14_D4MSE.md, contract_md5 5c07cdcc9b8f7ce4db9f9c54258de8bd (md5sum checked). No signature line: the verdict goes in the job's record. The repository had moved to a2d81e2 when this was written; THEORY line numbers below are from that tree (the candidates list the contract cites at L853 is §10.8, now L903).
+
+QUOTE: bs_optimizer/theory/THEORY.md | For squared error, signal and noise of a mode's gradient component both scale with
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; the ones the contract touches)
+- §1 L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- §1 L22: "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step."
+- §1 L24: the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions".
+- §8 L191: "Anything about more than one step or about the final loss."
+- Obeyed: the arms are one-step order-1 oracle readings with the kernel at θ_k, labelled truncations; no claim about training, the best step or R.
+
+## The object, and what the contrast measures
+Theorem 4.13(1), at one realised state with M positive definite: D(g) = c g^T (n + h) - 1/2 c^2 g^T M g. A3's gain is g3 = M^{-1} n / c at c = c*; A2's is the per-tensor pooled gain g_I. With Δ = g3 - g_I,
+
+D(g3) - D(g_I) = 1/2 c^2 Δ^T M Δ + c Δ^T h   [exact for Φ₁]
+
+The first term is non-negative and is the advantage of the weighted target that Theorem 4.13(2) predicts when E[x̃ | past] = 0. The second is first order in Δ (Proposition 4.14: a gain M^{-1} n / c keeps -c h^T δ at a realised state; Theorem 4.13(3)). P1 is the first term alone. The real-loss contrast reads the sum.
+
+On CE the two terms had opposite signs and the second won at all four states (DF63: D_A3 - D_A2 without h 0.0095, 0.0176, 0.0147, 0.0109; with h -0.0009, -0.0036, -0.0076, -0.0072). The contract predicts the same structure on squared error (P5 60%, P6 75%).
+
+## First item, R-H0p: premise check over the whole contract (FAIL on one premise)
+- "The leg was held only for MSEgap", "independent of D4.m1's arms", "H = I so G is the kernel on D": hold.
+- Premise of L48: a "5W ~ pooled" outcome is evidence that the pooled target should be kept against the weighted one. It does not hold where h is not small against n. There the rule's outcome is set partly or wholly by c Δ^T h, which belongs to the assumption E[x̃ | past] = 0 (m⁻ as predictor), not to the weighting by G̃. L51 asks for D4.m1 on squared error in that case but leaves L48 in force. Must finding M1.
+
+## First item of the role, R-H0a: PARTLY_ANSWERED
+- Derived: Theorem 4.9(5), 4.13(2) give the target; the split above gives A3 against A2 under Φ₁ once M, n, h are computed.
+- Not derived: the sign of Cov_S(w, χ) on squared error (4.9(6) L362; L368 is a labelled hypothesis), the size of h at SOAP's states, the real-loss contrast (Φ₁ is a truncation). The run is needed.
+
+## Theory to code (R-H1b): bench/d4_onestep.py as installed, against items 1 to 6
+| theory quantity | code now | what MSE needs |
+|---|---|---|
+| loss branch | L155 exits unless ce; L163 LR 0.025 | MSE admitted; rate 0.015 |
+| replay equality | L454 requires ref == held exactly | item 3's 1e-4 tolerance with the "not bitwise" label |
+| per-sequence score | seq_ce L557 (cross-entropy) | 0.5 Σ_O (z - y)^2, mean over positions, as yardstick_seq.loss_fn |
+| u^T G u | uGu_on L569 (diag p - p p^T) | H = I |
+| Grams Q_P, Q_Σ, Y, C | per_tensor_grams L642 (HJ = pr J - pr Σ pr J) | HJ = J |
+| G v, Π x̃ by MINRES | stepgap.Gv L79 already has the mse branch | none |
+| h, Πm⁻ = x - Π x̃ | h_term; Lemma 4.11 covers squared error (H = I) | none |
+| pooled gain | gI_full L1056 is per tensor | none |
+| A3 gain | g3full L1243, coupled solve of M g = n | none |
+| P1 check | exp_excess L1094, check L1250: the form without h | none |
+
+The normalisation is consistent: Gv divides by N = rows x positions and the loss is a mean over positions of a sum over outputs, so G = Ψ_D^T Ψ_D / N as L20 says.
+
+## Other items
+- R-H0 Needed?: block present and agrees with the above. R-H00 FAIL: M1 (the outcome-to-decision map).
+- R-H1 PASS: x, m⁻, G̃, G, the sets and the oracle label are stated.
+- R-H2 N/A (R is not used). R-H2a PASS: the existing one-step script is the smallest computation that gives h, M and the real loss. R-H2b N/A before the run.
+- R-H3 PASS with W1. R-H5 PASS. R-H6 PASS: constants listed and disclosed; 1000 MINRES iterations labelled a choice. R-H7 PASS: one-step readings before any training.
+- R-H8 PASS with W2. R-H11 PASS. R-H14 PASS. R-S1 to R-S3 PASS.
+- Pool identity (item 7): accepted. The targets come from a teacher forward pass under the replay's TF32 setting, so record tokens, targets and the flags; bso.pool_md5 covers tokens only, so the target md5 is new code.
+
+## Findings
+Must:
+- M1, L48 (with L9, L51). Add to "What each outcome changes": where |Σh| > 0.2 |Σn| at two or more late states, a "not ahead" or undecided outcome does not set the memory target and is not read against the weighted one; the result is recorded with the two terms 1/2 c*^2 Δ^T M Δ and c* Δ^T h per state, and the target decision waits on D4.m1's arms. The script already prints D with and without h, so this costs no computation.
+
+Wording:
+- W1, L20: add the solver truncation: Π x̃, hence n and h, comes from MINRES with 1000 iterations. Read n's sensitivity from the printed residuals.
+- W2, L40: name the estimator for P4 (one-block (g1_one/c*)/g_I one-block, as DF63 quotes it, or the trS-weighted per-tensor mean); they differ on CE (8.49 against 10.46 at k = 500). L37: P1 is exact for the form without h at full-data gains with M positive definite; say so.
+- W3, L45: thresholds() (d4_onestep.py L771, called L1031) raises Stop, and states run in order 150, 300, 500, 550, so a solver-residual hit at k = 150, a state outside the rule, ends the run before any rule state. F8's residuals are largest early. By Lemma 4.11 (I - Π)x = 0 exactly, so that threshold reads solver convergence only. Consider recording it at k = 150 without stopping.
+- W4, L33: the CE-only strings (LABEL, F5 range 0.046 to 0.224 and its MISMATCH tags, C_CONTRACT, HELD500) need an MSE branch or removal, so the MSE log does not carry CE comparisons or labels.
+
+R-H0a: PARTLY_ANSWERED
+VERDICT: BLOCK
+ROW: FAIL
