@@ -1,0 +1,32 @@
+{
+ "task": "RUN.u1.u2",
+ "contract_md5": "17d2589d97c49d4a7881abd2b498a7e8",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.u2.md:42",
+   "problem": "The 13 batches are selected on the batch's own slope, so the 0 of 13 should be recorded with the all-batch counts: F's whole model has positive slope on 0 of 64 batches at their eta_1, and the order-2 swap with batch order 1 leaves 5 of 64.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.u2.md:52",
+   "problem": "The counts hold the batch's cap and eta_1 fixed and F's cap was not saved, so they show that the order-1 slope differs from F's, not the cap.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.u2.md:62",
+   "problem": "The DF96 update should keep DF96's 'mixed' (0.846 < 0.9) beside 'the state's on 11 of 13', with F labelled a stand-in.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.u2.md:50",
+   "problem": "The order-2 swap alone leaves 5 of 13, so 'the move is the batch sample's' should be worded as resting on the whole-model (order 1 and order 2) swap.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-110850_RUN.u1.u2_audit_5993",
+ "head": "eafafa2a",
+ "time": "2026-12-14T11:20:46",
+ "role": "active"
+}
