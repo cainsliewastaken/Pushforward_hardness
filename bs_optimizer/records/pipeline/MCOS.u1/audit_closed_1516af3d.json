@@ -1,0 +1,26 @@
+{
+ "task": "MCOS.u1",
+ "contract_md5": "1516af3daf3621dc2e94494007b593b3",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u1.md:30",
+   "problem": "The limit section says the noise of m along the mean gradient is not in results.json and takes it as V/r_eff (sd of a 0.05-0.21), then asks MCOS.m1's merge text to read the late positive past share as unresolved. The saved jackknife SE of S gives it to first order, sd(a) = sqrt(S2 n/4) SE_S/S = 0.033-0.090. On that scale a_past is 2.0 sd from 0 at k=545 and 4.3 sd at k=585; only k=500 is unresolved from 0.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u1.md:26",
+   "problem": "'The lag is not proportional to the rate' holds over the six states taken together, not at k=105-305, where |l|/phi is 0.19, 0.19, 0.21. State the range.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u1.md:20",
+   "problem": "The multi-step non-result is at THEORY.md:900; :899 is the Theorem 7.1 line.",
+   "must": false
+  }
+ ],
+ "job": "20261214-060100_MCOS.u1_audit_1647",
+ "head": "023ae250",
+ "time": "2026-12-14T06:11:07",
+ "role": "closed"
+}
