@@ -26,3 +26,33 @@ Unchanged and not reopened: D6 decides whether the D4 line carries the GN-diagon
 At 05:43 `s5c_smoke15_cpu`, which comes before the readout, had waited about 37 min on the CPU run lock with no log yet. It is the first link to DERIV's state decision and to D6, so it is worth starting ahead of the other CPU smokes (`SW/PRIORITY`, the coordinator's).
 
 PROPOSE: ruling | D6 | replace D6's unchecked text blocker with "install after S5COMMON's last readout" (dependency confirmed: d6_onestep.py md5 check) and record its signed contract, md5 and code_r50 so code can launch it | bs_optimizer/active/inbox/2026-12-14_0537_propose-next_active.md
+
+## Follow-up: the record to write (active, job 20261214-054523_D6_followup_5217, HEAD 0a889a14)
+
+Unaudited; no run. Checked again at this HEAD; this section supersedes the run-time statements above where they differ.
+
+**State now.** S5COMMON is RUNNING: `s5c_smoke15_cpu` ended exit 0 (`$SCRATCH/hn_logs/node/s5c_smoke15_cpu.done`); `s5c_readout15_ce_s5` is the one run left. Its refusal is at `bench/s5c_readout.py` L491–L494. Installed `bench/d6_onestep.py` is md5 3798cd92db19f40ff355d1a233ea1d10; the replay states D6 reads are present with their pinned md5s, and `states_wrap/provenance_replay.txt` ends D6 OK.
+
+**One correction to the proposal.** No code clears a text `blocked_on` on this event. The only code release is a HELD task's `hold.trigger` (`node/swarm/sources.py` `src_triggers`), and it moves the task to PROPOSED, which would drop D6's CODE_PASS. `run_requires` holds runs, not installs. So the text blocker stays, reworded, and the coordinator clears it when S5COMMON reaches DONE.
+
+**Fields for `SW/tasks/D6.json`** (the coordinator's; md5s recomputed here, `md5sum -c MD5SUMS` in code_r50 all OK):
+```json
+{
+ "contract": "bs_optimizer/active/inbox/2026-11-30_1938_active-admin_D6-GN-diag-transport-rev4.8.md",
+ "md5": "c82b7b9872ea5f962ab28a6b129ee5f4",
+ "passed": {"closed": "c82b7b9872ea5f962ab28a6b129ee5f4", "theory": "c82b7b9872ea5f962ab28a6b129ee5f4", "knowledge": "c82b7b9872ea5f962ab28a6b129ee5f4", "active": "c82b7b9872ea5f962ab28a6b129ee5f4"},
+ "code": true,
+ "code_dir": "held/D6/code_r50/",
+ "diff_md5": "0fc189bc0675077559608dd434307696",
+ "code_pass": "0fc189bc0675077559608dd434307696",
+ "install_map": [{"file": "bench_d6_onestep.py", "to": "bs_optimizer/bench/d6_onestep.py"}, {"file": "run_d6.sh", "to": "bs_optimizer/bench/run_d6.sh"}],
+ "plan": ["d6_test_etaD_cpu", "d6_onestep48_ce_s5"],
+ "run_specs": {
+  "d6_test_etaD_cpu": {"label": "d6_test_etaD_cpu", "where": "cpu", "lane": 0, "mem_mib": 0, "minutes": 30, "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=ce OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 ./run_d6.sh test $SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/states $SCRATCH/hn_logs/bso_D6/d6_test_etaD_cpu"},
+  "d6_onestep48_ce_s5": {"label": "d6_onestep48_ce_s5", "where": "gpu", "lane": 0, "mem_mib": 4096, "minutes": 20, "command": "GATE=D6 ./runq.sh d6_onestep48_ce_s5 env YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./run_d6.sh onestep $SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/states $SCRATCH/hn_logs/bso_D6/d6_onestep48_ce_s5 $SCRATCH/hn_logs/bso_D6/d6_test_etaD_cpu"}
+ },
+ "blocked_on": ["install after S5COMMON's last readout has ended (coordinator clears at S5COMMON DONE)"],
+ "next": "install code_r50 once blocked_on is cleared, then d6_test_etaD_cpu"
+}
+```
+`wrap_common.sh` is left out of `install_map`: the staged file equals the installed one (7cf5f346). The `minutes` values are choices made here, not contract figures. Not checked here: whether `gate_check.py` accepts the GPU line at the post-install tree (the code audit asks for a signature at that tree and R-H1b).
