@@ -64,3 +64,29 @@ Contract: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev
 - No code change under this contract removes it. The fix is the contract revision (minutes; mse_a3 split in two labels; owner's yes on the new total), then code (new contract md5 pin; resume support). Both are already requested: coordinator follow-ups 20261214-030052_BGKSTEP_followup_4de8 (revise) and 20261214-030337_BGKSTEP_followup_7b54 (hold further code rounds until it lands).
 
 CODE: FAIL
+
+## Review of held/BGKSTEP/code_r11/ (MD5SUMS f074c6dd83a044c485bd8fb6d1a63644; code expert dispatcher fork, job 20261214-034913_BGKSTEP_code_review_7432, HEAD d77d07f)
+Contract: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 39000479615a09dc4cf25068d97f3655 (rev 6). Files: bgk_run.py 37b50252, bgk_read.py 1b976ce9, run_bgk.sh e7af1bb8. Read end to end (the three files, not only the diff). The code job's CPU checks (held/BGKSTEP/check_r03) ran these bytes.
+
+### What agrees
+- Run specs (records/pipeline/BGKSTEP/revise_39000479.json) match run_bgk.sh: ten labels, the two A3 labels, outputs and order. CONMD5 and the pins (oh1, bestgain_grid, bso, yardstick_seq, series, rootR, signfit, soap) match the files on disk.
+- A3 split: a3a stops after step 50; a3b replays at a3a's md5-pinned g+, checks theta and m- at t = 50 to 1e-9 before any selected step, saves t = 60..100, and reads A1 and A2 from bgkstep_mse_a12 (theory W17). The reader joins the two sources and refuses a state held by both.
+- Every PREDICT key of BGKSTEP_theory.md is printed by the label that names it, including the renamed bgkstep_mse_a3b lines.
+- Arms, order-1 fits, design scale and two-sided cap, contrasts, counts at 2 and 3.18 SE, alpha, selgap, the readout check and the mse_a4 condition agree with the contract, apart from the item below.
+- Cost: from the earlier GPU logs, every label is inside 1.5 x its stated minutes (no new timing).
+
+### Must: the fixed-gain arm cannot pass its 1e-6 checks on a GPU (R-H1; a check that stops the plan at its first label)
+- oh1.py forms A1's u from mh = ea/(1 - b1^t), ea updated in place (L498-L503, L567-L568). bgk_run.py L342-L344, L357 and L404 form it as m- + w nu from separately computed m- and nu. The two memories differ by float32 rounding, 1.18e-7 to 1.63e-7 relative (HOOK CHECK lines of the arm 2 replays).
+- Trajectories run with TF32 on (check_repro logs: cuda.matmul.allow_tf32 True, TORCH_ALLOW_TF32_CUBLAS_OVERRIDE 1), so project_back rounds its operands to a 10-bit mantissa and a 1e-7 input difference is not preserved. BGPRIOR rev 5 set its const-arm U CHECK level to 1e-4 for this reason (theory's CPU estimate there 1.3e-5 to 3.5e-5).
+- My CPU emulation (operands rounded to 10 bits; the saved A1 state of check_r03/a12, t = 2; memory perturbed by 1.2e-7 and 1.6e-7 relative) gives max |du|/max |u| = 4.3e-5 and 4.6e-5. No GPU reading of this quantity exists. The CPU smoke cannot show it: without TF32 the same check reads 2.87e-7.
+- So bgk_run.py L563 (scale_check, A1: u, and then eta* and rho^_32 computed from that u) would stop bgkstep_mse_a12 with "SCALE CHECK failure (A1)" after A1's 100 steps and before A2 runs. bgk_read.py L82-L85 (U CHECK, tol 1e-6) would likewise stop bgkstep_mse_read_a1 and bgkstep_ce_read at A1's states, and bgkstep_ce_run stops at A1 too.
+- Fix, code only, contract unchanged: for the const arm, form in the hook also mh in oh1's own order from copies (e = ea.clone(); e.add_(Tr, alpha=1 - b1^(t-1)) if Tr; e.mul_(b1).add_(gp, alpha=1 - b1); mh = e/(1 - b1^t)); use u_of(mh) as the SCALE CHECK's u (L404); save mh in A1's state files and use it in bgk_read.py's U CHECK where present. The readout designs keep m- + g nu. The arm 2 replays' HOOK CHECK found u formed from mh equal to oh1's exactly (max |diff| 0). A2, A3 and A4 use oh1's own order already (prior + g nu) and read 0.
+
+### Non-blocking
+1. The owner's yes of prompt 93 covered about 2.9 h; the contract asks 229 min before any GPU label (contract §Cost). Not a code item.
+2. bgkstep_mse_read_a2 is about 32 min by the per-cell estimate against 27 stated (limit 40.5); bgkstep_mse_a3b about 41 against 40 (limit 60, wrapper 55).
+
+CODE: FAIL
+
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | SCALE CHECK at every step of A1 and A2
