@@ -1,0 +1,25 @@
+{
+ "range": "99a474be7a0e..593b39d289d1",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/mop.py:270",
+   "problem": "A non-finite per-sequence gradient V makes build_diag's kept-entry mask false and zeroes those entries without a stop. The CG product on the same states and set O would stop first on a non-finite network, so only a fault in V alone would pass. Add a finite check on V at the next code change.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_mcos.sh:34",
+   "problem": "A failed or killed label leaves bso_MCOS/<mode> and <mode>_wrap, and the same label is then refused until they are moved. The ce branch also does not require GATE, so a hand start with an accepted REPRO log would fill bso_MCOS/ce and block the gated run.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_mcos.sh:50",
+   "problem": "The GPU memory check asks for 6000 MiB while the run spec states 12000; the launcher waits for the larger figure.",
+   "must": false
+  }
+ ],
+ "job": "20261214-024550_NONE_bench_review_10b8",
+ "head": "593b39d",
+ "time": "2026-12-14T02:48:22",
+ "task": "NONE"
+}
