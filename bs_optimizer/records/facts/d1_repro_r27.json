@@ -1,0 +1,13 @@
+{
+ "item": "d1_repro_r27",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "Reproduction check only (CE, seed 5): the Muon replay 150 -> 160 at TF32 on is bitwise (max|diff| 0, POOL MD5 OK, D1 REPRO OK, exit 0, commit 875125a928); scored held with cell check (active/gates/notes/D1_theory.md L589); no D1 quantity computed, tensors/ empty; the TF32 cause it confirms is recorded in KG2.",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-030719_D1_fact_aa72",
+ "head": "8524404",
+ "time": "2026-12-14T03:25:22",
+ "task": "D1"
+}
