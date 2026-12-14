@@ -114,3 +114,13 @@ The OWED line above stands: `theory/THEORY.md` Proposition 5.10 still reads s'â‰
 
 ## Run e6s_ce, 2026-12-14T02:29:48 (theory scorer, job 20261214-023109_E6S_score_judgement_9480): not scorable
 The audit gate refused the run before it started (`$SCRATCH/hn_logs/node/done.txt` L221, exit=77; `$SCRATCH/hn_logs/runq.log` L1193: `E6S_active.md` is not committed at HEAD). No value was measured, so the e6s_ce PREDICT lines above stay unscored for the next real run of the label. No SCORED line is written on purpose: `bench/gate_check.py` L1003-L1005 refuses a theory note that scores a label which `runq.log` knows and which never ran, and that would block the rerun.
+
+## Run e6s_ce, 2026-12-14T06:38:03 (theory scorer, job 20261214-064109_E6S_score_judgement_b2a1)
+exit=0 (`done.txt` L279); log `$SCRATCH/hn_logs/node/e6s_ce.log`, md5 1e94cdff; table `$SCRATCH/hn_logs/bso_E6S/ce/e6s_ce.json`, md5 5fdb8046. NU CHECK OK and no sequence overlap at all 5 states; every signal resolved. 1 seed, one synthetic problem, preliminary. This replaces "not scorable" above, which was the refused 02:29 start.
+
+SCORED: e6s_ce | sprime_max in [0.003, 0.6] (theory) | 0.00967755; L210 | held | s' is far below 0.1 at all 5 states; rule 3 cites C/(1+r/K) at the oracle scale [truncation: ratio of expectations]
+SCORED: e6s_ce | sprime_over_r0_max in [0.003, 0.3] (theory; also "below 0.3 at every state") | 0.00309792; L211 | held | at the lower edge of the range
+SCORED: e6s_ce | s', maximum over states, 0.005-0.5 (contract L61, proposer's guess) | 0.00967755; L210 | held |
+SCORED: e6s_ce | R_W against rm/(1+rm) within 2 SE at every resolved state (rev 1 fork) | a1k60: 0.0421 (SE 0.017) M, 0.0174 (SE 0.0062) P; a2k60 P: 0.0227 (SE 0.0098); L25-L28, L137 | missed | 2.3-2.8 SE at a1k60 (M, P, I, half G) and a2k60 (P); the other states agree. SE from 8 batches, and the states share the fresh batches and pool halves, so the misses are not independent. No rule or decision reads this check; at a1k60 r from R_W and from rm differ by a factor 1.21, inside the contract's factor 2. No new task.
+
+Probabilistic guesses, not scored: s' < 0.1 at every CE state (happened); rule 1 reads "agree" on CE (did not: r is read with G, rm_P/rm_M 1.81 to 3.02, L29, L66).
