@@ -316,6 +316,9 @@ def rows(out, by_src):
     run_rows(out, by_src)
     for t in _tasks():
         st, tid = t.get("state"), t["id"]
+        if st == "DONE" and t.get("merge_pending") and "records:merge:%s:%s" % (tid, t["merge_pending"]) not in by_src:
+            out.append(("theory", "PIPE-merge-%s" % tid, "task %s: signed derivation %s not merged into THEORY.md" % (tid, t["contract"]),
+                        t.get("contract") or "-"))
         if st not in PIPE_STATES or t.get("blocked_on"):
             continue
         if not t.get("contract") or not t.get("md5"):
@@ -347,6 +350,9 @@ def rows(out, by_src):
 
 
 def job_for_debt(did):
+    if did.startswith("PIPE-merge-"):
+        t = K.load(did[len("PIPE-merge-"):])
+        return merge_job(t) if t and t.get("merge_pending") else None
     if did.startswith("PIPE-install-"):
         t = K.load(did[len("PIPE-install-"):])
         return install_job(t) if t else None
@@ -494,6 +500,14 @@ def check_install(inst, sums):
         if not isinstance(to, str) or not to.startswith(BENCH) or ".." in to.split("/") or to in PROTECTED:
             p.append("%s: to must be a path under %s (not the gate machinery)" % (w, BENCH))
     return p
+
+
+def merge_job(t):
+    return Q.make("theory", "followup", task=t["id"], source="records:merge:%s:%s" % (t["id"], t["merge_pending"]),
+                  fields={"item": "merge of %s" % t["id"], "target": "bs_optimizer/theory/THEORY.md",
+                          "why": "signed derivation %s (md5 %s): put its statement into THEORY.md where it belongs, with "
+                                 "the task id, and submit its fact to bs_optimizer/knowledge/inbox/" % (t["contract"], t["merge_pending"][:8])},
+                  write=["bs_optimizer/theory/THEORY.md", "bs_optimizer/knowledge/inbox/"])
 
 
 def install_job(t):

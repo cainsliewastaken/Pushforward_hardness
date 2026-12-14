@@ -150,8 +150,11 @@ def _apply(t, ev):
         if s != "CONSOLIDATED":
             raise Illegal("signed in state %s" % s)
         _to(t, "SIGNED", ev)
-        if not t.get("plan") and not t.get("code") and (t.get("no_run") or t.get("kind") == "code"):
+        if not t.get("plan") and not t.get("code") and (t.get("no_run") or t.get("kind") in ("code", "theory")):
+            if t.get("kind") == "theory":     # 2026-12-14 (D4.u1): the audited derivation is the result; its merge is a job
+                t["merge_pending"] = t.get("md5")
             _to(t, "DONE", ev, ("decided from saved output %s (no run)" % t["no_run"]) if t.get("no_run")
+                else "signed derivation with no run: merge into THEORY.md queued" if t.get("kind") == "theory"
                 else "a code task whose signed contract needs no code and no run")
         return
     if e == "code":
