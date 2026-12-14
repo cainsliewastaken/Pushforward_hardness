@@ -149,3 +149,7 @@ R-H0b: PARTLY_MEASURED
 ROW: PASS
 VERDICT: PASS
 QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | Nothing is measured. It needs the four-role audit and a theory prediction on the new labels.
+
+## Outcome of run a4_smoke_r2 (knowledge, HEAD ea6cf5f5, job 20261214-071645_A4_fact_4785)
+
+NOT-A-RESULT: a4_smoke_r2 | smoke: a CPU code check of the A4 harness (24 calls, F of 64 sequences), exit 0, "A4 SMOKE OK" (node/a4_smoke_r2.log L120; md5 30bb5135); its pass markers compare the harness with run_soap, run_bso and its own step replay, and its 24-call readings are not measurements of any quantity A4 asks for. No product to reuse ($SCRATCH/hn_logs/bso_A4/smoke is the pass marker for the gated modes); the ASSETS planned rows for a4_ends_r2 and a4_step_r2 stay planned.
