@@ -1,0 +1,27 @@
+{
+ "task": "Tb.u1.u1.u1",
+ "contract_md5": "2e79d96791c04f332a4479d6b5a579c2",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u1.md:50",
+   "problem": "'On MSE both change: slope falls, curvature rises' holds for the listed bands only: at rate 0.01, from 405-485 to 505-585 the level falls 1.38 while A stays flat (0.139 to 0.134) and C rises 1.24. Bands 305-385 (both rates) and 505-585 (rate 0.01) are not tabled; the knowledge record should name the bands and carry this comparison.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u1.md:51",
+   "problem": "CE curvature rise is quoted as 1.22-1.24; Tb.u1.u1 states 1.24 / 1.22 / 1.20, so 1.20-1.24.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u1.md:52",
+   "problem": "The parabola check's band medians 0.82-1.07 are over all bands; the tabled bands give 0.89-0.98.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-051047_Tb.u1.u1.u1_audit_7a66",
+ "head": "79b225cb",
+ "time": "2026-12-14T05:18:33",
+ "role": "knowledge"
+}
