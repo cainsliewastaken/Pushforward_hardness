@@ -24,3 +24,26 @@ VERDICT: BLOCK
 QUOTE: bs_optimizer/theory/inbox/LSORD.u1.md | So on v2's own trajectories the order-2 arm ends lower at 3 of 3 seeds. This is the effect LSORD did not test.
 QUOTE: bs_optimizer/knowledge/facts/DF49.md | Per flop: at SOAP's budget every design arm is above SOAP's end at every seed
 QUOTE: bs_optimizer/theory/inbox/LSORD.u1.md | Signed, the task closes as decided from DF49 and the saved run folders; no run, no code.
+
+## Re-audit of the revised draft (md5 c4c9d5f546cba8f222d8bfbf78b59ca2), dispatcher fork of the active expert, job 20261214-035204_LSORD.u1_audit_c4c1, HEAD 3d5dd19
+
+CPU read of the revised contract, DF49, DF69, closed/INDEX.md and the three summary.txt files. No GPU, no run.
+
+### M1 of the section above: met
+The precision line and the reading give both readings with the budget named: equal steps (600; line 4.58 and jvp 3.88 SOAP flops), order 2 lower at 3 of 3; SOAP's total flops (3.75e11, @Fsoap), lower at 1 of 3. The draft says the per-step reading is no accuracy-per-flop result and no ground for choosing order 2. Both tables equal DF49 L11, L13 and the summary.txt files.
+
+### M2 of the section above: met
+The new readings are listed for DF49 with their labels, sources and commit, and an OWED line gives them to the knowledge role.
+
+### Items
+R-H00 PASS: decision (whether a several-step chain is queued), precision (sign per seed at two budgets), effort and stop are named; no order rule is changed from an end loss. R-H0a-c PASS: not provable (BEST_STEP §8), measured (DF49), tried and owner-closed (OH1), nothing rerun. R-H5, R-H6, R-H8: no run, no prediction owed. R-H10, R-H13 PASS: the cause is on hold, inconclusive, with what would settle it and a revive condition; the closed/INDEX.md line has an OWED line. R-H14 PASS: nothing moves back.
+
+### Not blocking
+- The saved arm times in summary.txt (s/100st, times 6) are 39-46 s, not 40-46 s.
+- The unlogged steps' scales are not saved; "not saved" is the exact wording.
+
+QUOTE: bs_optimizer/theory/inbox/LSORD.u1.md | Order 2 is lower at 3 of 3 seeds at equal steps and at 1 of 3 at equal flops. The saved runs give both.
+QUOTE: bs_optimizer/theory/inbox/LSORD.u1.md | Signed, the task closes the reading as decided from DF49 and the saved run folders; no run, no code.
+QUOTE: bs_optimizer/knowledge/facts/DF49.md | Per flop: at SOAP's budget every design arm is above SOAP's end at every seed
+
+VERDICT: PASS
