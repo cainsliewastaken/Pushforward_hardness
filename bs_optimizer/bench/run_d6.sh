@@ -1,109 +1,98 @@
 #!/bin/bash
-# D6 wrapper (contract active/inbox/2026-11-30_1744_active-admin_D6-GN-diag-transport-rev4.6.md, md5 0f3c239537c687e4583c94e75363c623).
-# cam must-fix 1 (D6_code.md): built on run_tb.sh (scoped provenance: SCOPE = bs_optimizer/bench + the pinned contract).
-#   ./check_repro.sh            (once, this node, after the last bs_optimizer/bench commit; must print REPRO OK)
-#   GATE=D6 RUNQ_LOCK=<lane lock> YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./runq.sh d6_replay_ce_s5  ./run_d6.sh replay  <STATES dir> 150,500
-#   GATE=D6 RUNQ_LOCK=<lane lock> YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./runq.sh d6_onestep_ce_s5 ./run_d6.sh onestep <STATES dir> <OUT dir>
-# r46c (D6 replay exit 6, 2026-11-30): in replay mode the wrapper's own files (provenance_replay.txt, refcheck.log, replay.log)
-#   go to the sibling <STATES dir>_wrap/, so d6_onestep.py's never-overwrite check on <STATES dir> keeps its meaning;
-#   onestep reads the replay provenance there. Wrapper smoke only (D6_WRAP_SMOKE=1, GATE unset, YDEV=cpu): SMOKE=1 is kept.
-# r46d (cam FAIL on r46c, D6_code.md e2bcb49): EVERY refusal check (args, never mix runs, runq, clean tree, repro_ok.sh,
-#   pinned contract and soap.py, onestep's replay check, smoke switch) runs BEFORE any mkdir or provenance write, so a refused
-#   attempt leaves nothing behind and a retry on the same signed path works. Paths resolve from the script's own location.
-# Order: all refusal checks; mkdir; provenance START (with the check lines); d6_onestep.py; END block; PROVENANCE
-# UNCHANGED; D6 OK.  CE only (MSE held for MSEgap).  Outputs: 1 seed (5), 2 states, preliminary.
+# D6 wrapper r50 (contract active/inbox/2026-11-30_1938_active-admin_D6-GN-diag-transport-rev4.8.md, md5 c82b7b9872ea5f962ab28a6b129ee5f4).
+# Sources wrap_common.sh (v1): every refusal runs BEFORE any mkdir or provenance write; repo and bench from this script's location.
+# Rev 4.8 reads the rev 4.6 replay states (no replay): <STATES dir> = $SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/states (md5-pinned).
+#   RUN PLAN 1 (login CPU, outside the GPU gate; quick):
+#     YDEV=cpu CUDA_VISIBLE_DEVICES= YLOSS=ce ./run_d6.sh test <STATES dir> <TEST dir>          -> D6 TEST OK outcome=T1|T2|T3
+#   RUN PLAN 2 (GPU node, gated; only after T1 or T2):
+#     GATE=D6 RUNQ_LOCK=<lane lock> YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./runq.sh d6_onestep48_ce_s5 \
+#         ./run_d6.sh onestep <STATES dir> <OUT dir> <TEST dir>                                     -> D6 OK
+#   Wrapper smoke: D6_WRAP_SMOKE=1 YDEV=cpu CUDA_VISIBLE_DEVICES= (GATE unset): SMOKE=1 cut sizes; runq/repro_ok stubbed.
+# Exit codes: 2 usage, 3 refusal/abort, 5 provenance changed, 6 d6_onestep.py failed, 8 INVESTIGATE (non-finite; never rewritten).
 set -u
-BENCH=$(cd "$(dirname "$0")" && pwd) || exit 1
-cd "$BENCH" || exit 1
-GITDIR=$(git -C "$BENCH" rev-parse --show-toplevel) || exit 1
-MODE=${1:?mode replay|onestep}; shift
-case "$MODE" in replay) SD=${1:?STATES dir}; KS=${2:-150,500}; OUTD="${SD%/}_wrap";;
-                onestep) SD=${1:?STATES dir}; OUTD=${2:?OUT dir};;
-                *) echo "mode must be replay or onestep"; exit 2;; esac
-[ "${YLOSS:-}" = ce ] || { echo "YLOSS must be ce (MSE held)"; exit 2; }
-CONMD5=0f3c239537c687e4583c94e75363c623
-if [ -e "$OUTD" ] && [ -n "$(ls -A "$OUTD" 2>/dev/null)" ]; then echo "ABORT: $OUTD exists and is not empty; use a new directory"; exit 3; fi
-if [ "$MODE" = replay ] && [ -e "$SD" ] && [ -n "$(ls -A "$SD" 2>/dev/null)" ]; then echo "ABORT: $SD exists and is not empty; use a new directory"; exit 3; fi
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/wrap_common.sh"
+wc_init D6
+SMK=$WC_SMOKE
+MODE=${1:-}; SD=${2:-}; OUTD=${3:-}; TD=${4:-}
+case "$MODE" in test) [ -n "$SD" ] && [ -n "$OUTD" ] || { echo "usage: run_d6.sh test <STATES dir> <TEST dir>"; exit 2; };;
+                onestep) [ -n "$SD" ] && [ -n "$OUTD" ] && [ -n "$TD" ] || { echo "usage: run_d6.sh onestep <STATES dir> <OUT dir> <TEST dir>"; exit 2; };;
+                *) echo "mode must be test or onestep (rev 4.8 reads the rev 4.6 replay states; no replay mode)"; exit 2;; esac
+[ "${YLOSS:-}" = ce ] || { echo "YLOSS must be ce (MSE held for MSEgap)"; exit 2; }
+wc_refuse_on_gate SMOKE D6_SMOKE_FORCE_RHO D6_SMOKE_THETA_MD5 D6_SMOKE_FORCE_ETAD_NEG D6_SMOKE_FORCE_DEC_NEG D6_SMOKE_FORCE_T1 YD6NUM YSTATES_MD5
+CONMD5=c82b7b9872ea5f962ab28a6b129ee5f4
+CONTRACT=bs_optimizer/active/inbox/2026-11-30_1938_active-admin_D6-GN-diag-transport-rev4.8.md
 IMG=nersc/pytorch:26.01.01
-CONTRACT=bs_optimizer/active/inbox/2026-11-30_1744_active-admin_D6-GN-diag-transport-rev4.6.md
 SOAPPY=$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py
-REPRO_LOG=${REPRO_LOG:-$(ls -t $SCRATCH/hn_logs/check_repro_*_$(hostname).log 2>/dev/null | head -1)}
-FILES="run_d6.sh d6_onestep.py repro_ok.sh gate_check.py check_repro.sh oh1.py bso.py yardstick_seq.py series.py rootR.py runq.sh"
-INPUTS="$SOAPPY ${REPRO_LOG:-}"
-SCOPE="bs_optimizer/bench $CONTRACT"
-provcmp() {
-  local sh eh sb eb n
-  read -r _ sh _ sb <<< "$(echo "$START" | head -1)"; read -r _ eh _ eb <<< "$(echo "$END" | head -1)"
-  n=$(git -C $GITDIR rev-list --count $sh..$eh -- $SCOPE 2>/dev/null || echo ERR)
-  echo "HEAD start $sh end $eh; branch start $sb end $eb"
-  if [ "${START#*$'\n'}" != "${END#*$'\n'}" ] || [ "$sb" != "$eb" ] || [ "$n" != 0 ] || ! git -C $GITDIR diff --quiet $sh $eh -- $SCOPE; then
-    echo "PROVENANCE CHANGED (bench/pinned commits since start: $n)"; return 1; fi
-  if [ "$sh" = "$eh" ]; then echo "PROVENANCE UNCHANGED"
-  else echo "PROVENANCE UNCHANGED (doc-only commits since start: $(git -C $GITDIR rev-list --count $sh..$eh))"; fi
-}
-prov() {
-  echo "git $(git -C $GITDIR rev-parse HEAD) branch $(git -C $GITDIR branch --show-current)"
-  echo "git status of bs_optimizer/bench + pinned files (must be empty):"; git -C $GITDIR status --porcelain -- $SCOPE
-  md5sum $FILES
-  echo "pinned / inputs (not in bench):"; md5sum $GITDIR/$CONTRACT $INPUTS
-}
-CHK=""
-abort() { echo "ABORT: $*"; exit 3; }                                  # before mkdir: nothing is written
-note() { echo "$*"; CHK="$CHK$*"$'\n'; }
-OWN=""; for i in 1 2 3 4 5 6 7 8 9 10; do OWN=$(cat ${RUNQ_LOCK:-$SCRATCH/hn_logs/bso_runlock}/owner 2>/dev/null)
-  read -r H_ _ _ _ C_ <<< "$OWN"; [ "${H_:-}" = "$(hostname)" ] && [ "${C_:-}" = "$$" ] && break; OWN=""; sleep 1; done
-[ -n "$OWN" ] || abort "not launched by runq.sh on this node (lock owner: $(cat ${RUNQ_LOCK:-$SCRATCH/hn_logs/bso_runlock}/owner 2>/dev/null))"
-note "RUNQ OK ($OWN)"
-[ -z "$(git -C $GITDIR status --porcelain -- $SCOPE)" ] || abort "bs_optimizer/bench or a pinned file has uncommitted changes"
-RO=$(./repro_ok.sh "${REPRO_LOG:-}") || abort "${RO#REPRO NOT OK: }"
-note "$RO"
-git -C $GITDIR ls-files --error-unmatch "$CONTRACT" >/dev/null 2>&1 || abort "$CONTRACT not committed"
-git -C $GITDIR diff --quiet HEAD -- "$CONTRACT" || abort "$CONTRACT differs from HEAD"
-[ "$(md5sum < $GITDIR/$CONTRACT | cut -c1-32)" = "$CONMD5" ] || abort "contract md5 is not $CONMD5"
-[ "$(md5sum < $SOAPPY | cut -c1-32)" = d90c23e2042f506e7f6919e286a5982f ] || abort "soap.py is not the pinned published file"
-note "PINS OK (contract $CONMD5, soap.py d90c23e2)"
+REPLAY_CODE=3798cd92db19f40ff355d1a233ea1d10
+S150=5cdec3c8e22cdb2cd93a933d38d86dd5; S500=67f6af5b753ed3e6d8d4902bdd52e6dd
+WC_CONTRACT=$CONTRACT
+WC_FILES="run_d6.sh wrap_common.sh d6_onestep.py repro_ok.sh gate_check.py check_repro.sh oh1.py bso.py yardstick_seq.py series.py rootR.py runq.sh"
+WC_SCOPE="bs_optimizer/bench $CONTRACT"
+# ---- refusals: nothing is created or written before wc_begin ----
+wc_check_absent_or_empty "$OUTD"
+if [ "$MODE" = test ]; then
+  [ "$YDEV" = cpu ] || wc_refuse "the TEST is a login-CPU step (YDEV=cpu)"
+  [ -z "${GATE:-}" ] || wc_refuse "the TEST runs outside the GPU gate (GATE unset)"
+  wc_say "TEST mode: login CPU, outside the GPU gate (no runq lane, no check_repro)"
+else
+  [ $SMK = 1 ] || [ "$YDEV" = cuda ] || wc_refuse "a gated readout needs YDEV=cuda"
+  wc_check_runq
+fi
+wc_check_clean
+[ "$MODE" = onestep ] && wc_check_repro
+wc_check_contract "$CONTRACT" "$CONMD5"
+wc_check_pin "$SOAPPY" d90c23e2042f506e7f6919e286a5982f "soap.py"
+wc_check_pin "${SD%/}/state_k150.pt" $S150 "state_k150.pt"
+wc_check_pin "${SD%/}/state_k500.pt" $S500 "state_k500.pt"
+RP="${SD%/}_wrap/provenance_replay.txt"
+wc_check_grep "$RP" '^D6 OK' "replay $SD does not end with D6 OK"
+wc_check_grep "$RP" "^$REPLAY_CODE  (.*/)?d6_onestep.py\$" "replay $SD was not written by d6_onestep.py $REPLAY_CODE"
+wc_say "PINS OK (contract $CONMD5, soap.py d90c23e2, states k150 $S150 k500 $S500, replay code $REPLAY_CODE)"
+SELF=$(md5sum < d6_onestep.py | cut -c1-32)
 if [ "$MODE" = onestep ]; then
-  RP="${SD%/}_wrap/provenance_replay.txt"
-  grep -q '^D6 OK' "$RP" 2>/dev/null || abort "replay $SD does not end with D6 OK"
-  SELF=$(md5sum < d6_onestep.py | cut -c1-32)
-  grep -q "$SELF  d6_onestep.py" "$RP" || abort "replay $SD was not written by d6_onestep.py $SELF"
-  note "REPLAY OK ($SD, same d6_onestep.py $SELF)"
+  TP="${TD%/}/provenance.txt"
+  wc_check_grep "$TP" '^D6 TEST OK' "TEST $TD does not end with D6 TEST OK"
+  wc_check_grep "$TP" "^$SELF  (.*/)?d6_onestep.py\$" "TEST $TD was not run with d6_onestep.py $SELF"
+  if grep -Eq '^ETAD TEST DONE outcome=T3' "$TP"; then
+    wc_refuse "TEST outcome T3: no GPU readout (contract Routing): $(grep -o 'MISS-ROUTED.*' "$TP" | head -1)"; fi
+  NUM=$(grep -Eo '^ETAD TEST DONE outcome=T[12]' "$TP" | head -1 | sed 's/.*=//')
+  [ -n "$NUM" ] || wc_refuse "TEST $TD has no outcome=T1|T2 line"
+  # r49 (cam S1): the TEST is bound by its run_d6.sh md5, its states md5s and its etad_test.json (outcome read from the json)
+  RSELF=$(md5sum < run_d6.sh | cut -c1-32)
+  wc_check_grep "$TP" "^$RSELF  (.*/)?run_d6.sh\$" "TEST $TD was not run with run_d6.sh $RSELF"
+  wc_check_grep "$TP" "^$S150  .*state_k150.pt\$" "TEST $TD did not read state_k150.pt $S150"
+  wc_check_grep "$TP" "^$S500  .*state_k500.pt\$" "TEST $TD did not read state_k500.pt $S500"
+  TJ="${TD%/}/out/etad_test.json"
+  [ -f "$TJ" ] || wc_refuse "TEST $TD has no out/etad_test.json"
+  JNUM=$(grep -Eo '"outcome": *"T[123]"' "$TJ" | head -1 | grep -Eo 'T[123]')
+  [ "$JNUM" = "$NUM" ] || wc_refuse "TEST outcome in etad_test.json ($JNUM) differs from its provenance line ($NUM)"
+  TJMD5=$(md5sum < "$TJ" | cut -c1-32)
+  wc_say "TEST OK ($TD, outcome $NUM from etad_test.json $TJMD5, same d6_onestep.py $SELF, run_d6.sh $RSELF, states $S150 $S500)"
+  wc_check_gpu_mem 4096
 fi
-YDEV=${YDEV:-cuda}
-if [ "${D6_WRAP_SMOKE:-}" = 1 ] && [ -z "${GATE:-}" ] && [ "$YDEV" = cpu ]; then WSMOKE=1
-else [ "${D6_WRAP_SMOKE:-}" != 1 ] || abort "D6_WRAP_SMOKE=1 needs GATE unset and YDEV=cpu"; WSMOKE=0; fi
-# ---- all refusal checks passed: only now create the output directory and write provenance
-mkdir -p "$OUTD" || { echo "ABORT: cannot create $OUTD"; exit 3; }
-P="$OUTD/provenance_$MODE.txt"
-abort() { echo "ABORT: $*" | tee -a "$P"; exit 3; }
-START=$(prov)
-{ echo "host $(hostname) pid $$ start $(date -Is) CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset} GATE=${GATE:-unset}"
-  echo "gpu $(nvidia-smi --query-gpu=name,uuid,driver_version,memory.used,memory.total --format=csv,noheader 2>/dev/null | tr '\n' ' ')"
-  echo "image $(shifterimg lookup $IMG 2>/dev/null) ($IMG)"
-  echo "env Y*: $(env | grep '^Y' | sort | tr '\n' ' ')"
-  echo "D6 $MODE: CE seed 5, rate 0.025, K 600; label: 1 seed, 2 states, preliminary; steps at 0.999*rho^_24 are cap-set (may have left R)"
-  echo "check_repro log: ${REPRO_LOG:-none found on $(hostname)}"
-  echo "== START"; echo "$START"; printf "%s" "$CHK"; } > "$P"
-export YDEV YLOSS YSEED=${YSEED:-5} YLR=${YLR:-0.025} YK=${YK:-600}
-if [ $WSMOKE = 1 ]; then
-  export SMOKE=1; unset D6_SMOKE_FORCE_RHO D6_SMOKE_THETA_MD5; echo "WRAPPER SMOKE (SMOKE=1, cut sizes; not a gated run)" | tee -a "$P"
+WC_INPUTS="$SOAPPY ${SD%/}/state_k150.pt ${SD%/}/state_k500.pt $RP ${REPRO_LOG:-}"
+[ "$MODE" = onestep ] && WC_INPUTS="$WC_INPUTS ${TD%/}/out/etad_test.json ${TD%/}/provenance.txt"
+# ---- all checks passed: create, then write ----
+wc_begin "${OUTD%/}/provenance.txt" "$OUTD"
+wc_log "D6 $MODE: CE seed 5, rate 0.025, K 600; label: 1 seed, 2 states, preliminary; steps at 0.999*rho^_24 are cap-set (may have left R)"
+export YLOSS YSEED=${YSEED:-5} YLR=${YLR:-0.025} YK=${YK:-600} YSTATES_MD5="150:$S150,500:$S500"
+if [ $SMK = 1 ]; then
+  export SMOKE=1 OMP_NUM_THREADS=${OMP_NUM_THREADS:-4} MKL_NUM_THREADS=${MKL_NUM_THREADS:-4}; wc_log "WRAPPER SMOKE (SMOKE=1, cut sizes; not a gated run)"
 else
-  unset SMOKE D6_SMOKE_FORCE_RHO D6_SMOKE_THETA_MD5                # no smoke switches on a gated run
+  unset SMOKE D6_SMOKE_FORCE_RHO D6_SMOKE_THETA_MD5
 fi
-if [ "$MODE" = replay ]; then
-  timeout --signal=TERM --kill-after=30 30m shifter --image=$IMG python -u d6_onestep.py refcheck > "$OUTD/refcheck.log" 2>&1
-  R0=$?; echo "d6_onestep.py refcheck exit $R0" | tee -a "$P"; grep -E '^(REFERENCE MD5 OK|REPLAY MISMATCH)' "$OUTD/refcheck.log" | tee -a "$P"
-  [ $R0 -eq 0 ] || exit 6
-  timeout --signal=TERM --kill-after=30 30m shifter --image=$IMG python -u d6_onestep.py replay "$SD" "$KS" > "$OUTD/replay.log" 2>&1
-  RC=$?; echo "d6_onestep.py replay exit $RC" | tee -a "$P"
-  grep -E '^(REPLAY OK|STATE MATCHES|STATE SAVED|REPLAY MISMATCH|INVESTIGATE|ALLDONE)' "$OUTD/replay.log" | tee -a "$P"
+if [ "$MODE" = test ]; then
+  export OMP_NUM_THREADS=${OMP_NUM_THREADS:-4} MKL_NUM_THREADS=${MKL_NUM_THREADS:-4}
+  timeout --signal=TERM --kill-after=30 30m shifter --image=$IMG python -u d6_onestep.py etad_test "$SD" "${OUTD%/}/out" > "${OUTD%/}/test.log" 2>&1
+  RC=$?; wc_log "d6_onestep.py etad_test exit $RC"
+  grep -E '^(STATE|SETTINGS|ETAD|INVESTIGATE|OVERLAP|MISS-ROUTED|ALLDONE)' "${OUTD%/}/test.log" | tee -a "$WC_P"
 else
-  timeout --signal=TERM --kill-after=30 30m shifter --image=$IMG python -u d6_onestep.py onestep "$SD" "$OUTD/out" > "$OUTD/onestep.log" 2>&1
-  RC=$?; echo "d6_onestep.py onestep exit $RC" | tee -a "$P"
-  grep -E '^(STATE|PERSEQ|ONESTEP|ZTEST|GUARD|BRANCH|INVESTIGATE|OVERLAP|ALLDONE)' "$OUTD/onestep.log" | tee -a "$P"
+  export YD6NUM=$NUM
+  timeout --signal=TERM --kill-after=30 30m shifter --image=$IMG python -u d6_onestep.py onestep "$SD" "${OUTD%/}/out" > "${OUTD%/}/onestep.log" 2>&1
+  RC=$?; wc_log "d6_onestep.py onestep exit $RC (numerator $NUM)"
+  grep -E '^(STATE|SETTINGS|PERSEQ|ONESTEP|ETAD_NONPOS|ZTEST|GUARD|BRANCH|MISS-ROUTED|INVESTIGATE|OVERLAP|ALLDONE)' "${OUTD%/}/onestep.log" | tee -a "$WC_P"
 fi
-END=$(prov)
-{ echo "== END $(date -Is)"; echo "$END"; } >> "$P"
-provcmp | tee -a "$P"; [ ${PIPESTATUS[0]} -eq 0 ] || exit 5
+wc_end || exit 5
+[ $RC -eq 8 ] && exit 8
 [ $RC -eq 0 ] || exit 6
-echo "D6 OK" | tee -a "$P"
+if [ "$MODE" = test ]; then wc_log "D6 TEST OK"; else wc_log "D6 OK"; fi

@@ -1,5 +1,9 @@
 #!/usr/bin/env python
-"""bench_d6_onestep.py (staged for bench/d6_onestep.py) -- D6 rev 4.6 (active/inbox/2026-11-30_1744_active-admin_D6-GN-diag-
+"""bench_d6_onestep.py (staged for bench/d6_onestep.py) -- D6 rev 4.8 code_r48 (active/inbox/2026-11-30_1938_active-admin_D6-GN-
+diag-transport-rev4.8.md, c82b7b98): onestep reads the rev 4.6 replay states (no replay) and scales every arm by O4 with an
+INDEPENDENT numerator (g_D1, g_D2 from D = seed 31003 split in halves; T1) or SOAP's own step length (T2), chosen by the CPU TEST
+(etad_test); branch by the four-way agreement rule; non-finite values stop with INVESTIGATE (exit 8), never rewritten.
+rev 4.6 text follows, kept for the replay and refcheck modes: D6 rev 4.6 (active/inbox/2026-11-30_1744_active-admin_D6-GN-diag-
 transport-rev4.6.md, md5 0f3c239537c687e4583c94e75363c623; CONSOLIDATED ALL_FOUR_PASS on 0f3c2395).  CE only (MSE held for MSEgap).
 
 Subcommands (every output goes to a NEW folder; an existing non-empty folder is refused):
@@ -225,7 +229,7 @@ def replay(out, ks):
                         if not bool(torch.isfinite(t_).all()):   # oh1.py L364's min(max(gw, 0), 1) would pass a NaN through
                             print("INVESTIGATE call %d tensor %s: non-finite %s before ppool_record" % (c, names[i], lab_),
                                   flush=True)
-                            sys.exit(1)
+                            sys.exit(8)
                     for G, prior, px in ((sh["GA"], prior_a, sh["pa"]), (sh["GB"], prior_b, sh["pb"])):
                         g_t, f_t = G.ppool_gain(i)
                         pr = px.setdefault(i, {})
@@ -242,7 +246,7 @@ def replay(out, ks):
                 h = ys.held({k_: v.detach() for k_, v in p.items()})
             if not math.isfinite(h):
                 print("INVESTIGATE non-finite held-out loss at call %d" % c, flush=True)
-                sys.exit(1)
+                sys.exit(8)
             if c in (10, 20) and c in ref:
                 rel = abs(h / ref[c] - 1)
                 good = rel <= 1e-6
@@ -393,290 +397,465 @@ def crossed(Z):
                 else float("nan"), var_i=vi, var_s=vs, ms_e=mse, I=I, S=S_)
 
 
-def onestep(sdir, out):
-    newdir(out)
-    pv = provenance()
-    soapm = SOAP([torch.zeros(2, 2, device=DEV, requires_grad=True)])        # project / project_back only (state passed in)
+# ------------------------------------------------------------------------------------- rev 4.8: independent O4 numerator (D)
+REPLAY_OK = {"3798cd92db19f40ff355d1a233ea1d10"}    # the d6_onestep.py md5 that wrote the rev 4.6 replay states (read, not rerun)
+SEED_D, ND = 31003, (64 if SMOKE else 1024)          # readout's D (contract L25): one draw, D1 = first ND/2, D2 = last ND/2 (W16)
+SEED_DT, NDT, NBT = 63000, (64 if SMOKE else 1024), (2 if SMOKE else 4)   # TEST's D (CPU stream, contract L24) and subset
+R_MAX = 0.1 ** 0.5                                   # r_eta admission bound, carried from D3 (tm5 W7: conservative)
+ARMS = [("a09", "a", "09"), ("awa", "a", "wa"), ("b09", "b", "09"), ("bwb", "b", "wb")]
+MISSROUTE = ("MISS-ROUTED: d6_onestep_ce_s5_branch | no task: transport's one-step gain not resolved at an independent scale "
+             "on 1 seed, CE, 2 states; D4's transport term stays undecided (not closed) | revive: a second seed or state, the MSE "
+             "leg after MSEgap, or BENCH2 problems (Problem set)")
+
+
+def investigate(msg):
+    """non-finite or impossible values stop the run (never rewritten): INVESTIGATE, exit 8"""
+    print("INVESTIGATE " + msg, flush=True)
+    sys.exit(8)
+
+
+def mean_grad(th, names, X, Y):
+    """weight-space mean CE gradient on the set (X, Y), chunks of 256 (equal chunks: the mean of chunk means)"""
+    g, n = {n_: 0.0 for n_ in names}, 0
+    for a in range(0, X.shape[0], 256):
+        q = {k_: v.detach().clone().requires_grad_(True) for k_, v in th.items()}
+        gl = torch.autograd.grad(ys.loss_fn(ys.fwd(q, X[a:a + 256]), Y[a:a + 256]), [q[n_] for n_ in names])
+        for n_, g_ in zip(names, gl):
+            g[n_] = g[n_] + g_.detach() * X[a:a + 256].shape[0]
+        n += X[a:a + 256].shape[0]
+    return {n_: v / n for n_, v in g.items()}
+
+
+def perseq_dir(th, X, Y, u):
+    """per-sequence directional derivative d_i = grad L_i . u (forward mode, chunks of 32); the mean is g_X . u"""
+    out = []
+    for a in range(0, X.shape[0], 32):
+        f = lambda q: torch.nn.functional.cross_entropy(ys.fwd(q, X[a:a + 32]).reshape(-1, O), Y[a:a + 32].reshape(-1),
+                                                         reduction="none").reshape(-1, T).mean(1)
+        _, d = jvp(f, ({k_: v.detach() for k_, v in th.items()},), ({k_: v.detach() for k_, v in u.items()},))
+        out.append(d.double())
+    return torch.cat(out)
+
+
+def state_setup(S, soapm):
+    """shared by the TEST and the readout: SOAP basis, m, w_a/w_b, G~ (4 readings), one-step transport"""
+    names, th, so = S["names"], S["theta"], S["sopt"]
+    sts = {n_: dict(Q=so[n_]["Q"]) for n_ in names}
+    P_ = lambda n_, X: soapm.project(X, sts[n_])
+    PB = lambda n_, X: soapm.project_back(X, sts[n_])
+    s_ = {n_: so[n_]["step"] for n_ in names}
+    m = {n_: so[n_]["exp_avg"] / (1.0 - B1 ** s_[n_]) for n_ in names}
+    wa = {n_: 1.0 - S["gains"][n_]["a"]["g"] for n_ in names}
+    wb = {n_: 1.0 - S["gains"][n_]["b"]["g"] for n_ in names}
+    lam, hG, gsets = {n_: 0.0 for n_ in names}, set(), []
+    for j in range(NGT):
+        xg, _ = ys.draw(B, torch.Generator(device=DEV).manual_seed(SEED_GT + j))
+        gsets.append(xg)
+        hG |= set(oh1.seq_hashes(xg))
+        q = {k_: v.detach().clone().requires_grad_(True) for k_, v in th.items()}
+        z = ys.fwd(q, xg)
+        sv = bso.sampled_vector(z.detach(), torch.Generator(device=DEV).manual_seed(SEED_GT + 100 + j))
+        gg = torch.autograd.grad((z * sv).sum() / (B * T), [q[n_] for n_ in names])
+        for n_, g_ in zip(names, gg):
+            lam[n_] = lam[n_] + (B * T) * P_(n_, g_) ** 2 / NGT
+    Tk = {n_: lam[n_] * P_(n_, so[n_]["d"]) for n_ in names}
+    return dict(names=names, th=th, so=so, P_=P_, PB=PB, s_=s_, m=m, wa=wa, wb=wb, lam=lam, hG=hG, gsets=gsets, Tk=Tk)
+
+
+def batch_dirs(C, x, y):
+    """the batch reading, SOAP's P~ (v' includes it), SOAP's own step (s) and the four arm directions u"""
+    names, th, so, P_, PB = C["names"], C["th"], C["so"], C["P_"], C["PB"]
+    q = {k_: v.detach().clone().requires_grad_(True) for k_, v in th.items()}
+    gl = torch.autograd.grad(ys.loss_fn(ys.fwd(q, x), y), [q[n_] for n_ in names])
+    gp = {n_: P_(n_, g_) for n_, g_ in zip(names, gl)}
+    easp = {n_: B2 * so[n_]["exp_avg_sq"] + (1 - B2) * gp[n_] ** 2 for n_ in names}
+    den = {n_: easp[n_].sqrt() + EPS for n_ in names}
+    k = C["k"]
+    lr_k = LR * (1 - k / K)
+    bc1, bc2 = 1 - B1 ** (C["s_"][names[0]] + 1), 1 - B2 ** (C["s_"][names[0]] + 1)
+    ea1 = {n_: B1 * so[n_]["exp_avg"] + (1 - B1) * gp[n_] for n_ in names}
+    ds = {n_: -lr_k * (bc2 ** .5) / bc1 * PB(n_, ea1[n_] / den[n_]) for n_ in names}
+    us, mixes = {}, {}
+    for lab, pri, wk in ARMS:
+        mix = {}
+        for n_ in names:
+            w_ = 0.9 if wk == "09" else (C["wa"][n_] if wk == "wa" else C["wb"][n_])
+            prior = C["m"][n_] + C["Tk"][n_] if pri == "b" else C["m"][n_]
+            mix[n_] = w_ * prior + (1 - w_) * gp[n_]
+        us[lab] = {n_: -PB(n_, mix[n_] / den[n_]) for n_ in names}
+        mixes[lab] = mix
+    return gp, den, ds, us, mixes
+
+
+def arm_scale(C, x, u, num, lab, j, tag):
+    """O4 eta with an independent numerator: eta = -num.u / u^T G u (num = g_D1, g_D2), capped at 0.999 rho^_24(u)
+    (estimate, labelled cap-set; +inf = no finite edge, uncapped, labelled).  Non-finite -> INVESTIGATE (exit 8).
+    eta <= 0 (u not a descent direction for g_D): zero step, counted and printed (never silently dropped)."""
+    names, th = C["names"], C["th"]
+    p64 = {k_: v.double() for k_, v in th.items()}
+    aN = sum(float((num[n_].double() * u[n_].double()).sum()) for n_ in names)
+    uGu = bso.uGu({k_: v.detach() for k_, v in th.items()}, x, u)
+    if not (math.isfinite(aN) and math.isfinite(uGu)) or uGu <= 0:
+        investigate("k=%d batch %d arm %s %s: numerator.u %r, u^T G u %r" % (C["k"], j, lab, tag, aN, uGu))
+    eta_s = -aN / uGu
+    if SMOKE and _smoke_force_etad_neg(lab, j, tag):      # negative-test hook, SMOKE=1 only (refused on a gated run)
+        eta_s = -abs(eta_s) if eta_s != 0 else -1.0
+    un = math.sqrt(sum(float((u[n_].double() ** 2).sum()) for n_ in names))
+    with torch.no_grad():
+        rho, _ = oh1.root_R(p64, {n_: u[n_].double() / un for n_ in names}, x, KR)
+    rho = rho / un
+    if SMOKE and E("D6_SMOKE_FORCE_RHO", "") == "nan":
+        rho = float("nan")
+    if math.isnan(rho) or rho <= 0:
+        investigate("k=%d batch %d arm %s %s: rho^_24 = %r (unclassified, never \"inside R\")" % (C["k"], j, lab, tag, rho))
+    noedge = math.isinf(rho)
+    # r50 (tm5 ruling on cam must 2): the contract's own object, the design's rule c = sign(eta)*min(|eta|, 0.999*rho^)
+    # (oh1.py L1069, L1075-1078): a negative eta*_D is a signed step along -u, capped two-sided; NOTHING is excluded
+    # (r49's exclusion selected on the outcome and biased dec_a's level up).  eta*_D <= 0 is counted, never dropped.
+    eta = eta_s if noedge else math.copysign(min(abs(eta_s), RCAP * rho), eta_s)
+    return dict(eta=eta, eta_star=eta_s, bind=int(abs(eta) < abs(eta_s)), noedge=int(noedge), nonneg=int(eta_s <= 0))
+
+
+def _smoke_force_etad_neg(lab, j, tag):
+    """SMOKE-only hook D6_SMOKE_FORCE_ETAD_NEG = 'lab:batch:half,...' or 'all': force eta*_D <= 0 on those cells."""
+    v = E("D6_SMOKE_FORCE_ETAD_NEG", "")
+    if not v:
+        return False
+    if v == "all":
+        return True
+    return any(c == "%s:%d:%s" % (lab, j, tag) for c in v.split(","))
+
+
+# r50: no ETAD_NONPOS threshold -- nothing is excluded, so no exclusion INVESTIGATE (tm5 ruling, theory5/d6_r49_ruling.md)
+
+
+def soap_scale(C, x, u, ds, lab, j):
+    """T2: SOAP's own step length along u as the common readout scale (both arms), capped and labelled as arm_scale"""
+    names, th = C["names"], C["th"]
+    p64 = {k_: v.double() for k_, v in th.items()}
+    un = math.sqrt(sum(float((u[n_].double() ** 2).sum()) for n_ in names))
+    dn = math.sqrt(sum(float((ds[n_].double() ** 2).sum()) for n_ in names))
+    if not (math.isfinite(un) and math.isfinite(dn)) or un <= 0:
+        investigate("k=%d batch %d arm %s T2: |u| %r |d_SOAP| %r" % (C["k"], j, lab, un, dn))
+    eta_s = dn / un
+    with torch.no_grad():
+        rho, _ = oh1.root_R(p64, {n_: u[n_].double() / un for n_ in names}, x, KR)
+    rho = rho / un
+    if SMOKE and E("D6_SMOKE_FORCE_RHO", "") == "nan":   # negative test hook, SMOKE=1 only (refused on a gated run)
+        rho = float("nan")
+    if math.isnan(rho) or rho <= 0:
+        investigate("k=%d batch %d arm %s T2: rho^_24 = %r" % (C["k"], j, lab, rho))
+    noedge = math.isinf(rho)
+    eta = eta_s if noedge else min(eta_s, RCAP * rho)
+    return dict(eta=eta, eta_star=eta_s, bind=int(eta < eta_s), noedge=int(noedge), nonneg=0)
+
+
+def scored_dec(C, L0, u, eta, XF, YF, lab, j, tag):
+    names, th = C["names"], C["th"]
+    dec = L0 - lossF_seq({n_: th[n_] + eta * u[n_] for n_ in names}, XF, YF)
+    if not bool(torch.isfinite(dec).all()):
+        investigate("k=%d batch %d arm %s %s: non-finite loss on F at eta %.4g (a step inside only the estimate is 'left R "
+                    "or unclassified')" % (C["k"], j, lab, tag, eta))
+    return dec
+
+
+def load_states(sdir, pv):
+    """the rev 4.6 replay states, read by md5 (no replay): replay.json written by an accepted d6_onestep.py; YSTATES_MD5 pins"""
     files = sorted(f for f in os.listdir(sdir) if f.startswith("state_k") and f.endswith(".pt"))
-    gF = torch.Generator(device=DEV).manual_seed(SEED_F)
-    XF, YF = ys.draw(NF, gF)
-    hF = set(oh1.seq_hashes(XF))
-    res = dict(provenance=pv, states={}, smoke=SMOKE)
-    print("SETTINGS d6 onestep ; states %s ; batches %d ; F %d (seed %d) ; G~ %d readings (seeds %d..) ; kR %d cap %g ; smoke %s"
-          % (files, NB1, NF, SEED_F, NGT, SEED_GT, KR, RCAP, SMOKE), flush=True)
-    saved = {}
     try:
         rj_ = json.load(open(os.path.join(sdir, "replay.json")))
         saved = {int(k_): v_["md5"] for k_, v_ in rj_["states"].items()}
-        if rj_.get("provenance", {}).get("self") != pv["self"]:          # cam S3: the same code wrote the states
-            print("STATE MD5 MISMATCH: replay.json was written by code md5 %s, this is %s" % (
-                rj_.get("provenance", {}).get("self"), pv["self"]), flush=True)
-            sys.exit(1)
+        wrote = rj_.get("provenance", {}).get("self")
     except Exception as e_:                          # noqa: BLE001
         print("STATE MD5 MISMATCH: replay.json not read (%s)" % e_, flush=True)
         sys.exit(1)
+    if wrote not in REPLAY_OK | {pv["self"]}:
+        print("STATE MD5 MISMATCH: replay.json written by d6_onestep.py %s, not an accepted replay (%s)" % (wrote, sorted(REPLAY_OK)),
+              flush=True)
+        sys.exit(1)
     want = {int(a_.split(":")[0]): a_.split(":")[1] for a_ in E("YSTATES_MD5", "").split(",") if ":" in a_}
+    out = []
     for fn in files:
-        S = torch.load(os.path.join(sdir, fn), map_location=DEV)
-        k, names = S["k"], S["names"]
         md_ = md5f(os.path.join(sdir, fn))
+        S = torch.load(os.path.join(sdir, fn), map_location=DEV)
+        k = S["k"]
         ok_md5 = saved.get(k) == md_ and (k not in want or want[k] == md_)
-        print("STATE k=%d md5 %s ; STATE SAVED md5 %s%s ; %s" % (k, md_, saved.get(k), (" ; YSTATES_MD5 %s" % want[k]) if k in want
-              else "", "match" if ok_md5 else "MISMATCH"), flush=True)
+        print("STATE k=%d md5 %s ; STATE SAVED md5 %s%s ; replay code %s ; %s" % (
+            k, md_, saved.get(k), (" ; YSTATES_MD5 %s" % want[k]) if k in want else "", wrote, "match" if ok_md5 else "MISMATCH"),
+            flush=True)
         if not ok_md5:
             print("STATE MD5 MISMATCH k=%d" % k, flush=True)
             sys.exit(1)
-        th = S["theta"]
-        p64 = {k_: v.double() for k_, v in th.items()}
-        so = S["sopt"]
-        sts = {n_: dict(Q=so[n_]["Q"]) for n_ in names}
-        P_ = lambda n_, X: soapm.project(X, sts[n_])
-        PB = lambda n_, X: soapm.project_back(X, sts[n_])
-        s_ = {n_: so[n_]["step"] for n_ in names}
-        m = {n_: so[n_]["exp_avg"] / (1.0 - B1 ** s_[n_]) for n_ in names}             # pre-reading memory (contract m^_{k-1})
-        wa = {n_: 1.0 - S["gains"][n_]["a"]["g"] for n_ in names}
-        wb = {n_: 1.0 - S["gains"][n_]["b"]["g"] for n_ in names}
-        # G~ at theta_k: 4 sampled-output readings on separate sets (contract L22)
-        lam = {n_: 0.0 for n_ in names}
-        hG = set()
-        gsets = []
-        for j in range(NGT):
-            gen = torch.Generator(device=DEV).manual_seed(SEED_GT + j)
-            xg, _ = ys.draw(B, gen)
-            gsets.append(xg)
-            hG |= set(oh1.seq_hashes(xg))
-            q = {k_: v.detach().clone().requires_grad_(True) for k_, v in th.items()}
-            z = ys.fwd(q, xg)
-            sv = bso.sampled_vector(z.detach(), torch.Generator(device=DEV).manual_seed(SEED_GT + 100 + j))
-            gg = torch.autograd.grad((z * sv).sum() / (B * T), [q[n_] for n_ in names])
-            for n_, g_ in zip(names, gg):
-                lam[n_] = lam[n_] + (B * T) * P_(n_, g_) ** 2 / NGT
-        if hG & hF:                                    # cam S2: the G~ sets are separate from F (contract L22)
-            print("OVERLAP k=%d: %d G~-set sequences shared with F" % (k, len(hG & hF)), flush=True)
+        out.append(S)
+    return out
+
+
+# ------------------------------------------------------------------------------- RUN PLAN 1: the TEST completion (CPU, r_eta)
+def etad_test(sdir, out):
+    """contract L20-24: on NBT batches per state, eta*_D from D (seed 63000, CPU stream), its per-sequence SE (E12 (c)):
+    SE_eta = sd_i(g_i . u)/sqrt(|D|) / u^T G u, r_eta = SE_eta/|eta*_D|; admitted where r_eta <= sqrt(0.1) and below the cap.
+    Outcome: T1 if every arm is admitted on >= 3 of NBT batches at both states (W-G3: a disclosed convention that only selects
+    the numerator); else T3 if arm a's decrease is < 0 at every scale tried (SOAP's step scale, and eta*_D where eta*_D > 0;
+    contract L23); else T2."""
+    newdir(out)
+    pv = provenance()
+    soapm = SOAP([torch.zeros(2, 2, device=DEV, requires_grad=True)])
+    XF, YF = ys.draw(NF, torch.Generator(device=DEV).manual_seed(SEED_F))
+    XD, YD = ys.draw(NDT, torch.Generator(device=DEV).manual_seed(SEED_DT))
+    hF, hD = set(oh1.seq_hashes(XF)), set(oh1.seq_hashes(XD))
+    print("SETTINGS d6 etad_test ; batches %d (seeds %d..) ; D %d (seed %d, %s stream) ; F %d ; r_max %.4f ; smoke %s" % (
+        NBT, SEED_B1, NDT, SEED_DT, DEV, NF, R_MAX, SMOKE), flush=True)
+    if hF & hD:
+        print("OVERLAP D/F %d" % len(hF & hD), flush=True)
+        sys.exit(1)
+    res = dict(provenance=pv, states={}, smoke=SMOKE, label="TEST completion, %d batches, CPU stream, preliminary" % NBT)
+    adm_all, a_nonneg = True, False     # a_nonneg: some arm-a decrease >= 0 at a scale tried (T2 scale, or eta*_D when > 0)
+    for S in load_states(sdir, pv):
+        k = S["k"]
+        C = state_setup(S, soapm)
+        C["k"] = k
+        if C["hG"] & (hF | hD):
+            print("OVERLAP k=%d G~ sets vs F/D" % k, flush=True)
             sys.exit(1)
-        Tk = {n_: lam[n_] * P_(n_, so[n_]["d"]) for n_ in names}                       # G~ d, one-step transport
-        lr_k = LR * (1 - k / K)
-        bc1, bc2 = 1 - B1 ** (s_[names[0]] + 1), 1 - B2 ** (s_[names[0]] + 1)
+        L0 = lossF_seq(C["th"], XF, YF)
+        hB, rows = set(), []
+        for j in range(NBT):
+            x, y = ys.draw(B, torch.Generator(device=DEV).manual_seed(SEED_B1 + j))
+            hb = set(oh1.seq_hashes(x))
+            if hb & (hF | hD | C["hG"] | hB):
+                print("OVERLAP k=%d batch %d" % (k, j), flush=True)
+                sys.exit(1)
+            hB |= hb
+            gp, den, ds, us, _ = batch_dirs(C, x, y)
+            for lab, _, _ in ARMS:
+                u = us[lab]
+                dseq = perseq_dir(C["th"], XD, YD, u)
+                uGu = bso.uGu({k_: v.detach() for k_, v in C["th"].items()}, x, u)
+                if not bool(torch.isfinite(dseq).all()) or not math.isfinite(uGu) or uGu <= 0:
+                    investigate("k=%d batch %d arm %s TEST: per-sequence g.u finite %s, u^T G u %r" % (
+                        k, j, lab, bool(torch.isfinite(dseq).all()), uGu))
+                eta_D = -float(dseq.mean()) / uGu
+                se_eta = float(dseq.std(unbiased=True)) / math.sqrt(dseq.numel()) / uGu
+                r_eta = se_eta / abs(eta_D) if eta_D != 0 else float("inf")
+                sc = soap_scale(C, x, u, ds, lab, j)
+                un = math.sqrt(sum(float((u[n_].double() ** 2).sum()) for n_ in C["names"]))
+                with torch.no_grad():
+                    rho, _ = oh1.root_R({k_: v.double() for k_, v in C["th"].items()},
+                                        {n_: u[n_].double() / un for n_ in C["names"]}, x, KR)
+                rho = rho / un
+                capv = RCAP * rho if math.isfinite(rho) else float("inf")
+                below = eta_D > 0 and eta_D < capv
+                admitted = below and r_eta <= R_MAX
+                eta_Dc = eta_D if not math.isfinite(capv) else math.copysign(min(abs(eta_D), capv), eta_D)   # r50: signed, two-sided cap
+                dec_D = float(scored_dec(C, L0, u, eta_Dc, XF, YF, lab, j, "TEST").mean())
+                dec_S = float(scored_dec(C, L0, u, sc["eta"], XF, YF, lab, j, "TEST T2").mean())
+                rows.append(dict(k=k, batch=j, arm=lab, eta_D=eta_D, se_eta=se_eta, r_eta=r_eta, cap=capv, below_cap=below,
+                                 admitted=admitted, eta_T2=sc["eta"], T2_capset=sc["bind"], dec_D=dec_D, dec_T2=dec_S))
+                if SMOKE and E("D6_SMOKE_FORCE_DEC_NEG", "") == "1":   # negative-test hook, SMOKE=1 only
+                    dec_S, dec_D = -abs(dec_S) - 1e-6, -abs(dec_D) - 1e-6
+                    rows[-1].update(dec_D=dec_D, dec_T2=dec_S)
+                if lab.startswith("a") and (dec_S >= 0 or (eta_D > 0 and dec_D >= 0)):
+                    a_nonneg = True
+                print("ETAD k=%d batch %d arm %s: eta*_D %.4g SE %.2g r_eta %.3f (r_max %.3f) cap %.4g below %s admitted %s ; "
+                      "dec_D %.5f ; T2 scale %.4g%s dec %.5f" % (
+                          k, j, lab, eta_D, se_eta, r_eta, R_MAX, capv, below, admitted, dec_D, sc["eta"],
+                          " (cap-set)" if sc["bind"] else "", dec_S), flush=True)
+        for lab, _, _ in ARMS:
+            n_ad = sum(int(r["admitted"]) for r in rows if r["arm"] == lab)
+            need = max(1, (3 * NBT + 3) // 4)
+            ok = n_ad >= need
+            adm_all &= ok
+            print("ETAD ADMIT k=%d arm %s: %d/%d batches admitted (need %d; W-G3 convention) -> %s" % (
+                k, lab, n_ad, NBT, need, "ok" if ok else "not admitted"), flush=True)
+        res["states"][k] = rows
+    # r49 (cam must 1; contract L23): T3 only if dec_a < 0 at EVERY scale tried (the T2 scale and eta*_D where eta*_D > 0)
+    outcome = "T1" if adm_all else ("T3" if not a_nonneg else "T2")
+    if SMOKE and E("D6_SMOKE_FORCE_T1", "") == "1":     # negative/path-test hook, SMOKE=1 only: exercise the T1 readout path
+        outcome = "T1"
+    res["outcome"] = outcome
+    with open(os.path.join(out, "etad_test.json"), "w") as fh:
+        json.dump(res, fh, indent=1, default=float)
+    print("ETAD TEST DONE outcome=%s%s" % (outcome, (" ; " + MISSROUTE) if outcome == "T3" else ""), flush=True)
+    print("ALLDONE", flush=True)
+
+
+# ----------------------------------------------------------------------------- RUN PLAN 2: the readout (GPU, after T1 or T2)
+def onestep(sdir, out):
+    num_mode = E("YD6NUM", "")
+    if num_mode not in ("T1", "T2"):
+        sys.exit("bench_d6_onestep.py onestep: YD6NUM must be T1 (g_D numerator) or T2 (SOAP's step scale); got %r" % num_mode)
+    newdir(out)
+    pv = provenance()
+    soapm = SOAP([torch.zeros(2, 2, device=DEV, requires_grad=True)])
+    XF, YF = ys.draw(NF, torch.Generator(device=DEV).manual_seed(SEED_F))
+    XD, YD = ys.draw(ND, torch.Generator(device=DEV).manual_seed(SEED_D))
+    hF, hD = set(oh1.seq_hashes(XF)), set(oh1.seq_hashes(XD))
+    h2 = ND // 2
+    res = dict(provenance=pv, states={}, smoke=SMOKE, numerator=num_mode)
+    print("SETTINGS d6 onestep r4.8 ; numerator %s ; batches %d ; F %d (seed %d) ; D %d (seed %d; D1 = draws 0..%d, D2 = %d..%d) ; "
+          "G~ %d readings (seeds %d..) ; kR %d cap %g ; smoke %s" % (
+              num_mode, NB1, NF, SEED_F, ND, SEED_D, h2 - 1, h2, ND - 1, NGT, SEED_GT, KR, RCAP, SMOKE), flush=True)
+    if hF & hD:
+        print("OVERLAP D/F %d" % len(hF & hD), flush=True)
+        sys.exit(1)
+    for S in load_states(sdir, pv):
+        k = S["k"]
+        C = state_setup(S, soapm)
+        C["k"] = k
+        names, th = C["names"], C["th"]
+        if C["hG"] & (hF | hD):
+            print("OVERLAP k=%d: G~ sets vs F/D" % k, flush=True)
+            sys.exit(1)
+        gD = {1: mean_grad(th, names, XD[:h2], YD[:h2]), 2: mean_grad(th, names, XD[h2:], YD[h2:])}
+        for hh in (1, 2):
+            if not all(bool(torch.isfinite(v).all()) for v in gD[hh].values()):
+                investigate("k=%d: non-finite g_D%d" % (k, hh))
         L0 = lossF_seq(th, XF, YF)
-        arms = [("a09", "a", "09"), ("awa", "a", "wa"), ("b09", "b", "09"), ("bwb", "b", "wb")]
-        rec = {a_[0]: dict(dec=[], eta=[], etas=[], bind=[], noedge=[]) for a_ in arms}
-        rec["s"] = dict(dec=[])
+        rec = {a_[0]: {h: dict(dec=[], eta=[], etas=[], bind=[], noedge=[], nonneg=[]) for h in (1, 2)} for a_ in ARMS}
+        rec_self = {a_[0]: [] for a_ in ARMS}
+        rec_s = []
         Snu = {n_: 0.0 for n_ in names}
         dsum = {n_: 0.0 for n_ in names}
         hB, nbad = set(), 0
         for j in range(NB1):
             x, y = ys.draw(B, torch.Generator(device=DEV).manual_seed(SEED_B1 + j))
             hb = set(oh1.seq_hashes(x))
-            nbad += len(hb & (hF | hG | hB))
+            nbad += len(hb & (hF | hD | C["hG"] | hB))
             hB |= hb
-            q = {k_: v.detach().clone().requires_grad_(True) for k_, v in th.items()}
-            gl = torch.autograd.grad(ys.loss_fn(ys.fwd(q, x), y), [q[n_] for n_ in names])
-            gp = {n_: P_(n_, g_) for n_, g_ in zip(names, gl)}
-            easp = {n_: B2 * so[n_]["exp_avg_sq"] + (1 - B2) * gp[n_] ** 2 for n_ in names}
-            den = {n_: easp[n_].sqrt() + EPS for n_ in names}                          # SOAP's P~ (v' includes this reading)
+            gp, den, ds, us, mixes = batch_dirs(C, x, y)
             for n_ in names:
                 dsum[n_] = dsum[n_] + den[n_] / NB1
-                Snu[n_] = Snu[n_] + (gp[n_] - (m[n_] + Tk[n_])) ** 2 / NB1
-            ea1 = {n_: B1 * so[n_]["exp_avg"] + (1 - B1) * gp[n_] for n_ in names}      # (s) SOAP's own step, its arithmetic
-            ds = {n_: -lr_k * (bc2 ** .5) / bc1 * PB(n_, ea1[n_] / den[n_]) for n_ in names}
-            rec["s"]["dec"].append(L0 - lossF_seq({n_: th[n_] + ds[n_] for n_ in names}, XF, YF))
-            for lab, pri, wk in arms:
-                mix = {}
-                for n_ in names:
-                    w_ = 0.9 if wk == "09" else (wa[n_] if wk == "wa" else wb[n_])
-                    prior = m[n_] + Tk[n_] if pri == "b" else m[n_]
-                    mix[n_] = w_ * prior + (1 - w_) * gp[n_]
-                u = {n_: -PB(n_, mix[n_] / den[n_]) for n_ in names}
-                a1 = sum(float((PB(n_, mix[n_]).double() * u[n_].double()).sum()) for n_ in names)
-                uGu = bso.uGu({k_: v.detach() for k_, v in th.items()}, x, u)
-                eta_s = -a1 / uGu if uGu > 0 else float("nan")
-                un = math.sqrt(sum(float((u[n_].double() ** 2).sum()) for n_ in names))
-                with torch.no_grad():                    # unit direction, rescaled: rho(u) = rho(u/|u|)/|u| (BEST_STEP Thm 3.1)
-                    rho, _ = oh1.root_R(p64, {n_: u[n_].double() / un for n_ in names}, x, KR)
-                rho = rho / un
-                if SMOKE and E("D6_SMOKE_FORCE_RHO", "") == "nan":   # negative test hook, SMOKE=1 only (never on a gated run)
-                    rho = float("nan")
-                if math.isnan(rho) or rho <= 0:          # cam must-fix 2: never min() with NaN, never a silent uncap
-                    print("INVESTIGATE k=%d batch %d arm %s: rho^_24 = %r (unclassified, never \"inside R\")" % (k, j, lab, rho),
-                          flush=True)
-                    sys.exit(1)
-                noedge = math.isinf(rho)                 # +inf: no finite edge in the rho^_24 estimate; step left uncapped, labelled
-                eta = eta_s if noedge else min(eta_s, RCAP * rho)
-                if not (math.isfinite(eta_s) and eta_s > 0):
-                    print("INVESTIGATE k=%d batch %d arm %s: eta* = %r (a_1 %r, u^T G u %r)" % (k, j, lab, eta_s, a1, uGu), flush=True)
-                    sys.exit(1)
-                dec = L0 - lossF_seq({n_: th[n_] + eta * u[n_] for n_ in names}, XF, YF)
-                if not bool(torch.isfinite(dec).all()):
-                    print("INVESTIGATE k=%d batch %d arm %s: non-finite loss on F at eta %.4g (rho^_24 %.4g; a step inside only "
-                          "the estimate is 'left R or unclassified')" % (k, j, lab, eta, rho), flush=True)
-                    sys.exit(1)
-                r_ = rec[lab]
-                r_["dec"].append(dec); r_["eta"].append(eta); r_["etas"].append(eta_s); r_["bind"].append(int(eta < eta_s)); r_["noedge"].append(int(noedge))
+                Snu[n_] = Snu[n_] + (gp[n_] - (C["m"][n_] + C["Tk"][n_])) ** 2 / NB1
+            rec_s.append(scored_dec(C, L0, {n_: ds[n_] for n_ in names}, 1.0, XF, YF, "s", j, "SOAP"))
+            for lab, _, _ in ARMS:
+                u = us[lab]
+                uGu_ = bso.uGu({k_: v.detach() for k_, v in th.items()}, x, u)
+                a1 = sum(float((C["PB"](n_, mixes[lab][n_]).double() * u[n_].double()).sum()) for n_ in names)
+                rec_self[lab].append(-a1 / uGu_ if uGu_ > 0 else float("nan"))     # readout only: rev 4.6's self-projection eta*
+                if num_mode == "T2":
+                    sc = soap_scale(C, x, u, ds, lab, j)
+                    dec = scored_dec(C, L0, u, sc["eta"], XF, YF, lab, j, "T2")
+                    for hh in (1, 2):                    # T2: one common scale; the D1/D2 axis of the agreement rule collapses
+                        r_ = rec[lab][hh]
+                        r_["dec"].append(dec); r_["eta"].append(sc["eta"]); r_["etas"].append(sc["eta_star"])
+                        r_["bind"].append(sc["bind"]); r_["noedge"].append(sc["noedge"]); r_["nonneg"].append(0)
+                else:
+                    for hh in (1, 2):
+                        sc = arm_scale(C, x, u, gD[hh], lab, j, "D%d" % hh)
+                        dec = scored_dec(C, L0, u, sc["eta"], XF, YF, lab, j, "D%d" % hh)
+                        r_ = rec[lab][hh]
+                        r_["dec"].append(dec); r_["eta"].append(sc["eta"]); r_["etas"].append(sc["eta_star"])
+                        r_["bind"].append(sc["bind"]); r_["noedge"].append(sc["noedge"]); r_["nonneg"].append(sc["nonneg"])
         if nbad:
-            print("OVERLAP k=%d: %d scored-batch sequences shared with F, the G~ sets or earlier batches" % (k, nbad), flush=True)
+            print("OVERLAP k=%d: %d scored-batch sequences shared with F, D, the G~ sets or earlier batches" % (k, nbad), flush=True)
             sys.exit(1)
-        # ---- per-state summary: decreases, paired gains, rho_T, per-direction guard
-        mean = lambda L_: float(torch.stack([d_.mean() for d_ in L_]).mean())
-        def pair(lb, la):
-            dd = torch.stack([b_.mean() - a_.mean() for b_, a_ in zip(rec[lb]["dec"], rec[la]["dec"])])
-            return float(dd.mean()), float(dd.std(unbiased=True) / math.sqrt(len(dd))) if len(dd) > 1 else float("nan")
-        g_w, se_w = pair("bwb", "awa")
-        g_9, se_9 = pair("b09", "a09")
-        da_w, da_9 = mean(rec["awa"]["dec"]), mean(rec["a09"]["dec"])
-        # paired per-batch contrasts on the I x S table (batch x F sequence), crossed SE (S7, S8; W21)
-        tab = {lab_: torch.stack(rec[lab_]["dec"]) for lab_ in rec}            # I x S, per-sequence decreases L0 - L
-        tests = {}
-        for key_, la_, lb_ in (("w", "awa", "bwb"), ("09", "a09", "b09")):
-            Da, Db = tab[la_], tab[lb_]
-            tests[key_] = dict(A=crossed((Db - Da) - 0.05 * Da), B=crossed((Db - Da) - 0.01 * Da), D=crossed(Da))
         pth = os.path.join(out, "perseq_k%d.pt" % k)
-        torch.save(dict(k=k, L0=L0.float().cpu(), dec={lab_: v_.float().cpu() for lab_, v_ in tab.items()},
-                        seeds_batches=[SEED_B1 + j for j in range(NB1)], seed_F=SEED_F), pth)
-        print("PERSEQ k=%d saved %s md5 %s (I x S = %d x %d per arm)" % (k, pth, md5f(pth), NB1, NF), flush=True)
-        st_ = dict(k=k, dec={kk_: mean(v_["dec"]) for kk_, v_ in rec.items()}, gain_w=g_w, se_w=se_w, rel_w=g_w / da_w,
-                   gain_09=g_9, se_09=se_9, rel_09=g_9 / da_9, tests=tests,
-                   eta={kk_: float(torch.tensor(v_["eta"]).mean()) for kk_, v_ in rec.items() if "eta" in v_},
-                   eta_star={kk_: float(torch.tensor(v_["etas"]).mean()) for kk_, v_ in rec.items() if "etas" in v_},
-                   bind={kk_: sum(v_["bind"]) for kk_, v_ in rec.items() if "bind" in v_},
-                   noedge={kk_: sum(v_["noedge"]) for kk_, v_ in rec.items() if "noedge" in v_})
-        st_["capset"] = {kk_: "cap-set (at 0.999*rho^_24, unit-direction estimate; may have left R) %d/%d" % (v_, NB1)
-                         for kk_, v_ in st_["bind"].items()}
-        st_["capset_in_test"] = {"w": bool(st_["bind"]["awa"] or st_["bind"]["bwb"]),
-                                 "09": bool(st_["bind"]["a09"] or st_["bind"]["b09"])}
+        torch.save(dict(k=k, L0=L0.float().cpu(), numerator=num_mode, s=torch.stack(rec_s).float().cpu(),
+                        dec={lab: {hh: torch.stack(rec[lab][hh]["dec"]).float().cpu() for hh in (1, 2)} for lab in rec},
+                        seeds_batches=[SEED_B1 + j for j in range(NB1)], seed_F=SEED_F, seed_D=SEED_D), pth)
+        print("PERSEQ k=%d saved %s md5 %s (I x S = %d x %d per arm and numerator half)" % (k, pth, md5f(pth), NB1, NF), flush=True)
+        # ---- r50 (tm5 ruling): cells with eta*_D <= 0 are stepped (signed step along -u, capped two-sided) and counted
+        for lab in rec:
+            for hh in (1, 2):
+                n_np = sum(rec[lab][hh]["nonneg"])
+                if n_np:
+                    print("ETAD_NONPOS k=%d arm %s D%d n=%d of %d batches (signed step along -u, capped two-sided; kept in Z, "
+                          "the dec_a test and the guard)" % (k, lab, hh, n_np, NB1), flush=True)
+        # ---- the four readings per test: numerator half hh in {1, 2} x {all batches, batches not cap-set in either arm}
+        readings = {}
+        for key_, la_, lb_ in (("w", "awa", "bwb"), ("09", "a09", "b09")):
+            for hh in (1, 2):
+                Da, Db = torch.stack(rec[la_][hh]["dec"]), torch.stack(rec[lb_][hh]["dec"])
+                keep = list(range(NB1))      # r50: nothing excluded
+                nocap = [i for i in keep if not rec[la_][hh]["bind"][i] and not rec[lb_][hh]["bind"][i]]
+                for sub, idx in (("all", keep), ("nocap", nocap)):
+                    if len(idx) < 2:
+                        readings[(key_, hh, sub)] = None
+                        print("ZTEST k=%d at %s D%d %s: %d batch(es), reading withheld" % (k, key_, hh, sub, len(idx)), flush=True)
+                        continue
+                    ia = torch.tensor(idx)
+                    da, db = Da[ia], Db[ia]
+                    t3 = dict(A=crossed((db - da) - 0.05 * da), B=crossed((db - da) - 0.01 * da), D=crossed(da), n=len(idx))
+                    readings[(key_, hh, sub)] = t3
+                    print("ZTEST k=%d at %s D%d %s (%d batches): dec_a mean %.4g SE %.2g (resolved %s) ; Z^A mean %.4g SE %.2g "
+                          "(> 0 by 2 SE %s) ; Z^B mean %.4g SE %.2g (< 0 by 2 SE %s)" % (
+                              k, "(w_a, w_b)" if key_ == "w" else "w = 0.9", hh, sub, len(idx), t3["D"]["mean"], t3["D"]["se"],
+                              t3["D"]["mean"] - 2 * t3["D"]["se"] > 0, t3["A"]["mean"], t3["A"]["se"],
+                              t3["A"]["mean"] - 2 * t3["A"]["se"] > 0, t3["B"]["mean"], t3["B"]["se"],
+                              t3["B"]["mean"] + 2 * t3["B"]["se"] < 0), flush=True)
+        capcnt = {lab: {hh: sum(rec[lab][hh]["bind"]) for hh in (1, 2)} for lab in rec}
+        nonneg = {lab: {hh: sum(rec[lab][hh]["nonneg"]) for hh in (1, 2)} for lab in rec}
+        noedge = {lab: {hh: sum(rec[lab][hh]["noedge"]) for hh in (1, 2)} for lab in rec}
+        # ---- guard (T0 item 2) per scored batch at the step's own eta, arm b, w_b, per numerator half
         Ptil = {n_: 1.0 / dsum[n_] for n_ in names}
-        eta_soap = lr_k * (bc2 ** .5) / bc1
-        xg = gsets[0]
-        thd = {k_: v.detach() for k_, v in th.items()}
-
-        def Mapply(eta_, w_, trans=True):
-            def f(xx):
-                mm, ee = dict(zip(names, xx[:len(names)])), dict(zip(names, xx[len(names):]))
-                Ge = Gv(thd, xg, ee)
-                Am = {n_: mm[n_] - (eta_ * PB(n_, lam[n_] * Ptil[n_] * P_(n_, mm[n_])) if trans else 0) for n_ in names}
-                m1 = {n_: (w_[n_] if isinstance(w_, dict) else w_) * Am[n_] + (1 - (w_[n_] if isinstance(w_, dict) else w_)) * Ge[n_]
-                      for n_ in names}
-                e1 = {n_: ee[n_] - eta_ * PB(n_, Ptil[n_] * P_(n_, m1[n_])) for n_ in names}
-                return [m1[n_] for n_ in names] + [e1[n_] for n_ in names]
-            return f
-        gx = torch.Generator(device=DEV).manual_seed(63000 + k)
-        x0 = [torch.randn(th[n_].shape, generator=gx, device=DEV) for n_ in names] * 2
-        rho_T = {"eta*_wb": rho_power(Mapply(st_["eta_star"]["bwb"], wb), x0, NIT),
-                 "eta*_09": rho_power(Mapply(st_["eta_star"]["b09"], 0.9), x0, NIT),
-                 "etaSOAP_09": rho_power(Mapply(eta_soap, 0.9), x0, NIT),
-                 "etaSOAP_09_notrans": rho_power(Mapply(eta_soap, 0.9, False), x0, NIT)}
         Stot = sum(float(Snu[n_].sum()) for n_ in names)
 
         def gshare(eta_):
-            """T0 item 2 guard at one eta: S-energy share of directions whose transport block radius < 1 (a_q = eta p~ lam~;
-            a_q = 0 has radius exactly 1, outside); also the count of directions where 'radius < 1' and '0 < a_q < 2' differ"""
-            sh_, ndis = 0.0, 0
+            sh_ = 0.0
             for n_ in names:
-                a_q = eta_ * lam[n_] * Ptil[n_]
-                inside = (block_radius(a_q, wb[n_], True) < 1) & (a_q > 0)       # W-T4: a_q == 0 outside, explicitly
-                ndis += int((inside != ((a_q > 0) & (a_q < 2))).sum())
+                a_q = eta_ * C["lam"][n_] * Ptil[n_]
+                inside = (block_radius(a_q, C["wb"][n_], True) < 1) & (a_q > 0)
                 sh_ += float(Snu[n_][inside].sum()) / Stot
-            return sh_, ndis
-        per_batch = [gshare(e_) for e_ in rec["bwb"]["etas"]]                  # S6: each scored batch at its own eta*_i
-        shares = [v_[0] for v_ in per_batch]
-        ndis_tot = sum(v_[1] for v_ in per_batch)
-        guard_t = {t_: all(v_ >= t_ for v_ in shares) for t_ in (0.90, 0.95, 0.99)}
-        shares09 = [gshare(e_)[0] for e_ in rec["b09"]["etas"]]                 # cam S1: readout only, never read by the branch
-        guard_t09 = {t_: all(v_ >= t_ for v_ in shares09) for t_ in (0.90, 0.95, 0.99)}
-        share_soap, _ = gshare(eta_soap)
-        share_a1 = 0.0
-        for n_ in names:
-            share_a1 += float(Snu[n_][(st_["eta_star"]["bwb"] * lam[n_] * Ptil[n_]) > 1].sum()) / Stot
-        S_null = sum(float(Snu[n_][lam[n_] * Ptil[n_] == 0].sum()) for n_ in names) / Stot       # W13: S-energy at a_q = 0
-        wbar = lambda key_, lab_: sum((1.0 - S["gains"][n_][lab_][key_]) * float(Snu[n_].sum()) for n_ in names) / Stot
-        wbar_b = sum(wb[n_] * float(Snu[n_].sum()) for n_ in names) / Stot
-        srt = sorted(shares)
-        st_.update(rho_T=rho_T, guard_shares=shares, guard_min=srt[0], guard_median=srt[len(srt) // 2], guard_t=guard_t,
-                   guard_disagree=ndis_tot, guard_t09_readout=guard_t09, guard_share_etaSOAP=share_soap, share_eta_lam_p_gt1=share_a1, S_null_share=S_null,
-                   wbar_b=wbar_b, wbar_b_half=wbar("g_half", "b"), wbar_b_two=wbar("g_two", "b"), eta_soap=eta_soap,
-                   gains={n_: S["gains"][n_] for n_ in names})
+            return sh_
+        guard_t = {}
+        for hh in (1, 2):
+            shares = [gshare(e_) for e_ in rec["bwb"][hh]["eta"]]   # r50: every cell, at its signed step (a_q <= 0 -> share 0)
+            guard_t[hh] = {t_: all(v_ >= t_ for v_ in shares) for t_ in (0.90, 0.95, 0.99)}
+            print("GUARD k=%d D%d (T0 item 2 at each batch's own eta, arm b, w_b): share min %.4f median %.4f ; holds at "
+                  "90/95/99%%: %s/%s/%s" % (k, hh, min(shares), sorted(shares)[len(shares) // 2], guard_t[hh][0.90],
+                                             guard_t[hh][0.95], guard_t[hh][0.99]), flush=True)
+        st_ = dict(k=k, readings={"%s|D%d|%s" % kk: v for kk, v in readings.items()}, guard_t={str(h): g for h, g in guard_t.items()},
+                   dec_s=float(torch.stack(rec_s).mean()),
+                   dec={lab: {hh: float(torch.stack(rec[lab][hh]["dec"]).mean()) for hh in (1, 2)} for lab in rec},
+                   eta={lab: {hh: float(torch.tensor(rec[lab][hh]["eta"]).mean()) for hh in (1, 2)} for lab in rec},
+                   eta_self_readout={lab: float(torch.tensor(v).mean()) for lab, v in rec_self.items()},
+                   capset=capcnt, nonneg=nonneg, noedge=noedge)
         res["states"][k] = st_
-        print("ONESTEP k=%d dec: s %.5g a09 %.5g awa %.5g b09 %.5g bwb %.5g ; eta* bwb %.4g ; %s ; no finite edge in the "
-              "rho^_24 estimate (uncapped, labelled) %s" % (
-                  k, st_["dec"]["s"], st_["dec"]["a09"], st_["dec"]["awa"], st_["dec"]["b09"], st_["dec"]["bwb"],
-                  st_["eta_star"]["bwb"], json.dumps(st_["capset"]), json.dumps(st_["noedge"])), flush=True)
-        for key_ in ("w", "09"):
-            t3 = tests[key_]
-            print("ZTEST k=%d at %s: dec_a mean %.4g SE %.2g (resolved: %s) ; Z^A mean %.4g SE %.2g (> 0 by 2 SE: %s) ; "
-                  "Z^B mean %.4g SE %.2g (< 0 by 2 SE: %s) ; crossed SE^2 = Var_i/%d + Var_s/%d, conservative by sigma_e^2/(I S); "
-                  "corrected SE (minus MS_e/(I S), readout) Z^A %.2g Z^B %.2g dec_a %.2g ; %s" % (
-                      k, "(w_a, w_b)" if key_ == "w" else "w = 0.9", t3["D"]["mean"], t3["D"]["se"], t3["D"]["mean"] - 2 * t3["D"]["se"] > 0,
-                      t3["A"]["mean"], t3["A"]["se"], t3["A"]["mean"] - 2 * t3["A"]["se"] > 0,
-                      t3["B"]["mean"], t3["B"]["se"], t3["B"]["mean"] + 2 * t3["B"]["se"] < 0, NB1, NF,
-                      t3["A"]["se_corr"], t3["B"]["se_corr"], t3["D"]["se_corr"],
-                      ("decreases include cap-set steps (CHARTER L395): " + st_["capset"]["awa" if key_ == "w" else "a09"] + ", "
-                       + st_["capset"]["bwb" if key_ == "w" else "b09"]) if st_["capset_in_test"][key_]
-                      else "no cap-set step in this test"), flush=True)
-        print("RATIO k=%d gain/dec_a (readout only): at (w_a, w_b) %.2f%% (SE %.2g%% [truncation: first order; not read]) ; at 0.9 "
-              "%.2f%% (SE %.2g%% [truncation: first order; not read])" % (
-                  k, 100 * st_["rel_w"], 100 * se_w / abs(da_w), 100 * st_["rel_09"], 100 * se_9 / abs(da_9)), flush=True)
-        print("GUARD k=%d (T0 item 2 per scored batch at its eta*_i, arm b, w_b; the guard at arm (b)'s eta*_i (w_b) for both "
-              "reads, not the stability of the b09 step): share min %.4f median %.4f over %d batches ; "
-              "holds at 90/95/99%%: %s/%s/%s ; at eta_SOAP %.4f ; S-energy at a_q = 0 %.4f (outside the share) ; "
-              "radius<1 vs 0<a_q<2 disagreements %d" % (
-                  k, st_["guard_min"], st_["guard_median"], len(shares), guard_t[0.90], guard_t[0.95], guard_t[0.99], share_soap,
-                  S_null, ndis_tot), flush=True)
-        print("RHO_T k=%d (T0 item 1, full 2Px2P by power iteration, %d its; G = batch GN on G~ set 62000 (32 sequences) "
-              "[stand-in for the full GN at theta_k]; readout only, never read; >= 1 whenever G is singular, "
-              "T0 item 3): %s ; share eta lam~ p~ > 1 at mean eta*: %.4f ; wbar_b %.3f (T*/2 %.3f, 2T* %.3f)" % (
-                  k, NIT, json.dumps({kk_: round(v_, 5) for kk_, v_ in rho_T.items()}), share_a1, wbar_b, st_["wbar_b_half"],
-                  st_["wbar_b_two"]), flush=True)
-        ga_ = sorted(S["gains"][n_]["a"]["g"] for n_ in names)
-        gb_ = sorted(S["gains"][n_]["b"]["g"] for n_ in names)
-        dg_ = sorted(abs(S["gains"][n_]["a"]["g"] - S["gains"][n_]["b"]["g"]) for n_ in names)
-        Ta_ = sorted(S["gains"][n_]["a"]["T"] for n_ in names)
-        print("PRED k=%d g_a median %.3f [%.3f, %.3f] (tm4 at theta_500: 0.05-0.2) ; g_b median %.3f ; |g_a - g_b| median %.3f "
-              "max %.3f (tm4: < 0.05, 70%%) ; T*_a median %d (tm4: 30-150) ; guard >= 95%% on all batches: %s (tm4: both states "
-              "45%%) ; S-energy share eta lam~ p~ > 1: %.4f (proposer: 2-15%% at theta_150, 5-25%% at theta_500)" % (
-                  k, ga_[len(ga_) // 2], ga_[0], ga_[-1], gb_[len(gb_) // 2], dg_[len(dg_) // 2], dg_[-1], Ta_[len(Ta_) // 2],
-                  guard_t[0.95], share_a1), flush=True)
-    # ---- the branch (CE), printed by code
-    sts = [res["states"][k_] for k_ in sorted(res["states"])]
+        res.setdefault("_readings", {})[k] = readings
+        res.setdefault("_guard", {})[k] = guard_t
+        print("ONESTEP k=%d dec (numerator %s, D1/D2): s %.5g ; %s ; cap-set (at 0.999*rho^_24, unit-direction estimate; may have "
+              "left R) %s of %d ; eta*_D <= 0 (signed step along -u, counted) %s ; no finite edge (uncapped, labelled) %s ; self-projection "
+              "eta* (rev 4.6, readout only) %s" % (
+                  k, num_mode, st_["dec_s"], json.dumps({lab: [round(v, 6) for v in d.values()] for lab, d in st_["dec"].items()}),
+                  json.dumps(capcnt), NB1, json.dumps(nonneg), json.dumps(noedge),
+                  json.dumps({lab: round(v, 5) for lab, v in st_["eta_self_readout"].items()})), flush=True)
+    # ---- the branch (CE) under the agreement rule (contract L9): each reading decides (A)/(B)/(C) over both states as rev 4.6;
+    # the branch is (A) or (B) only where all four readings agree, else (C).  Guard thresholds 90/95/99%: (C) unless all agree.
+    ks = sorted(k_ for k_ in res["states"])
+    R, G = res.pop("_readings"), res.pop("_guard")
 
-    def branch(key_, t_):
-        """the contract's rule: dec_a resolved at both states, else (C); (A) Z^A - 2 SE > 0 at both AND the guard holds at t_
-        on every batch at both; (B) Z^B + 2 SE < 0 at both; (C) otherwise"""
-        T_ = [s__["tests"][key_] for s__ in sts]
-        if len(sts) < 2 or not all(t3["D"]["mean"] - 2 * t3["D"]["se"] > 0 for t3 in T_):
+    def branch_one(key_, hh, sub, t_):
+        T_ = [R[k_][(key_, hh, sub)] for k_ in ks]
+        if len(ks) < 2 or any(t3 is None for t3 in T_):
+            return None
+        if not all(t3["D"]["mean"] - 2 * t3["D"]["se"] > 0 for t3 in T_):
             return "C"
-        if all(t3["A"]["mean"] - 2 * t3["A"]["se"] > 0 for t3 in T_) and all(s__["guard_t"][t_] for s__ in sts):
+        if all(t3["A"]["mean"] - 2 * t3["A"]["se"] > 0 for t3 in T_) and all(G[k_][hh][t_] for k_ in ks):
             return "A"
         if all(t3["B"]["mean"] + 2 * t3["B"]["se"] < 0 for t3 in T_):
             return "B"
         return "C"
 
     def final(key_):
-        b3 = {t_: branch(key_, t_) for t_ in (0.90, 0.95, 0.99)}
-        return ("C" if len(set(b3.values())) > 1 else b3[0.95]), b3
-    br_w, b3_w = final("w")
-    br_9, b3_9 = final("09")
-    pred = [s__["gain_09"] * s__["wbar_b"] / 0.9 for s__ in sts]              # tm5 C-T1: order-1 rescale on GAINS (contract L21)
-    resc_ok = all((abs(pp) > 0 and 0.5 <= (s__["gain_w"] / pp) <= 2.0) for pp, s__ in zip(pred, sts))
-    cls = lambda r_: "A-side" if r_ >= 0.05 else ("B-side" if r_ <= 0.01 else "between")
-    if resc_ok:                                                               # read from the rescale (no extra arms, rev 4.4)
-        c_half = [cls(s__["rel_09"] * s__["wbar_b_half"] / 0.9) for s__ in sts]
-        c_two = [cls(s__["rel_09"] * s__["wbar_b_two"] / 0.9) for s__ in sts]
-        dep_T = "depends on T" if c_half != c_two else "same at T*/2 and 2T*"
-        dep_T += (" (order-1 rescale readout: T*/2 %s, 2T* %s) [truncation: order-1 rescale; dec_a at 0.9 as denominator]"
-                  % (c_half, c_two))
-    else:
-        dep_T = "'depends on T' not resolved (rescale check fails; no extra arms, rev 4.4)"
-    capn = "decreases include cap-set steps (CHARTER L395)" if any(any(s__["capset_in_test"].values()) for s__ in sts) \
-        else "no cap-set step"
-    g09 = "; guard at b09's eta*_i (readout, never read) at 90/95/99%%: %s" % ["/".join(str(s__["guard_t09_readout"][t_])
-          for t_ in (0.90, 0.95, 0.99)) for s__ in sts]
-    if any(s__["guard_t09_readout"] != s__["guard_t"] for s__ in sts):
-        g09 += " ; depends on the gain: guard-dependent (contract states the guard at (b, w_b) only)"
-    print("BRANCH CE at (w_a, w_b): %s (90/95/99%%: %s) ; at w = 0.9: %s (90/95/99%%: %s) ; %s ; %s ; rescale check on gains "
-          "(gain_09*wbar_b/0.9 vs gain_w, factor 2): %s ; %s %s ; prediction (tm4): (C) 65%%, (B) 27%%, (A) 8%%" % (
-              br_w, "/".join(b3_w[t_] for t_ in (0.90, 0.95, 0.99)), br_9, "/".join(b3_9[t_] for t_ in (0.90, 0.95, 0.99)),
-              "depends on the gain" if br_w != br_9 else "same branch", dep_T, "ok" if resc_ok else "FAILS", capn, g09), flush=True)
-    res.update(branch_w=br_w, branch_09=br_9, branch_thresholds_w=b3_w, branch_thresholds_09=b3_9, rescale_ok=resc_ok,
-               depends_on_T=dep_T)
+        per = {}
+        for t_ in (0.90, 0.95, 0.99):
+            rd = [branch_one(key_, hh, sub, t_) for hh in (1, 2) for sub in ("all", "nocap")]
+            per[t_] = (rd[0] if (None not in rd and len(set(rd)) == 1) else "C", rd)
+        fin = per[0.95][0] if len(set(v[0] for v in per.values())) == 1 else "C"
+        return fin, per
+    br_w, per_w = final("w")
+    br_9, per_9 = final("09")
+    for key_, br_, per_ in (("w", br_w, per_w), ("09", br_9, per_9)):
+        print("BRANCH READINGS at %s: %s (readings D1-all, D1-nocap, D2-all, D2-nocap per guard threshold; None = withheld)" % (
+            "(w_a, w_b)" if key_ == "w" else "w = 0.9", json.dumps({str(t_): v[1] for t_, v in per_.items()})), flush=True)
+    print("BRANCH CE at (w_a, w_b): %s ; at w = 0.9: %s ; %s ; numerator %s ; agreement rule: all four readings must agree "
+          "(D1/D2 x all/no-cap-set batches), else (C) ; label: 1 seed, 2 states, CE, preliminary; conditional on the 4-reading G~, "
+          "w_a, w_b, the selected numerator and the ppool gain (open BESTGAIN)" % (
+              br_w, br_9, "depends on the gain" if br_w != br_9 else "same branch", num_mode), flush=True)
+    if br_w == "C" and br_9 == "C":
+        print(MISSROUTE, flush=True)
+    res.update(branch_w=br_w, branch_09=br_9,
+               readings_w={str(t_): v[1] for t_, v in per_w.items()}, readings_09={str(t_): v[1] for t_, v in per_9.items()})
     with open(os.path.join(out, "onestep.json"), "w") as fh:
         json.dump(res, fh, indent=1, default=float)
     print("ONESTEP DONE %.0fs" % (time.time() - T0W), flush=True)
@@ -771,5 +950,7 @@ if __name__ == "__main__":
         replay(sys.argv[2], ks_)
     elif cmd == "onestep":
         onestep(sys.argv[2], sys.argv[3])
+    elif cmd == "etad_test":
+        etad_test(sys.argv[2], sys.argv[3])
     else:
         sys.exit(__doc__)
