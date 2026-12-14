@@ -105,6 +105,8 @@ def validate(job, rec):
         if not isinstance(rec.get("needs_code"), bool):
             p.append("needs_code must be true or false")
         p += check_runs(rec.get("runs"))
+        if file_md5(c or "") is not None:
+            p += check_decision(rec, c)
         tk = K.load(job["task"]) or {}
         if tk.get("kind", "experiment") == "experiment" and isinstance(rec.get("runs"), list) and not rec["runs"]:
             p.append("an experiment contract lists at least one run spec")
@@ -371,6 +373,61 @@ def _tasks():
 WHERE = ("gpu", "cpu")
 BENCH = "bs_optimizer/bench/"
 PROTECTED = {"bs_optimizer/bench/runq.sh", "bs_optimizer/bench/check_repro.sh", "bs_optimizer/bench/gate_check.py"}
+
+
+EFFORT = ("small", "medium", "large")
+NEEDED = {"theory": ("not_answered", "partly", "answered"),        # R-H0a: answerable by the theory?
+          "knowledge": ("not_measured", "partly", "measured"),     # R-H0b: already measured, made or planned?
+          "closed": ("not_tried", "tried")}                        # R-H0c: already tried?
+
+
+def _line_ok(rel, n):
+    """True if <rel> (repo path; held/... under held) has a non-blank line n."""
+    fp = os.path.join(C.held(), rel[len("held/"):]) if rel.startswith("held/") else os.path.join(C.repo(), rel)
+    try:
+        ls = open(fp, encoding="utf-8", errors="replace").read().split("\n")
+    except OSError:
+        return False
+    return isinstance(n, int) and 1 <= n <= len(ls) and bool(ls[n - 1].strip())
+
+
+def check_decision(rec, contract):
+    """R-H00 and R-H0 as fields (owner 2026-12-13: a missing decision, effort or Needed? block is refused by code,
+    before any auditor).  decision: {next, precision, effort: small|medium|large, effort_why, at};
+    needed: {theory|knowledge|closed: {answer, at, cites: ["<path>:<line>", ...]}}.  'at' is the contract line where
+    the item is written; every cite must be an existing non-blank line; any answer but the first ('not ...') cites."""
+    p = []
+    d = rec.get("decision")
+    if not isinstance(d, dict):
+        return ["decision is required: {next, precision, effort, effort_why, at} (R-H00)"]
+    for f in ("next", "precision", "effort_why"):
+        if not _s(d.get(f)):
+            p.append("decision.%s is required (R-H00)" % f)
+    if d.get("effort") not in EFFORT:
+        p.append("decision.effort must be small, medium or large (R-H00)")
+    if not _line_ok(contract, d.get("at")):
+        p.append("decision.at must be the contract line of the Decision block (%s)" % d.get("at"))
+    nd = rec.get("needed")
+    if not isinstance(nd, dict):
+        return p + ["needed is required: the Needed? block's three answers (R-H0a-c)"]
+    for role, opts in NEEDED.items():
+        a = nd.get(role)
+        if not isinstance(a, dict) or a.get("answer") not in opts:
+            p.append("needed.%s.answer must be one of %s" % (role, list(opts)))
+            continue
+        if not _line_ok(contract, a.get("at")):
+            p.append("needed.%s.at must be the contract line where it is answered (%s)" % (role, a.get("at")))
+        cites = a.get("cites") or []
+        if not isinstance(cites, list):
+            p.append("needed.%s.cites must be a list" % role)
+            continue
+        if a["answer"] != opts[0] and not cites:
+            p.append("needed.%s: '%s' cites the fact, note or closed entry (<path>:<line>)" % (role, a["answer"]))
+        for ct in cites:
+            path, _, ln = str(ct).rpartition(":")
+            if not ln.isdigit() or not _line_ok(path, int(ln)):
+                p.append("needed.%s: cite %r is not an existing line" % (role, ct))
+    return p
 
 
 def check_runs(runs):

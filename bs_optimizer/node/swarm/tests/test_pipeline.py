@@ -50,11 +50,24 @@ dj = pend("records:task:PX")
 T.ok(len(dj) == 1 and dj[0]["kind"] == "draft" and dj[0]["output"] == "record", "PROPOSED task: one draft job with the record form")
 dj = dj[0]
 dj["write"] = [CT]
+DEC = {"decision": {"next": "which X", "precision": "5%", "effort": "small", "effort_why": "one run", "at": 1},
+       "needed": {"theory": {"answer": "not_answered", "at": 1}, "knowledge": {"answer": "not_measured", "at": 1},
+                  "closed": {"answer": "not_tried", "at": 1}}}
 RA = {"label": "px_a", "command": "python3 -c 'print(1)'", "minutes": 2, "mem_mib": 0, "where": "cpu", "lane": 0}
 RB = dict(RA, label="px_b")
-dr = {"task": "PX", "contract": CT, "needs_code": True, "runs": [RA, RB]}
+dr = {"task": "PX", "contract": CT, **DEC, "needs_code": True, "runs": [RA, RB]}
 T.ok(F.validate(dj, blk(dr), R) == [], "valid draft record passes the form (%s)" % F.validate(dj, blk(dr), R))
 T.ok(any("needs_code" in x for x in RR.validate(dj, blk(dict(dr, needs_code="yes")))), "needs_code must be a boolean")
+# R-H00 / R-H0 as fields (owner 2026-12-13): a missing Decision or Needed? item is refused by code
+_nod = {k: v for k, v in dr.items() if k != "decision"}
+T.ok(any("decision is required" in x for x in RR.validate(dj, blk(_nod))), "no decision: refused")
+T.ok(any("decision.effort" in x for x in RR.validate(dj, blk(dict(dr, decision=dict(DEC["decision"], effort=""))))), "no effort: refused (PS5)")
+T.ok(any("needed is required" in x for x in RR.validate(dj, blk({k: v for k, v in dr.items() if k != "needed"}))), "no Needed? block: refused (CAL12)")
+_nd = json.loads(json.dumps(DEC["needed"])); _nd["knowledge"] = {"answer": "measured", "at": 1}
+T.ok(any("cites the fact" in x for x in RR.validate(dj, blk(dict(dr, needed=_nd)))), "'measured' without a cite: refused")
+_nd["knowledge"]["cites"] = ["bs_optimizer/nowhere.md:3"]
+T.ok(any("not an existing line" in x for x in RR.validate(dj, blk(dict(dr, needed=_nd)))), "a cite to a missing line: refused")
+T.ok(any("decision.at" in x for x in RR.validate(dj, blk(dict(dr, decision=dict(DEC["decision"], at=999))))), "decision.at must be a contract line")
 T.ok(any("label must be" in x for x in RR.validate(dj, blk(dict(dr, runs=[dict(RA, label="bad label")])))), "run labels are checked")
 T.ok(any("minutes" in x for x in RR.validate(dj, blk(dict(dr, runs=[dict(RA, minutes="soon")])))), "a run states its minutes")
 T.ok(any("where is gpu or cpu" in x for x in RR.validate(dj, blk(dict(dr, runs=[dict(RA, where="slurm")])))), "Slurm runs are not automated")
@@ -93,7 +106,7 @@ rj = pend("records:revise:PX:")
 T.ok(len(rj) == 1 and rj[0]["role"] == "active" and json.loads(rj[0]["fields"]["musts"]) == ["theory.1"], "blocked: one revise job for active, naming theory.1")
 rj = rj[0]
 w(CT, "contract v1\nline 2\nline 3 derived\n"); _env.commit("rev")
-rv = {"task": "PX", "contract": CT, "needs_code": True, "runs": [RA, RB], "wording_only": False,
+rv = {"task": "PX", "contract": CT, **DEC, "needs_code": True, "runs": [RA, RB], "wording_only": False,
       "answers": [{"finding": "theory.1", "fixed": CT + ":3"}]}
 T.ok(RR.validate(rj, blk(rv)) == [], "valid revise record (%s)" % RR.validate(rj, blk(rv)))
 T.ok(any("no answer" in x for x in RR.validate(rj, blk(dict(rv, answers=[])))), "every must finding needs an answer")
@@ -195,13 +208,13 @@ T.ok(K.load("PX")["runs"]["px_a"] == "FOLLOWED" and P.run_gate(K.load("PX"), "px
 c2 = "bs_optimizer/active/inbox/2026-12-13_PW.md"; w(c2, "text one\n"); _env.commit("pw")
 pw = K.new("PW"); pw.update(kind="experiment", blocked_on=[]); K.save(pw)
 dj = RR.first_job(pw); dj["write"] = [c2]
-RR.apply(dj, blk({"task": "PW", "contract": c2, "needs_code": False, "runs": [dict(RA, label="pw_a")]}))
+RR.apply(dj, blk({"task": "PW", "contract": c2, **DEC, "needs_code": False, "runs": [dict(RA, label="pw_a")]}))
 m1 = K.load("PW")["md5"]
 for r in ("closed", "knowledge"):
     RR.apply(P.audit_job(K.load("PW"), r), blk({"task": "PW", "contract_md5": m1, "verdict": "pass", "findings": []}))
 RR.apply(P.audit_job(K.load("PW"), "theory"), blk({"task": "PW", "contract_md5": m1, "verdict": "block", "findings": [{"source": c2 + ":1", "problem": "typo", "must": True}]}))
 w(c2, "text one, fixed\n"); _env.commit("pw2")
-RR.apply(P.revise_job(K.load("PW")), blk({"task": "PW", "contract": c2, "needs_code": False, "runs": [dict(RA, label="pw_a")], "wording_only": True,
+RR.apply(P.revise_job(K.load("PW")), blk({"task": "PW", "contract": c2, **DEC, "needs_code": False, "runs": [dict(RA, label="pw_a")], "wording_only": True,
                                            "answers": [{"finding": "theory.1", "fixed": c2 + ":1"}]}))
 pw = K.load("PW")
 T.ok(sorted(r for r, m in pw["passed"].items() if m == pw["md5"]) == ["closed", "knowledge"], "wording-only revision carries closed and knowledge")
@@ -226,10 +239,10 @@ pr = K.new("PR"); pr.update(state="DRAFTED", kind="experiment", contract=mr, md5
 debt_to_jobs()
 T.ok(not [j for j in pend("records:audit:PR:")] and len(pend("records:revise:PR:")) == 1, "no run specs: one revise job, no audits")
 rj = pend("records:revise:PR:")[0]
-T.ok(any("at least one run spec" in x for x in RR.validate(rj, blk({"task": "PR", "contract": mr, "needs_code": False, "runs": [], "wording_only": False, "answers": []}))),
+T.ok(any("at least one run spec" in x for x in RR.validate(rj, blk({"task": "PR", "contract": mr, **DEC, "needs_code": False, "runs": [], "wording_only": False, "answers": []}))),
      "an experiment record with no runs is refused")
 w(mr, "old contract\nruns added\n"); _env.commit("pr2")
-RR.apply(rj, blk({"task": "PR", "contract": mr, "needs_code": False, "runs": [dict(RA, label="pr_a")], "wording_only": False, "answers": []})); done(rj)
+RR.apply(rj, blk({"task": "PR", "contract": mr, **DEC, "needs_code": False, "runs": [dict(RA, label="pr_a")], "wording_only": False, "answers": []})); done(rj)
 debt_to_jobs()
 T.ok(len(pend("records:audit:PR:")) == 3 and K.load("PR")["plan"] == ["pr_a"], "run specs added: audits on the new md5")
 T.done()

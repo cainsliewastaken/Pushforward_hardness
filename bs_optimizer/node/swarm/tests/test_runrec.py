@@ -115,7 +115,10 @@ dj = [j for j in Q.jobs("active", "pending") if j["source"] == "records:task:TK.
 S.on_end(dj, "ok")
 T.ok(K.load("TK.m1")["state"] == "PROPOSED", "a draft job's end alone moves nothing: its record does (pipeline.py)")
 os.makedirs(os.path.dirname(os.path.join(R, dj["write"][0])), exist_ok=True); open(os.path.join(R, dj["write"][0]), "w").write("contract\n")
-RR.apply(dj, blk({"task": "TK.m1", "contract": dj["write"][0], "needs_code": False, "runs": []}))
+DEC = {"decision": {"next": "which X", "precision": "5%", "effort": "small", "effort_why": "one run", "at": 1},
+       "needed": {"theory": {"answer": "not_answered", "at": 1}, "knowledge": {"answer": "not_measured", "at": 1},
+                  "closed": {"answer": "not_tried", "at": 1}}}
+RR.apply(dj, blk({"task": "TK.m1", "contract": dj["write"][0], **DEC, "needs_code": False, "runs": []}))
 T.ok(K.load("TK.m1")["state"] == "DRAFTED" and K.load("TK.m1")["contract"] == dj["write"][0], "the draft record moves the task to DRAFTED with its contract path")
 
 # fact records

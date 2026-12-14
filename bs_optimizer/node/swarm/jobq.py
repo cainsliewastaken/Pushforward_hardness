@@ -41,15 +41,15 @@ BATCHABLE = {"index_row", "records"}   # score_judgement and fact each return on
 TEMPLATES = {
     # 2026-12-13 (owner: "so convert this"): the pipeline's forks return record blocks (pipeline.py); no verdict lines
     "draft": "Role {role}, HEAD {head}. Draft the contract for task {task} into {target}. {quote} Then end the reply with exactly one fenced ```record block holding JSON: "
-             "{{\"task\": \"{task}\", \"contract\": \"{target}\", \"needs_code\": true|false, \"runs\": "
-             "[\"<run label>\", ...]}}. needs_code is true when the contract needs new or changed code; runs lists the "
-             "run labels in the order they run ([] for a derivation with no run).",
+             "{{\"task\": \"{task}\", \"contract\": \"{target}\", \"decision\": {{\"next\": \"<the next decision the result changes>\", \"precision\": \"<what it needs>\", \"effort\": \"small|medium|large\", \"effort_why\": \"...\", \"at\": <contract line>}}, \"needed\": {{\"theory\": {{\"answer\": \"not_answered|partly|answered\", \"at\": <line>, \"cites\": [\"<path>:<line>\"]}}, \"knowledge\": {{\"answer\": \"not_measured|partly|measured\", ...}}, \"closed\": {{\"answer\": \"not_tried|tried\", ...}}}}, \"needs_code\": true|false, \"runs\": "
+             "[{{\"label\": \"<run label>\", \"command\": \"<one line, run in bs_optimizer/bench/>\", \"minutes\": <n>, \"mem_mib\": <n>, \"where\": \"gpu|cpu\", \"lane\": 0}}, ...]}}. needs_code is true when the contract needs new or changed code; runs lists the "
+             "run specs in the order they run ([] for a derivation with no run). decision and needed are the contract's Decision and Needed? blocks as fields (R-H00, R-H0a-c): at is the contract line where each is written; any answer but the first cites existing lines; code refuses a record without them.",
     "revise": "Role {role}, HEAD {head}. Revise {target} (task {task}, md5 {md5}) for these must findings: {block}. Then end the reply with exactly one fenced ```record block holding JSON: "
-              "{{\"task\": \"{task}\", \"contract\": \"{target}\", \"needs_code\": true|false, \"runs\": "
-              "[...], \"wording_only\": true|false, \"answers\": [{{\"finding\": \"<id>\", \"fixed\": "
+              "{{\"task\": \"{task}\", \"contract\": \"{target}\", \"decision\": {{\"next\": \"<the next decision the result changes>\", \"precision\": \"<what it needs>\", \"effort\": \"small|medium|large\", \"effort_why\": \"...\", \"at\": <contract line>}}, \"needed\": {{\"theory\": {{\"answer\": \"not_answered|partly|answered\", \"at\": <line>, \"cites\": [\"<path>:<line>\"]}}, \"knowledge\": {{\"answer\": \"not_measured|partly|measured\", ...}}, \"closed\": {{\"answer\": \"not_tried|tried\", ...}}}}, \"needs_code\": true|false, \"runs\": "
+              "[{{\"label\": \"<run label>\", \"command\": \"<one line, run in bs_optimizer/bench/>\", \"minutes\": <n>, \"mem_mib\": <n>, \"where\": \"gpu|cpu\", \"lane\": 0}}, ...], \"wording_only\": true|false, \"answers\": [{{\"finding\": \"<id>\", \"fixed\": "
               "\"<path>:<line>\"}} or {{\"finding\": \"<id>\", \"disputed\": \"<reason>\"}}]}}, one answer for each "
               "of {musts}. wording_only is true only if no number, threshold, decision, cited path or run changed; then "
-              "the roles that passed the previous text carry over.",
+              "the roles that passed the previous text carry over. decision and needed are the contract's Decision and Needed? blocks as fields (R-H00, R-H0a-c): at is the contract line where each is written; any answer but the first cites existing lines; code refuses a record without them.",
     "audit": "Role {role}, HEAD {head}. Audit {target} (task {task}, contract_md5 {md5}) under the rubric; "
              "write your reasoning to {note}. Then end the reply with exactly one fenced ```record block holding JSON: "
              "{{\"task\": \"{task}\", \"contract_md5\": \"{md5}\", \"verdict\": \"pass\"|\"block\"|"
