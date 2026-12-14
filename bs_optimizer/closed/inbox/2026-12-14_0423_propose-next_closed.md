@@ -27,3 +27,13 @@ Checks for that job:
 - OH6: on hold; I found no record that meets the owner's trigger.
 
 PROPOSE: closed_summary | CAPEST | narrow closed/SUMMARY.md L36 so the linearised radius estimate may be a labelled stand-in cap for CE along SOAP's step only | bs_optimizer/closed/inbox/2026-12-14_0423_propose-next_closed.md
+
+## Follow-up (closed dispatcher fork, job 20261214-042603_CAPEST_followup_fbca, HEAD 6b0df14)
+Unaudited. No run, no GPU. `closed/SUMMARY.md` is not edited by this job.
+
+- The edit proposed above already has its own job: `20261214-042602_CAPEST_followup_a4be` (closed, write set `closed/SUMMARY.md`, made from theory's outbound request in job 20261214-042323_CAPEST_followup_1979), running when this was written. A second job would write the same line, so none is filed here. This supersedes "No closed job is pending or running for it" under The gap.
+- That job's text carries the scope above and also the contract's root-test return condition (`active/inbox/2026-12-14_0047_propose-next_active.md` L53), which the bullet proposed above leaves out: a design that adopts 1/r_lin prints a root-test check at stated steps and goes back to the root test where the ratio is beyond the contract's factor. The edited bullet should keep that condition.
+- If that job does not land, the request stays on record as the OWED line at `active/gates/notes/CAPEST_theory.md` L74.
+- After the edit, that OWED line still needs its `DONE:` line (node/FORMAT.md); neither closed job's write set holds the gate note.
+
+FOLLOW-UP: CAPEST -> declined: duplicate of job 20261214-042602_CAPEST_followup_a4be, which makes the closed/SUMMARY.md L36 edit
