@@ -1,0 +1,100 @@
+{
+ "run": "e6s_mse",
+ "predictions": [
+  {
+   "id": "theory_RW_P_k100",
+   "quantity": "R_W with W=P-tilde, k=100",
+   "predicted": "0.25-0.70",
+   "measured": "0.488161",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:52",
+   "hit": true,
+   "miss": null
+  },
+  {
+   "id": "theory_RW_P_k300",
+   "quantity": "R_W with W=P-tilde, k=300",
+   "predicted": "0.55-0.92",
+   "measured": "0.765246",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:89",
+   "hit": true,
+   "miss": null
+  },
+  {
+   "id": "theory_rm_P_k100",
+   "quantity": "rm with W=P-tilde, k=100",
+   "predicted": "0.33-2.33",
+   "measured": "0.932378",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:53",
+   "hit": true,
+   "miss": null
+  },
+  {
+   "id": "theory_rm_P_k300",
+   "quantity": "rm with W=P-tilde, k=300",
+   "predicted": "1.2-11.5",
+   "measured": "3.225",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:90",
+   "hit": true,
+   "miss": null
+  },
+  {
+   "id": "theory_sprime_max",
+   "quantity": "s', maximum over states",
+   "predicted": "0.005-1.5",
+   "measured": "0.0126818",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:96",
+   "hit": true,
+   "miss": null
+  },
+  {
+   "id": "theory_sprime_over_r0_max",
+   "quantity": "s'/r0_M, maximum over states",
+   "predicted": "0.005-0.3",
+   "measured": "0.0245021",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:97",
+   "hit": true,
+   "miss": null
+  },
+  {
+   "id": "contract_RW_P_k300",
+   "quantity": "R_W with W=P-tilde, k=300 (proposer's guess)",
+   "predicted": "0.55-0.90",
+   "measured": "0.765246",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:89",
+   "hit": true,
+   "miss": null
+  },
+  {
+   "id": "contract_RW_P_k100",
+   "quantity": "R_W with W=P-tilde, k=100 (proposer's guess)",
+   "predicted": "0.25-0.65",
+   "measured": "0.488161",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:52",
+   "hit": true,
+   "miss": null
+  },
+  {
+   "id": "contract_sprime_max",
+   "quantity": "s', maximum over states (proposer's guess)",
+   "predicted": "0.005-0.6",
+   "measured": "0.0126818",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:96",
+   "hit": true,
+   "miss": null
+  },
+  {
+   "id": "theory_RW_identity",
+   "quantity": "R_W against rm/(1+rm), every resolved state and metric",
+   "predicted": "within 2 SE",
+   "measured": "largest |difference|/SE 0.56 (difference 0.0112, SE 0.02)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:25",
+   "hit": true,
+   "miss": null
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-071645_E6S_score_judgement_9d74",
+ "head": "ea6cf5f5",
+ "time": "2026-12-14T10:25:50",
+ "task": "E6S"
+}
