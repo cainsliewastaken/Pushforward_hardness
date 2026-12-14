@@ -1,0 +1,9 @@
+{
+ "item": "q1r1u2_s6_gpu:A2:q1",
+ "decision": "keep_closed",
+ "reason": "No second reopening; not a research closure. A2:q1 is already reopened as q1.r1, which is RUNNING. This result (DF92, seed 6, preliminary, measure-only) rules out the leftover of the 6-round projection as the cause of the unsolved corner c and shows more small-eigenvalue weight in the failing run's m and g_D at 3 of 3 matched calls; it does not answer A2:q1 or contradict the reopening's premise. Both uncovered differences have opened tasks (q1.r1.u2.u2 and q1.r1.u2.u3, PROPOSED), so a new task would duplicate work already held. Check A2:q1 again if q1.r1 and its follow-ups end without moving them.",
+ "job": "20261214-103101_NONE_closed_review_3e73",
+ "head": "e012ceea",
+ "time": "2026-12-14T10:34:27",
+ "task": "NONE"
+}
