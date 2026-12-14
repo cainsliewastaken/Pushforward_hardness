@@ -24,3 +24,10 @@ The h term that S-D4 adds to D_X was not examined for R_V here.
 
 No measurement is requested: at about 0.03 against 20% precision it would not change D4's reading. It is asked for only
 if a later contract leans on A3's gain to better than that.
+
+## Follow-up (job 20261213-234747_D4_followup_95a1, HEAD 436eb78)
+Still open: the latest D4 contract in active/inbox has no R_V label, and no later D4 revision is committed. Routed to the active role as a request, to be carried into the revision D4 already owes for S-D4. Label only: no method change, no run, no new audit round asked.
+
+```outbound
+[{"kind": "request", "role": "active", "task": "D4", "item": "D4-R_V-label", "target": "bs_optimizer/theory/inbox/2026-12-13_2345_propose-next_theory.md", "text": "D4: in the next revision (the one owed for S-D4), at L12 after the 'unbiased for Cov eps (exact ...)' sentence, add the label: 'Exact for weights independent of D (A2's target and the C-hat term of A3's numerator). For A3's M: [open: an O(1/|D|) input-correlation term between G_D and x (theory/THEORY.md Lemma 4.12(3), R_V), not corrected by C-hat or by the jackknife; order estimate about 0.03 of the target at k = 150].' Label only; no method change, no GPU, no new round of its own. The 0.03 is an estimate, not a measurement."}]
+```
