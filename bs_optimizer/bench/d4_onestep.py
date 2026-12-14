@@ -133,6 +133,11 @@ D4.u2 (bs_optimizer/theory/inbox/D4.u2.md, Method 1): YD4DUMP=1 (default 0; any 
 with the arrays of Theorem 4.13(1)'s Phi_1 for the gain split (d4_gain_split.py): names, c, c*, xd_m, xd_b, Gmm, Y, C, the NB
 leave-one-batch-out g*_I vectors, the one-block g*_I and the batch-mean Phi_1 changes of A0 and A1 (md5 in results.json,
 states[k].gain_dump).  It only adds that file and that record; no number of the run changes.
+D4.m1.u1 (bs_optimizer/theory/inbox/D4.m1.u1.md, Method 1): the same file also holds, per tensor, Gmx (Gmx[k, i] = (G~+m-)_k .
+G_ki (G~+x~)_i), h_c (Theorem 4.13(1)'s h at SOAP's scale c; the run's own h is at c*), n_raw, n_corr, trP_raw, trP,
+trSigma_full, trSigma_loo (NB, nT; the leave-one-batch-out traces behind g*_I, for the jackknife of the one-block gain), xAxt =
+x_i . (G~+x~)_i, e_b = |x^_b,i - m-_i|^2 and u_b = (x^_b,i - m-_i) . (G~+(x^_b - m-))_i (NB, nT), and the x~ solve's two
+residuals.  Inner products of arrays already formed: no network or Gram product is added.
 D4.m1 (bs_optimizer/theory/inbox/D4.m1.md): YD4M1=1 (default 0; needs YD4A3=coupled) adds, after each state's A0-A3, the arms
 A4, A5, A6, A6s, A2s, A3s with their checks (i)-(iii), contrasts, gains and records (d4_m1.py, imported only then; record
 states[k].m1, file OUT/perseq_m1_k<k>.pt), and after the rule the outcome A/B/C and the PREDICT keys.  A0-A3 and the rule are
@@ -1417,7 +1422,17 @@ def one_state(k, S, sets, refs, R):
     if DUMP:        # D4.u2 Method 1: the arrays of Phi_b(g) as the arm loop above used them; nothing above is recomputed
         cpu = lambda t_: t_.detach().to("cpu", F64).clone()  # noqa: E731
         gpath = os.path.join(OUTDIR[0], "gain_k%d.pt" % k)
+        # D4.m1.u1 Method 1: per-tensor inner products of arrays formed above (no new product with J or G)
+        h_c = h_term(Axt, Pim, Gmx, c)                                              # h at SOAP's scale c (h_full is at c*)
+        xAxt = torch.tensor([float((x[n] * Axt[n]).sum()) for n in names], dtype=F64)
+        e_b = torch.tensor([[float(((r_[n] - m[n]) ** 2).sum()) for n in names] for r_ in Rs], dtype=F64)
+        u_b = torch.tensor([[float(((r_[n] - m[n]) * (a_[n] - Am[n])).sum()) for n in names] for r_, a_ in zip(Rs, ARs)],
+                           dtype=F64)
         torch.save({"k": k, "names": names, "c": float(c), "cstar": float(cst), "g_A0": G_SOAP,
+                    "Gmx": cpu(Gmx), "h_c": cpu(h_c), "n_raw": cpu(n_raw), "n_corr": cpu(ncorr), "trP_raw": cpu(trP_raw),
+                    "trP": cpu(trP), "trSigma_full": cpu(trS_full), "trSigma_loo": cpu(trS_loo), "xAxt": cpu(xAxt),
+                    "e_b": cpu(e_b), "u_b": cpu(u_b), "range_resid_xt": float(rec["solve"]["range_resid_xt"]),
+                    "resid_x": float(rec["solve"]["resid_x"]),
                     "xd_m": cpu(xd_m), "xd_b": cpu(xd_b), "Gmm": cpu(Gmm), "Y": cpu(Y), "C": cpu(C),
                     "gI_loo": cpu(gI_loo), "gI_oneblock": float(rec["targets"]["gI_oneblock"]),
                     "phi1_b": {a_: torch.tensor([r_["phi1"] for r_ in arms[a_]], dtype=F64) for a_ in ("A0", "A1")},

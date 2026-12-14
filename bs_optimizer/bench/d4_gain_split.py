@@ -19,9 +19,19 @@ D = minus the batch mean of Phi (a decrease).  A0: g = 0.1.  A1: g = the leave-o
 (iv)  the contrast with the one-block g*_I (gbar) on every tensor in place of the per-tensor gains.
 (v)   the maximiser of the batch-mean D over per-tensor gains (printed only).
 Order 1 only; no R; weight-basis stand-ins, oracle quantities, one step.
-Exit: 0 done; 2 identity check failed; 3 refusal (input missing or not the run's file).
+
+D4.m1.u1 (bs_optimizer/theory/inbox/D4.m1.u1.md, Method 2): when the dump also holds that task's arrays (Gmx, h_c, e_b, u_b, ...)
+the run adds, after the identity check and before any reading, checks (i)-(iv), and after the D4.u2 output the split
+g_u = gbar * F_tgt * F_len * F_w * F_cross * F_h * F_batch (T2), sums over tensors, E = batch mean, nu_b = x^_b - m-, A = G~+:
+    s = |x~|^2; e = E|nu_b|^2; u = E nu_b.A nu_b; M_f = E (A nu_b)^T G (A nu_b), M_bd its diagonal blocks;
+    n = sum_i (Pi x~)_i.(A x~)_i; h = sum_i h_i at scale c; N = sum_i (A nubar)_i.(x_i - c sum_j G_ij (A m-)_j)
+    F_tgt = (s/e)/gbar; F_len = u/(c M_bd); F_w = (n/u)/(s/e); F_cross = M_bd/M_f; F_h = (n+h)/n; F_batch = N/(n+h)
+with the delete-one-batch jackknife SE of each batch-dependent factor (D-side draw noise is not in it), the needed set S, the
+outcome and the PREDICT keys dln_len, len_lead.  A dump without those arrays gives the D4.u2 output alone.
+Exit: 0 done; 2 identity check (or a D4.m1.u1 check) failed; 3 refusal (input missing or not the run's file).
 """
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -39,6 +49,13 @@ NSE = 2.0                              # "beyond 2 jackknife SE"
 TOL_SAVED, TOL_LOG = 1e-6, 1e-4
 F64 = torch.float64
 T0 = time.time()
+# ---- D4.m1.u1
+FACTORS = ("F_tgt", "F_len", "F_w", "F_cross", "F_h", "F_batch")
+GROUP = ("F_tgt", "F_len", "F_w")      # the factors outcome B allows in S
+BAND = (0.5, 2.0)                      # the decision's factor of 2
+DF67_GU = {150: 0.32948, 300: 0.348104, 500: 0.426054, 550: 0.501466}        # knowledge/facts/DF67.md (run d4u2_split)
+K_FROM, K_TO = 150, 550
+TOL_GU, TOL_PROD, TOL_NH, TOL_GBAR = 1e-4, 1e-9, 1e-6, 1e-10                  # contract checks (i)-(iv)
 
 
 def refuse(msg):
@@ -156,6 +173,170 @@ def load(ddir, k, rj):
     return d
 
 
+def split_keys(d):
+    """D4.m1.u1's arrays: True all present, False none; a partial set is not the run's file"""
+    NB, nT = d["xd_b"].shape
+    shapes = {"Gmx": (nT, nT), "h_c": (nT,), "n_raw": (nT,), "n_corr": (nT,), "trP_raw": (nT,), "trP": (nT,),
+              "trSigma_full": (nT,), "trSigma_loo": (NB, nT), "xAxt": (nT,), "e_b": (NB, nT), "u_b": (NB, nT)}
+    have = [n for n in list(shapes) + ["range_resid_xt", "resid_x"] if n in d]
+    if not have:
+        return False
+    if len(have) != len(shapes) + 2 or any(tuple(d[n].shape) != s or d[n].dtype != F64 for n, s in shapes.items()):
+        refuse("k=%d: D4.m1.u1's arrays are incomplete or differ from the dump's form" % d["k"])
+    return True
+
+
+def factors(c, gbar, s, e, u, Mbd, Mf, n, h, N):
+    return {"F_tgt": (s / e) / gbar, "F_len": u / (c * Mbd), "F_w": (n / u) / (s / e), "F_cross": Mbd / Mf,
+            "F_h": (n + h) / n, "F_batch": N / (n + h)}
+
+
+def split_state(d):
+    """the sums of T2 at one state, the six factors, their delete-one-batch jackknife SE and g_u(c*)"""
+    c, cs, NB = d["c"], d["cstar"], d["xd_b"].shape[0]
+    S = d["C"] - d["Y"] - d["Y"].transpose(1, 2) + d["Gmm"]              # (NB, nT, nT): (A nu_b)_i G_ij (A nu_b)_j
+    Xm, a = d["xd_m"].sum(), d["Gmm"].sum()
+    Xb, yb = d["xd_b"].sum(1), d["Y"].sum((1, 2))
+    per = {"e": d["e_b"].sum(1), "u": d["u_b"].sum(1), "Mbd": torch.diagonal(S, dim1=1, dim2=2).sum(1), "Mf": S.sum((1, 2)),
+           "N": (Xb - Xm) - c * (yb - a)}
+    m = {k_: v.mean() for k_, v in per.items()}
+    loo = {k_: (v.sum() - v) / (NB - 1) for k_, v in per.items()}
+    s, n, h = d["trP_raw"].sum(), d["n_raw"].sum(), d["h_c"].sum()
+    P = d["trP"].sum()
+    gbar, gbar_loo = P / (P + d["trSigma_full"].sum()), P / (P + d["trSigma_loo"].sum(1))
+    if not (all(float(m[k_]) > 0 and bool((loo[k_] > 0).all()) for k_ in ("e", "u", "Mbd", "Mf"))
+            and float(s) > 0 and float(n) != 0 and float(n + h) != 0 and float(gbar) != 0):
+        print("CHECK FAIL (k=%d: e, u, M_bd, M_f or s is not positive, or n, n + h or gbar is zero): a code fault; nothing is "
+              "read" % d["k"], flush=True)
+        return None
+    F = factors(c, gbar, s, m["e"], m["u"], m["Mbd"], m["Mf"], n, h, m["N"])
+    Fl = factors(c, gbar_loo, s, loo["e"], loo["u"], loo["Mbd"], loo["Mf"], n, h, loo["N"])
+    se = {}
+    for k_, v in Fl.items():
+        se[k_] = math.sqrt((NB - 1) / NB * float(((v - v.mean()) ** 2).sum())) if v.dim() else None    # F_h: D only
+    Ncs = (Xb.mean() - Xm) - cs * (yb.mean() - a)
+    return {"F": {k_: float(v) for k_, v in F.items()}, "se": se, "gbar": float(gbar), "n": float(n), "h": float(h),
+            "s": float(s), "gu_cstar": float(Ncs / (cs * m["Mf"]))}
+
+
+def split_checks(data, rj):
+    """contract checks (i)-(iv), all states, before any reading; returns {k: split_state} or None on a failure"""
+    out, bad = {}, []
+    for k in STATES:
+        d = data[k]
+        p = split_state(d)
+        if p is None:
+            return None
+        gu, p["gu_se"] = uniform_jack(d)
+        p["gu"] = gu
+        prod = p["gbar"]
+        for f_ in FACTORS:
+            prod *= p["F"][f_]
+        rhs = float(d["xAxt"].sum()) - d["c"] * float(d["Gmx"].sum())
+        r_gu = rel(gu, DF67_GU[k]) if k in DF67_GU else None
+        r_pr = rel(prod, gu)
+        r_nh = rel(float((d["n_raw"] + d["h_c"]).sum()), rhs)
+        r_gb = max(rel(p["gbar"], d["gI_oneblock"]), rel(p["gbar"], rj["states"][str(k)]["targets"]["gI_oneblock"]))
+        print("check k=%d: (i) g_u %.10g vs DF67 %s ; (ii) product of the factors %.10g (rel %.2g) ; (iii) sum(n_i + h_i) vs "
+              "sum x.A x~ - c sum Gmx rel %.2g ; (iv) gbar %.10g vs the run's rel %.2g"
+              % (k, gu, ("%.6g (rel %.2g)" % (DF67_GU[k], r_gu)) if r_gu is not None else "not applicable", prod, r_pr, r_nh,
+                 p["gbar"], r_gb))
+        if r_gu is not None and not r_gu <= TOL_GU:
+            bad.append("k=%d (i)" % k)
+        for tag, r, tol in (("(ii)", r_pr, TOL_PROD), ("(iii)", r_nh, TOL_NH), ("(iv)", r_gb, TOL_GBAR)):
+            if not r <= tol:
+                bad.append("k=%d %s" % (k, tag))
+        out[k] = p
+    if bad:
+        print("CHECK FAIL (%s): a code fault; nothing is read" % ", ".join(bad), flush=True)
+        return None
+    print("CHECKS (i)-(iv) OK", flush=True)
+    return out
+
+
+def set_name(S):
+    return "{%s}" % ", ".join(S)
+
+
+def split_report(data, sp):
+    print("\nD4.m1.u1 split: g_u = gbar * F_tgt * F_len * F_w * F_cross * F_h * F_batch (SE: delete-one-batch jackknife; D-side "
+          "draw noise is not in it)")
+    unread = {}
+    for k in STATES:
+        p, d = sp[k], data[k]
+        nonpos = [f_ for f_ in FACTORS if not p["F"][f_] > 0]
+        print("\nstate k=%d: g_u %.6g (SE %.3g) ; gbar %.6g ; g_u/gbar %.6g ; h/n %.6g ; x~ range residual %.3g ; |r_x|/|x| %.3g "
+              "; g_u(c*) %.6g at c* %.6g (record)" % (k, p["gu"], p["gu_se"], p["gbar"], p["gu"] / p["gbar"], p["h"] / p["n"],
+                                                     d["range_resid_xt"], d["resid_x"], p["gu_cstar"], d["cstar"]))
+        for f_ in FACTORS:
+            v, se = p["F"][f_], p["se"][f_]
+            print("  %-7s %.6g (SE %s) ln %s" % (f_, v, "%.3g" % se if se is not None else "none, D only",
+                                                  "%.6g" % math.log(v) if v > 0 else "not formed"))
+        if nonpos:
+            unread[k] = nonpos
+            print("INVESTIGATE: k=%d factor(s) %s <= 0: the additive split of this state is not read" % (k, ", ".join(nonpos)))
+
+    # changes from K_FROM
+    ks = [k for k in STATES if k not in unread]
+    k0 = K_FROM if K_FROM in STATES else STATES[0]
+    k1 = K_TO if K_TO in STATES else STATES[-1]
+
+    def dln(f_, k):
+        return math.log(sp[k]["F"][f_] / sp[k0]["F"][f_])
+
+    print("\nchange of ln from k=%d:" % k0)
+    for k in STATES:
+        if k == k0:
+            continue
+        if k not in ks or k0 not in ks:
+            print("  k=%d: not read (a factor <= 0 at k=%d or k=%d)" % (k, k0, k))
+            continue
+        print("  k=%d: ln g_u %.6g = ln gbar %.6g ; %s" % (k, math.log(sp[k]["gu"] / sp[k0]["gu"]),
+              math.log(sp[k]["gbar"] / sp[k0]["gbar"]), " ; ".join("%s %.6g" % (f_, dln(f_, k)) for f_ in FACTORS)))
+
+    # needed set S: the factors not in S multiply to within BAND at every state
+    passing = []
+    for r in range(len(FACTORS) + 1):
+        for S in itertools.combinations(FACTORS, r):
+            prods = [math.prod(sp[k]["F"][f_] for f_ in FACTORS if f_ not in S) for k in STATES]
+            if all(BAND[0] <= v <= BAND[1] for v in prods):
+                passing.append(S)
+    size = min(len(S) for S in passing)                       # S = all six always passes (empty product 1)
+    smallest = [S for S in passing if len(S) == size]
+    in_group = [S for S in passing if set(S) <= set(GROUP)]
+    print("\nneeded set S (the product of the factors not in S lies within [%g, %g] at every state); smallest, size %d: %s"
+          % (BAND[0], BAND[1], size, " ; ".join(set_name(S) for S in smallest)))
+    print("passing sets within {F_tgt, F_len, F_w} (any size): %s" % (" ; ".join(set_name(S) for S in in_group) or "none"))
+    if unread:
+        print("note: a factor <= 0 at k = %s; the products above include it" % ", ".join(str(k) for k in unread))
+    if size == 0:
+        print("INVESTIGATE: S is empty, against the saved data (g_u/gbar outside the band at three states)")
+    out = []
+    if size and all("F_cross" in S or "F_h" in S for S in smallest):
+        out.append("A (F_cross or F_h is in every smallest S%s)"
+                   % ("; a passing set within {F_tgt, F_len, F_w} also exists" if in_group else
+                      "; no passing set within {F_tgt, F_len, F_w}"))
+    if size and any(set(S) <= set(GROUP) for S in smallest):
+        out.append("B (a smallest S lies within {F_tgt, F_len, F_w})")
+    if size and all("F_batch" in S for S in smallest):
+        out.append("F_batch is in every smallest S")
+    print("D4.m1.u1 outcome: %s" % (" ; ".join(out) if out else "neither A, B nor the F_batch case"))
+
+    # the opposite trends
+    if k0 in ks and k1 in ks:
+        ch = {f_: dln(f_, k1) for f_ in FACTORS}
+        top = max(FACTORS, key=lambda f_: abs(ch[f_]))
+        print("\nlargest |change of ln| from k=%d to %d: %s ; signed changes: %s"
+              % (k0, k1, top, ", ".join("%s %.6g" % (f_, ch[f_]) for f_ in FACTORS)))
+        print("dln_len = %.10g" % ch["F_len"])
+        print("len_lead = %.10g" % (abs(ch["F_len"]) - abs(ch["F_w"])))
+    else:
+        print("\nthe changes from k=%d to %d are not read (a factor <= 0): dln_len and len_lead are not printed" % (k0, k1))
+    print("labels: 1 seed, CE, single-problem, preliminary; 4 states of one trajectory; Phi_1 (order 1) truncation, one step, "
+          "oracle quantities, weight-basis stand-ins, SOAP's scale c; D-side draw noise is not in the SE")
+    print("D4M1U1 SPLIT DONE (%.1f s)" % (time.time() - T0), flush=True)
+
+
 def main(argv):
     if len(argv) not in (1, 2):
         sys.exit(__doc__)
@@ -196,6 +377,16 @@ def main(argv):
         print("IDENTITY FAIL (%s): a code fault; nothing is read" % ", ".join(bad), flush=True)
         return 2
     print("IDENTITY OK (saved batch means to %g relative, the log's printed values to %g)" % (TOL_SAVED, TOL_LOG))
+
+    # ---- D4.m1.u1: its arrays and checks, before any reading
+    has = {k: split_keys(data[k]) for k in STATES}
+    if len(set(has.values())) != 1:
+        refuse("D4.m1.u1's arrays are in some states' files only")
+    sp = None
+    if has[STATES[0]]:
+        sp = split_checks(data, rj)
+        if sp is None:
+            return 2
 
     # ---- (ii)-(v)
     res = {}
@@ -258,6 +449,10 @@ def main(argv):
     print("labels: 1 seed, CE only, 4 states of one trajectory, preliminary; Phi_1 (order 1) truncation, one step, oracle "
           "quantities, weight-basis stand-ins")
     print("D4U2 SPLIT DONE (%.1f s)" % (time.time() - T0), flush=True)
+    if sp is not None:
+        split_report(data, sp)
+    else:
+        print("no D4.m1.u1 arrays in this dump: the D4.u2 output only")
     return 0
 
 
