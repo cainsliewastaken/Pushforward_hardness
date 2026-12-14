@@ -37,3 +37,23 @@ R-H00 PASS. R-H0a PASS with W1. R-H0b PASS. R-H0c PASS (INDEX lines 17, 18, 20, 
 Not must:
 W1 (L17). THEORY.md:268 and :912 are stale: the Momentum bullet is L257, the more-than-one-step line L901.
 W2 (L48). The momentum window at k = 105 lies in steps 5-105, where the seed-5 median s is 1.0 (4 of 10 short), not in the 105-395 band; "reaches its line minimum" still covers it, "goes past" does not.
+
+## 2026-12-14: active audit of MCOS.u2, second revision (job 20261214-065035_MCOS.u2_audit_1418)
+
+Contract theory/inbox/MCOS.u2.md, contract_md5 39c68d5a78e27a55170e701fecee8a7b (md5sum matches), read whole, with the diff against dd85bf81. HEAD 3a6f9d3f.
+
+**Earlier musts.** Active M1 of the second round (and closed.1, knowledge.1) is answered: m . g(theta_k) / |g(theta_k)|^2 is written as sum w_j C_j + N with N the used batches' noise; N is stated not mean zero for j >= 1 and its size open (Lemma 3.5(3)); the negative past share is a reading of the used batch gradients only; the [exact] inference about reversed mean gradients is gone and reversal is open beside turnover, in the text, the Answer, Revive T2 and the merge text.
+
+**Checked the new argument.** If g(theta_{k-j}) = g(theta_k) over the window, then xi_{k-j} . g(theta_k) = xi_{k-j} . g(theta_{k-j}), and theta_{k-j} is fixed before batch k-j, so each term has mean zero and a would be 1 up to noise of order sd(a). a = 0.020, 0.030, 0.019 excludes that. This carries the decision (persistence not taken; no replay) without any reading of the C_j.
+
+**Recomputed** (login node, read only; mcos_ce.log EST lines): a, past share, sd(a), past-share sd at all six states; 2.4, 2.3, 2.6 sd; SE(c)/S 0.002, 0.004, 0.006; |m|^2 - V = 0.00024, -0.00013, -0.00015; S/19. All match the note. The DF75 band table is unchanged from the version recomputed before.
+
+**VERDICT: PASS** (0 must).
+
+R-H00 PASS. R-H0a PASS. R-H0b PASS. R-H0c PASS. R-H5 PASS. R-H6 PASS. R-H8, R-H10, R-H13 N/A (no run). R-H14 PASS. R-S2 PASS (the difference is recorded with its open parts). R-S3 PASS.
+
+Not must (no revision asked):
+W1 (L17, L24). Some line cites have shifted under concurrent merges into THEORY.md and knowledge/SUMMARY.md (Lemma 3.5(3) is at L290 in the working tree; the R20 bullet is at SUMMARY.md:125). The cited statements are named in the text and are unchanged.
+W2 (L37). DF21's cosine is cos(m-, g_D), with g_D not resolved at DF21's 10% stop; the note writes it with the true mean gradient.
+W3 (L49). The momentum window at k = 105 lies in steps 5-105, where the seed-5 median s is 1.0, so "goes past" covers the k = 150 and 305 windows better than k = 105. The cause stays labelled a reading.
+W4. closed/INDEX.md still needs the replay hold line for MCOS.m1 and MCOS.u2 once signed (closed role).
