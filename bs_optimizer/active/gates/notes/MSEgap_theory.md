@@ -914,3 +914,7 @@ FOLLOW-UP: FU-6d521e7964 -> contract bs_optimizer/active/inbox/2026-12-01_1320_a
 - There, the same labels now carry the per-step estimator cause, the prior m⁻ each arm carries, with BGPRIOR rev 5 as their TEST. SRC: bs_optimizer/active/gates/notes/OH1v4MSE_theory.md:265
 - BGPRIOR rev 5 is committed (pending audit) and names these labels: "routes the oh1v4mse_{a1,a2,paired}_s{5,6} WHY-OPENs of OH1v4MSE_theory.md". Its per-state table includes MSE a1 k = 100 and 300. SRC: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:4
 FOLLOW-UP: FU-4411a8f49c -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
+
+## Follow-up for FU-e11b4cac41 (L892) — theory fork, job 20261213-160440_MSEgap_followup_f269, HEAD c3a3c9e
+L892 says the test of the prior-m⁻ cause named by request 2026-12-01_1227_theory-admin_bestgain-prior-why.md runs in BGPRIOR, at rev 3. rev 3 was superseded by rev 4 and rev 4 by rev 5 (active/inbox/INDEX.md L225–L227). rev 5 is the live, committed contract for the same cause (L898, L902). So the follow-up L892 points to is that contract.
+FOLLOW-UP: FU-e11b4cac41 -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
