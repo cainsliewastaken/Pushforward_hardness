@@ -158,3 +158,34 @@ Searched: the change from rev 7 (git diff 1d4338f HEAD); knowledge/ changes sinc
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | [estimate, theory's audit: TF32 input rounding emulated on CPU at states_ce/a2 with 1-ulp memory moves, 5 draws; not a GPU reading]
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+## Rev 9 text (file name rev5), knowledge row (knowledge dispatcher fork, job 20261214-022540_BGPRIOR_audit_6163)
+HEAD: d106372
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md md5 f9721c2a9d7cd86389e5f17272744337 (md5sum checked)
+DECISION: is the memory design's next item (for D4, D6, DERIV S2) (a) the gain (BESTGAIN's (a)/(b)/(c)), or (b) the sign handling of prior and reading, i.e. how m⁻ and ν are combined in the step (one signed scale on −G̃⁺(m⁻ + gν), against two coefficients of free sign)?
+
+RULINGS: (those the knowledge items touch)
+- BEST_STEP.md L191: "Anything about more than one step or about the final loss." Obeyed: every reading is one step at a saved state.
+- BEST_STEP.md L9: "The only cap is the edge of R." Obeyed: cap-set steps are labelled "cap-set (at 0.999 ρ̂₃₂)", never "inside R".
+
+### R-H0b (first): PARTLY_MEASURED
+Searched: the change from rev 8 (git diff 3bcf024 HEAD on the contract); the knowledge/ changes since 3bcf024: new facts DF64 (order-1 algebra on D4's one-step run, published-SOAP states) and DF65 (Tb smoke, MSE, Muon), with their ASSETS rows. Neither holds α on F, a free-sign or same-sign fitted step, a 0.1 contrast at OH1 v4 states, or a product this contract needs. No bso_BGPRIOR or bso_BGKSTEP folder in $SCRATCH/hn_logs; BGKSTEP md5 still 55ef2ec739538258f8c085840047cfff. Rev 9 changes only the arithmetic of the design steps' u(g); it adds no measurement, state or product. The earlier R-H0b stands.
+
+### Rev 8 → rev 9 changes, knowledge items
+- The figures 3e-4 to 6.4e-4 (in u) and 9e-6 to 1e-3 (in η̂*), labelled estimate, agree with BGPRIOR_theory.md L310 (CPU emulation, not a GPU reading).
+- Code citations: u_of at bestgain_grid.py L170–L171 and the draw-only TF32-off class at L131–L137 agree with bench/bestgain_grid.py.
+- W5 (wording, R-H12): CHANGES rev 8 → rev 9 cites those figures as "Theory's CPU emulation" with no path or commit (BGPRIOR_theory.md L310). W2 (grid numbers without DF1, DF2 or commits 041337e, 2b86be8), W3 (CPU mismatch with no script or log) and W4 (const-arm numbers without run folder or commit) stay open. None gates a decision.
+
+### Row
+- R-H0b+ PASS: no measured value in knowledge/ contradicts a quantity the design estimates.
+- R-H2 PASS. R-H11 PASS: seed 5, one bench, 8 batches, preliminary.
+- R-H12 PASS, wording: W2–W5.
+- R-H14 PASS. R-H15 PASS: SUMMARY's R14 bullet records the per-state part as COVERED: BGPRIOR.
+- R-S1, R-S2 PASS.
+- Wording, still open: Lookups lists no facts or assets the run will produce (WORKER_GUIDE §4).
+- Upkeep on the knowledge side, not a contract finding: the ASSETS planned rows for BGPRIOR still name rev 4 and lack bgprior_align_mse_a2 and the line-optimum readout.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | It is never summed as a + g·b_dir: a and b_dir are formed separately only for the free-sign, same-sign and family fits
+QUOTE: bs_optimizer/active/gates/notes/BGPRIOR_theory.md | TF32 input rounding emulated on CPU, the saved ν in place of a batch ν
+R-H0b: PARTLY_MEASURED
+ROW: PASS
