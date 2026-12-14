@@ -1,0 +1,27 @@
+{
+ "task": "E9R.u1.u1",
+ "contract_md5": "a465294b8cad2fec275bbec6c3c66f80",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:30",
+   "problem": "R-H12/R-H15: the note says the open gap (what sets \u0393, and C_n against C_g) is filed as active/inbox/2026-12-14_1205_theory_why-task-request-E9R.u1-gamma.md. No such file exists and no other active/inbox file asks the question; the 0255 request on the SUMMARY.md L81 bullet asks only why the share differs, which end state (b) answers in part. So the difference left after (b) has no cover or request while the record says it has one. Minimal fix, no run: name a request file that exists, or say it is not filed, state the question, facts (DF103) and revive triggers, and have it filed by a job that may write active/inbox.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:30",
+   "problem": "Wording: cites revive triggers T1, T2, which this revision no longer defines (they are in the draft, commit 04e7bfa3).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:27",
+   "problem": "Out of date: the knowledge and closed audits of E9R.u1 revision 1 have since passed (records/pipeline/E9R.u1/audit_*_c8a1ba69.json).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-120833_E9R.u1.u1_audit_24b4",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:17:50",
+ "role": "knowledge"
+}
