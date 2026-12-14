@@ -1,0 +1,34 @@
+{
+ "run": "tb_u2_mse64",
+ "predictions": [
+  {
+   "id": "P1_mu",
+   "quantity": "q_mu_64 = rho50(CE,H)/rho50(MSE) at N=64, k=250",
+   "predicted": "0.001 to 0.1 (75 % for q <= 0.1 in both groups)",
+   "measured": 0.008319,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_mse64.log:15",
+   "hit": true
+  },
+  {
+   "id": "P1_a",
+   "quantity": "q_a_64 = rho50(CE,H)/rho50(MSE) at N=64, k=250",
+   "predicted": "0.001 to 0.1 (75 % for q <= 0.1 in both groups)",
+   "measured": 0.015887,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_mse64.log:22",
+   "hit": true
+  },
+  {
+   "id": "P4",
+   "quantity": "check (i): quadrature of T_k equals the alpha sum, max relative difference over the MSE run",
+   "predicted": "holds (at most 1e-6 relative)",
+   "measured": 1.7e-15,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_Tbu2/mse64/results.json:1",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-064800_Tb.u2_score_judgement_6fff",
+ "head": "263cba94",
+ "time": "2026-12-14T06:57:05",
+ "task": "Tb.u2"
+}
