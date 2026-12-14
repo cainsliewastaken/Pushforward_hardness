@@ -188,6 +188,12 @@
    "retired": "2026-12-13T23:19:52",
    "role": "closed",
    "session": "ff0ae100-1c03-4aa9-b16b-4d76be39d286"
+  },
+  {
+   "replaced_by": "4b1eeb38-a0d9-4c54-ae02-2a08da1d4134",
+   "retired": "2026-12-13T23:19:52",
+   "role": "active",
+   "session": "ac2e27c0-1c17-4b5a-88d2-e69093297c0f"
   }
  ],
  "retired_sessions": [
@@ -251,10 +257,32 @@
  ],
  "roles": {
   "active": {
+   "calib_score": "23/27",
    "calibrated": "audit_calibration/LOG.md (2026-11-30 am4 line, short set, PASS)",
-   "expert_session": "ac2e27c0-1c17-4b5a-88d2-e69093297c0f",
-   "expert_status": "PASS 14/14 with review",
+   "context_tokens": 246290,
+   "expert_session": "4b1eeb38-a0d9-4c54-ae02-2a08da1d4134",
+   "expert_status": "PASS 23/27 (make-expert, 2026-12-13)",
+   "made": "2026-12-13T23:19:52",
    "model": "claude-sonnet-5-5",
+   "rule_md5s": {
+    "best_step/BEST_STEP.md": "3840590332a7191c9955fa8656912262",
+    "bs_optimizer/active/A1-T-asym.md": "db328d67eca746914f128cc5e669adeb",
+    "bs_optimizer/active/A1-T-rootlin.md": "16746dcfef95bba2dd60d5ebc9defe26",
+    "bs_optimizer/active/A1_reference_and_ladder.md": "19e90becc7734858f9567363b989f625",
+    "bs_optimizer/active/A2_explain_mse_instability.md": "ddaf9bb2fe8b8b2afa54db75d221f3b6",
+    "bs_optimizer/active/A3_adam_vs_soap.md": "7d57c040ea7e3d337f9677387d92a74f",
+    "bs_optimizer/active/A4_variant_vs_published.md": "6fa582886f0967e7fbd045fae9b5ba2b",
+    "bs_optimizer/active/A5_soap_late_steps_short.md": "49e81a52e80f4bc7468927a5fb742f3d",
+    "bs_optimizer/active/A6_remeasure_soap_facts.md": "3d345a2d21c41b4c6acc61388a71490e",
+    "bs_optimizer/active/ON_HOLD_2026-11-28.md": "85723d6d8b89e83bdb55affcdd2829b4",
+    "bs_optimizer/compact/AUDIT_RUBRIC.compact.md": "55e0f94a8e529ae457eaa5c15bcc9e06",
+    "bs_optimizer/compact/CHARTER.compact.md": "39f7b0ca3fd1a17a6e1da78ae9e51125",
+    "bs_optimizer/compact/SWARM_SETUP.compact.md": "af3804dee91f0e2858ac89cc6448107d",
+    "bs_optimizer/compact/WORKER_GUIDE.compact.md": "4bff6410261be8d43344d98e3e8265c7",
+    "bs_optimizer/node/FORMAT.md": "b79e4204fa9fa5d99f8731bc87847210",
+    "bs_optimizer/node/FORMAT_DEBT.md": "7715470ea65163d164cc555af45aa33e",
+    "bs_optimizer/theory/THEORY.md": "0ee3b89caefd3a7dbc99544f56191cf8"
+   },
    "rules_at": "66e622a"
   },
   "closed": {
