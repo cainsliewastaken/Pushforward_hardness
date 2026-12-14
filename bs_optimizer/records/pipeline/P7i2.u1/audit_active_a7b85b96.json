@@ -1,0 +1,22 @@
+{
+ "task": "P7i2.u1",
+ "contract_md5": "a7b85b961340d2978b1e80986986e43f",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u1.md:27",
+   "problem": "Duplicate of P7i2.m1 (active/inbox/2026-12-14_P7i2.m1.md, md5 141fe6140f686637a13988f2734b051a): same state, saved inputs, value read and THEORY 5.14(e) row. Needed? and Lookups do not name it (R-H0b, R-H5, R-S3: two tasks, scripts and replays for one question; P7i2.u2 already builds on m1). Fix: withdraw P7i2.u1 (no code round, no launch) and keep P7i2.m1; its revision can take over the lambda_max state check, the CG correction solve with its 0.01 gate and the emb/pos translation direction.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u1.md:63",
+   "problem": "R-H10: one GPU label with no smoke label of the exact command (the CPU unit test is not one). Moot if withdrawn; if revived with a stated difference, add the smoke and PLAN it before the GPU label.",
+   "must": true
+  }
+ ],
+ "question": "",
+ "job": "20261214-040927_P7i2.u1_audit_4ac9",
+ "head": "1d9f8dd",
+ "time": "2026-12-14T04:14:50",
+ "role": "active"
+}
