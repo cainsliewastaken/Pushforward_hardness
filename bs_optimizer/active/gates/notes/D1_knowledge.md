@@ -68,3 +68,41 @@ VERDICT: PASS
 - If the run-spec revision is committed, the three ASSETS.md planned rows for D1 take the _r27 labels and folders.
 
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md | Not measured: any η*, s_A or c² along Muon.
+
+# D1 rev 2.7 with run specs — knowledge audit (knowledge role, swarm job 20261213-232437_D1_audit_c7fa, HEAD a7868f7, 2026-12-14)
+
+Audited: active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md, contract_md5=44052316d1a90c49f785e0e27568ba36 (md5sum of the file; no uncommitted change to it).
+
+VERDICT: PASS
+
+Delta from the version passed above (41ee190f, `git diff 7db941e`): the RUN PLAN section and one "CHANGES (run specs)" entry. Question, arms, estimators, rules (1)–(2), predictions, cost and the Needed? block are byte-identical. R-H0p re-read on the whole contract.
+
+## Rulings (BEST_STEP) touched
+- L9, L21, L23, §8 L191: obeyed, as in the section above; the run specs add no object, cap, fraction or claim.
+
+## Items
+- R-H0p PASS. One-step readings along published Muon's step; stand-ins and truncations named; no optimizer is a bar; "left R or unclassified" kept.
+- R-H0b PARTLY_MEASURED, unchanged. INDEX.md and ASSETS.md read whole at this expert's build; the only fact added since (DF55, OH1_T6) measures nothing D1 computes. The `_r27` labels remake no existing product: bso_D1/d1_repro holds only the stopped attempt.
+- R-H0b+, R-H2, R-H11, R-H14, R-S1, R-S2 PASS, unchanged. R-H15 N/A (no result).
+- R-H12 PASS with W5. 0.11 GB is bso_D1/d1_repro.log L6 (commit 5daf403d0f); 3.04 GB is knowledge/RUNS.md L328 (bso_A1s3_smoke).
+
+## Wording findings (none blocks)
+- W1–W4 of the section above are not yet applied and still stand.
+- W5: the GPU-memory basis names no commit; cite [RUNS L328] and the d1_repro log's commit 5daf403d0f.
+
+## For the code role (not a knowledge item)
+- The contract itself lists what is not installed (rev 2.7 TF32 and POOL md5 change; md5 pins; run_d1.sh's lock check). bench/run_d1.sh still pins the rev 2.6 contract.
+
+## Knowledge record
+- The gate (rev8) refuses a D1 run until the earlier `d1_repro` runs in done.txt are recorded; their SCORED lines (D1_theory.md L389, L411) carry no `check` cell, and no fact or answer line named the label. Answered here:
+
+NOT-NEW: d1_repro | attempt 1 (exit 6, wrapper mkdir bug) measured nothing; attempt 2 stopped at the replay check (150 → 160 max|diff| 0.364 with TF32 off, bso_D1/d1_repro.log, commit 5daf403d0f) before any D1 quantity; the cause, the TF32 flag changing the pool draw, is recorded in KG2 with the diagnostic d1_gpu_replay_diag
+
+## Follow-on for the knowledge role
+- The three ASSETS.md planned rows for D1 take the `_r27` labels and folders (d1_repro_r27, d1_scale_r27, d1_ehat_r27).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md | the `_r27` labels keep the outputs of the earlier `d1_repro` attempts untouched
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md | Not measured: any η*, s_A or c² along Muon.
+DECISION: whether a Muon-direction design derives its scale by O4
+R-H0b: PARTLY_MEASURED
+ROW: PASS
