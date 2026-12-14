@@ -1,0 +1,37 @@
+{
+ "task": "q1.r1",
+ "contract_md5": "7c84463d55f640b538ceb1497f264de4",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:37",
+   "problem": "The reading rule tests only shares of b (i, c, o_v against f = 1 - a1/b) but calls a pass the account of why a1 is smaller in the failing run; the difference in b is divided out, and 'the difference is in b' is reached only when \u03b4f <= 2 SE (L39). Seen seed-6 call 52 (1 seed, preliminary, point values): a1 gap 0.870, b gap 1.509; information costs fewer nats in the failing run (I = 0.250 vs 0.423), yet \u03b4i = +0.265 against \u00bd\u03b4f = 0.049 passes the information share test. This would point the design decision at gradient memory. Fix (reading only, no new measurement): 'accounts' also requires a1_fine > a1_fail beyond 2 SE and the part's difference in nats to be at least half that gap beyond 2 SE at >= 4 steps; a share-only pass is worded as a larger fraction of b lost, with \u03b4b reported; a b gap of at least half the a1 gap is reported as operator or state, not separated.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:46",
+   "problem": "Prediction 3 repeats the premise s_A < 1 in failing runs, already scored missed on seed 6 (s_A >= 1 at 5 of 5 read states with k <= 77); say so beside it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:45",
+   "problem": "Prediction 2's \u03b4i < \u00bd\u03b4f is already contradicted at the seen seed-6 steps 22 and 52, so it predicts only for seeds 7 and 5; 'i at least half of f' now means i >= c, which F20 does not bear on.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:50",
+   "problem": "The per-state estimate of 70-110 s is low: seed-6 states took 140-200 s with a c solve of 48-77 s, so about 85-125 s without it. Stated minutes and limits still cover the runs.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:37",
+   "problem": "The text asks \u03b4f > 0 while the harness and L39 require \u03b4f beyond 2 SE; write the 2 SE condition.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-050144_q1.r1_audit_0d2d",
+ "head": "763ab69",
+ "time": "2026-12-14T05:06:40",
+ "role": "theory"
+}
