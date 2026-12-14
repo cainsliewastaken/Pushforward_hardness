@@ -387,6 +387,35 @@ T.ok("bs_optimizer/theory/b4.md" not in _v and os.path.exists(os.path.join(R, "b
 for _j in (ja, jb):
     Q.move(_j, "pending", "failed", "test", result={"state": "x"})
 os.unlink(os.path.join(R, "bs_optimizer/theory/b4.md"))
+# (f) a stray write reverted at one job's end is not restored or blamed at a later job's end (q1.r1.u3.md, 2026-12-14)
+_f = "bs_optimizer/theory/inbox/zz.md"; os.makedirs(os.path.join(R, "bs_optimizer/theory/inbox"), exist_ok=True)
+open(os.path.join(R, _f), "w").write("base\n"); _g("add", _f); _g("commit", "-qm", "zz base")
+jx = mk("theory", "housekeeping", ["bs_optimizer/theory/x5.md"], item="fx")
+_tm.sleep(1.1); C.write_json(C.p("out", jx["id"] + ".snapidx"), {"snap": D.dirty_snapshot(jx), "t0": _tm.time()}); _tm.sleep(1.1)
+open(os.path.join(R, _f), "a").write("stray\n")
+jy = mk("closed", "housekeeping", ["bs_optimizer/closed/y5.md"], item="fy")
+C.write_json(C.p("out", jy["id"] + ".snapidx"), {"snap": D.dirty_snapshot(jy), "t0": _tm.time()}); _tm.sleep(1.1)
+_vx = D.post_job_diff(jx, [])
+_vy = D.post_job_diff(jy, [])
+T.ok(_f in _vx and _f not in _vy and _g("status", "--porcelain", "--", _f).strip() == "",
+     "stray write reverted once, then neither restored nor blamed (%s / %s)" % (_vx, _vy))
+# transcript attribution: the tree diff blames a job only for paths its own fork wrote
+os.makedirs(os.path.join(os.environ["SWARM_PROJECTS"], "pj"), exist_ok=True)
+import datetime as _dt
+_ts = _tm.strftime("%Y-%m-%dT%H:%M:%S.000Z", _tm.gmtime())
+with open(os.path.join(os.environ["SWARM_PROJECTS"], "pj", "sid-w.jsonl"), "w") as _h:
+    _h.write(json.dumps({"type": "assistant", "timestamp": "2020-01-01T00:00:00Z", "message": {"content": [{"type": "tool_use", "name": "Edit", "input": {"file_path": R + "/bs_optimizer/closed/old.md"}}]}}) + "\n")
+    _h.write(json.dumps({"type": "assistant", "timestamp": _ts, "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {"command": "cd %s/bs_optimizer && cat >> theory/inbox/zz.md <<'EOF'\nx\nEOF\npython3 -c 'print(1 > 0)'" % R}}]}}) + "\n")
+with open(os.path.join(os.environ["SWARM_PROJECTS"], "pj", "sid-n.jsonl"), "w") as _h:
+    _h.write(json.dumps({"type": "assistant", "timestamp": _ts, "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": R + "/" + _f}}]}}) + "\n")
+_own, _str = D.own_violations(jy, {"session_id": "sid-n"}, [_f], _tm.time() - 60)
+T.ok(_own == [] and _str == [_f], "a job whose transcript did not write the path is not blamed (%s %s)" % (_own, _str))
+_own, _str = D.own_violations(jx, {"session_id": "sid-w"}, [], _tm.time() - 60)
+T.ok(_own == [_f] and _str == [], "the writer is blamed from its transcript even after the tree was reverted (%s)" % _own)
+_own, _str = D.own_violations(jx, {"session_id": "no-such"}, [_f], _tm.time() - 60)
+T.ok(_own == [_f], "no transcript: the tree diff decides")
+for _j in (jx, jy):
+    Q.move(_j, "pending", "failed", "test", result={"state": "x"})
 # (e) a fork that rewrote a whole gate note: committed lines restored, its content appended
 _n = "bs_optimizer/active/gates/notes/Q_knowledge.md"
 open(os.path.join(R, _n), "w").write("# old audit\nCONTRACT: c1\nverdict old\n"); _g("add", _n); _g("commit", "-qm", "q note")

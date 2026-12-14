@@ -430,6 +430,85 @@ def keep_notes_appended(job):
                                                        "head_lines": len(hl), "kept_from": k, "appended": len(tail)})
 
 
+def _log_cleaned(job, f):
+    """2026-12-14: a revert made at a job's end is code's reset: later-ending jobs that started before it must neither
+    count it as their write nor put their job-start copy back. Unlogged, one stray write to theory/inbox/q1.r1.u3.md
+    was reverted and restored in turn and held six jobs that never touched it."""
+    fp = os.path.join(C.repo(), f)
+    C.append_jsonl(C.p("cleaned.jsonl"), {"time": C.now(), "path": f, "by": job["id"],
+                                           "md5": C.md5_file(fp) if os.path.isfile(fp) else None})
+
+
+_REDIR = re.compile(r"(?:>>?|\btee(?:\s+-a)?|\bsed\s+-i\S*(?:\s+'[^']*'|\s+\"[^\"]*\"|\s+\S+)?)\s*([^\s;|&<>()]+)")
+
+
+def transcript_writes(job, res, t0):
+    """Repo paths the job's own fork wrote, from its transcript after t0 (Edit/Write/NotebookEdit file_path; Bash
+    redirections, tee, sed -i). None when the transcript is not found (then the tree diff alone decides)."""
+    sid = (res or {}).get("session_id") if isinstance(res, dict) else None
+    tp = None
+    for d in (os.listdir(C.projects()) if sid and os.path.isdir(C.projects()) else []):
+        cand = os.path.join(C.projects(), d, sid + ".jsonl")
+        if os.path.exists(cand):
+            tp = cand
+    if not tp:
+        return None
+    import calendar
+    repo = C.repo().rstrip("/") + "/"
+    out = set()
+
+    def norm(p):
+        p = p.strip("'\"")
+        if "bs_optimizer/" in p:
+            return "bs_optimizer/" + p.split("bs_optimizer/", 1)[1]
+        if p.startswith(repo):
+            return p[len(repo):]
+        if not p.startswith("/") and not p.startswith("$"):
+            return "bs_optimizer/" + p.lstrip("./")      # forks work from the repo's bs_optimizer/ directory
+        return None
+    for e in C.read_jsonl(tp):
+        ts = e.get("timestamp")
+        try:      # login nodes run python 3.6: no fromisoformat; claude writes UTC 'YYYY-MM-DDTHH:MM:SS.mmmZ'
+            tt = calendar.timegm(time.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S")) + 1 if ts and ts.endswith("Z") else None
+        except ValueError:
+            tt = None
+        if tt is None or tt < t0:
+            continue                                  # copied expert history and untimed lines are not this job's
+        cont = (e.get("message") or {}).get("content")
+        if e.get("type") != "assistant" or not isinstance(cont, list):
+            continue
+        for c in cont:
+            if not isinstance(c, dict) or c.get("type") != "tool_use":
+                continue
+            inp = c.get("input") or {}
+            if c.get("name") in ("Edit", "Write", "NotebookEdit", "MultiEdit"):
+                p = norm(inp.get("file_path") or inp.get("notebook_path") or "")
+                if p:
+                    out.add(p)
+            elif c.get("name") == "Bash":
+                for m in _REDIR.finditer(inp.get("command", "")):
+                    p = norm(m.group(1))
+                    if p and os.path.isfile(repo + p):       # heuristic: only existing files ('a > b' in code is not a path)
+                        out.add(p)
+    return out
+
+
+def own_violations(job, res, viol, t0):
+    """Split a tree diff's violations into the job's own and others' (2026-12-14). A path counts as the job's when its
+    transcript wrote it, or when there is no transcript; a write outside the job's set that its transcript shows but the
+    tree no longer does (reverted at another job's end) is also the job's."""
+    tw = transcript_writes(job, res, t0)
+    if tw is None:
+        return list(viol), []
+    allowed = set(job["write"])
+
+    def ok_path(f):
+        return any(f == w or (w.endswith("/") and f.startswith(w)) for w in allowed)
+    own = [v for v in viol if v in tw or v.startswith("SW/")]
+    own += sorted(p for p in tw if p.startswith("bs_optimizer/") and not ok_path(p) and p not in own)
+    return own, [v for v in viol if v not in own]
+
+
 def post_job_diff(job, others_write):
     """Changes outside the job's write set (and other running jobs' write sets) since the job started: reverted."""
     idx = C.read_json(C.p("out", job["id"] + ".snapidx"), {}) or {}
@@ -472,12 +551,14 @@ def post_job_diff(job, others_write):
             os.unlink(fp)
         else:
             C.git("checkout", "--", f, check=False)
+        _log_cleaned(job, f)
     # tracked files that were dirty before and are now clean (job reverted another chat's edit): restore
     for f, h in snap.items():
         fp = os.path.join(C.repo(), f)
         if not ok_path(f) and (not os.path.isfile(fp) or C.md5_file(fp) != h) and f not in viol and not committed_since(f, t0) and not cleaned_by_code(f, t0):
             viol.append(f)
             shutil.copy2(C.p("out", job["id"] + ".snap", h), fp)
+            _log_cleaned(job, f)
     # held/ is scratch outside the repo; it is no longer walked after each job (2026-12-13)
     od = C.p("owner")
     for n in os.listdir(od) if os.path.isdir(od) else []:
@@ -668,6 +749,12 @@ def reap(job, others_write):
         post_job_diff(job, others_write)
         return finish(job, "usage_limit", "usage limit: " + (err or text)[-200:], cost)
     viol = post_job_diff(job, others_write)
+    if isinstance(res, dict):
+        pidrec = C.read_json(C.p("out", job["id"] + ".pid"), {}) or {}
+        idx = C.read_json(C.p("out", job["id"] + ".snapidx"), {}) or {}
+        viol, stray = own_violations(job, res, viol, idx.get("t0") or pidrec.get("t0") or job["created"])
+        if stray:
+            C.alarm("swarmd", "job %s ended with writes its transcript does not show: %s (reverted, not held)" % (job["id"], stray[:5]))
     if rc is None:
         return finish(job, "error", "died with no exit code", cost)
     if rc != 0 or not isinstance(res, dict) or res.get("is_error"):
