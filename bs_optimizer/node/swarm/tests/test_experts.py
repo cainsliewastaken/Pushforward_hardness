@@ -158,8 +158,8 @@ _r = cli("expert-accept", "closed", "--prompt", "30")
 T.ok(_r.returncode == 0, "expert-accept bound to the role word (%s)" % (_r.stdout.decode() + _r.stderr.decode())[-400:])
 ro = json.load(open(X.roster_path()))
 T.ok(ro["roles"]["closed"]["expert_session"] == sid_c and ro["roles"]["closed"]["calib_score"] == "1/2", "accepted: ROSTER points at the candidate (%s)" % ro["roles"]["closed"].get("calib_score"))
-owner(31, "recalibrate the experts")
-T.ok(cli("recalibrate", "all", "--prompt", "31").returncode in (0, 1) and any(j["kind"] == "calib_answer" and j["fields"]["candidate"] == sid_c for j in Q.jobs("closed", "pending")),
+owner(31, "recalibrate closed")
+T.ok(cli("recalibrate", "closed", "--prompt", "31").returncode in (0, 1) and any(j["kind"] == "calib_answer" and j["fields"]["candidate"] == sid_c for j in Q.jobs("closed", "pending")),
      "recalibrate re-asks the latest candidate (no new session)")
 for s_ in ("pending", "running", "held"):
     for x in Q.jobs(None, s_):

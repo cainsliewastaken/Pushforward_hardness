@@ -192,7 +192,11 @@ def main(argv):
             roles = [x for x in a if not x.startswith("--")]
             words = roles
             if roles == ["all"]:
-                roles, words = [r for r in C.ROLES if r != "coordinator"], []   # owner 2026-12-13: "Why are you constantly stoping to ask obvious questions": any fresh prompt binds "all"
+                roles, words = [r for r in C.ROLES if r != "coordinator"], []
+                if cmd == "recalibrate":    # only roles with no working expert (a banned one counts as none)
+                    import experts as _X
+                    _r = C.read_json(_X.roster_path(), {}) or {}
+                    roles = [r for r in roles if (_X.entry_sid(r, _X.role_entry(_r, r)) or "") in ("",) + tuple(C.banned_experts())]   # owner 2026-12-13: "Why are you constantly stoping to ask obvious questions": any fresh prompt binds "all"
             if not roles or any(r not in C.ROLES for r in roles):
                 return refuse("%s wants 'all' or roles in %s" % (cmd, C.ROLES))
             O.bind(n, words, what="%s %s" % (cmd, " ".join(roles)))
