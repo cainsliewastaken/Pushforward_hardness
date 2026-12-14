@@ -36,3 +36,30 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_A1.md | The cap is left out of the p
 VERDICT: BLOCK (M1; N1–N4 wording)
 R-H0c: not_tried
 ROW: FAIL
+
+## Audit of the rev 2 operator contract (dispatcher fork of the closed expert, job 20261214-021807_A1_audit_47e0)
+Contract: bs_optimizer/active/inbox/2026-12-14_A1.md, contract_md5 d6f66d6b3c855a67262750e2ee13a0d4 (md5sum checked), HEAD 2d7b328. Read: the whole contract; its diff from rev 1 (acbe57c..2bfd277); the rev 1 section above; closed/INDEX.md; facts F8, F20; theory/THEORY.md §5.14; lines 8, 34, 60, 86 of $SCRATCH/hn_logs/bso_gap/ce.log (md5 as the contract states). No signature line: the verdict goes in the job's record.
+
+### RULINGS (best_step/BEST_STEP.md, the ones the contract touches)
+- §1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- §1: "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step."
+- §8: "Anything about more than one step or about the final loss."
+- Obeyed: no damping in a deciding arm (the two damped arms are records outside the test), order-1 directions read on the real loss, one step, nothing called the best step. ĝ_b need not lie in range(G_O): stated, with the arm labelled when the solve does not converge.
+
+### First item, R-H0c: not tried (PASS)
+- Unchanged from rev 1: no closed or held entry asks which operator class gives more one-step decrease per flop at SOAP states. C10 and C9 are not reopened (no reference step; the root test is the cap). OH4 stays on hold and is not settled by the diagonal arm. q1.r1 (MSE rate failures) and A4 ask other questions.
+- The identity arm and the two damped record arms added at rev 2 repeat no closed item.
+- No move to closed/: A1 keeps the reference fraction, the order part, more states, seeds, MSE and the corner-c redo (R-H9 N/A; R-H14 PASS: rev 2 is a new contract version).
+
+### Rev 1 findings
+- M1 fixed: the superseded file is named as rev 2 (commit fdeea9a, A1-Mop-cap-cost), its all-in cost is the deciding cost, the cap-free contrast is a labelled record that decides nothing, and outcomes (A)/(B), c* and Predictions (i)/(ii) are restated on the all-in cost. This agrees with THEORY §5.14 (a)-(b): the cap is part of a candidate's cost.
+- N1 done (CG-1 named in the departures). N2 done (an unsolved CG arm is labelled and not counted in outcome (C)). N3 done (F8's gn_L and pcgB ratios agree with the F8 table; the unrecorded log arms are cited with log path and md5, kdiag_L ratios agree with lines 8/34/60/86). N4 done (fact labels; corner-c redo stays with A1).
+
+### Row
+R-H0p PASS on the closed role's reading (no outcome drops the operator direction or rejects a class; dropping it is left to the owner; capped steps are labelled "may have left R"). Needed? present and accurate for the entries checked. R-H1 PASS (SOAP arm named a stand-in, rebuild checked against soap.py; Kronecker and set O stand-ins). R-H3 PASS (CG k and projection rounds are parameters). R-H4 PASS (published soap.py, no re-implemented baseline run). R-H5 PASS (Lookups present; differences from F8, F20, D1, P7i2 and the superseded file stated). R-H11 PASS (1 seed, 4 states, preliminary).
+
+DECISION: whether DERIV's next design piece is an operator piece (which class) or a memory or scale piece
+QUOTE: bs_optimizer/active/inbox/2026-12-14_A1.md | Its all-in cost (root-test cap in every class's cost, SOAP's included) is adopted as the deciding cost
+VERDICT: PASS
+R-H0c: not_tried
+ROW: PASS
