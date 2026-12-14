@@ -1,0 +1,41 @@
+# D4MSE: closed audit (dispatcher fork of the closed expert, job 20261214-014655_D4MSE_audit_fce2)
+Contract: bs_optimizer/active/inbox/2026-12-14_D4MSE.md, contract_md5 5c07cdcc9b8f7ce4db9f9c54258de8bd (md5sum checked), HEAD 9124f99. No signature line: the verdict goes in the job's record.
+
+## RULINGS (best_step/BEST_STEP.md, the ones the contract touches)
+- §1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- §1: "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step."
+- §8: "Anything about more than one step or about the final loss."
+- Obeyed: Φ₁ and the kernel at θ_k are labelled truncations (L20), one step, and L77 claims nothing about training, the best step or R.
+
+## First item, R-H0c: not tried (PASS)
+closed/INDEX.md read whole; closed/SUMMARY.md as held by the expert. Opened: DF63, DF23, DF22, DF2, the D4 contract (md5 c1c77993, checked), theory/inbox/D4.m1.md, the D4.u2 closed note, closed/TRIGGERS_2026-12-01.md C-R7, the 2026-12-14_0015 proposal, E28 in active/gates/FOLLOWUP_2026-12-01.md L347.
+- No closed or retired item asks for the weighted target against the pooled one on squared error.
+- OH5 (on hold): several-step runs with a measured gain; its settle condition is not met and not claimed. OH4 (on hold): a diagonal model of SOAP's step, another question.
+- DF23, DF22: one-step plug-ins with a proxy for G, diagonal in SOAP's basis, at OH1 v4's ppool states. DF2: the per-step best pooled gain on MSE at OH1 v4 states. None has published SOAP's states, the cross-tensor G, or a real-loss A3 against A2. Not a repeat.
+- DF63 and D4: CE only. D4.m1, D4.u1, D4.u2: CE only. q1.r1 saves published SOAP MSE states at rate 0.02 and calls up to 102, not the same states.
+- C-R7 (TRIGGERS L178–L197) asks this on MSE among other things, and was left to be read once D4's contrast resolved (2026-12-14_0015 proposal). D4 resolved on CE. This task is its MSE leg for SOAP's operator.
+- Not flawed by design: Theorem 4.9(6) leaves the sign on squared error to the state (L362), so theory does not give the answer.
+
+## Row
+- R-H0p PASS: the arms are design gain targets against a fixed 0.1 reference; no outcome reads R, the best step or training. L48's wording is in W1.
+- Needed? R-H0a–c PASS: the block is present; theory "partly", knowledge "partly", closed "not_tried" agree with what was read.
+- R-H9 N/A: nothing moves to closed/. W1 asks that L48 not read as one.
+- R-H14 PASS: a new task for an open follow-up (FU-A13, FU-A51, E28); no directory move. Its new ground is MSEgap done and DF63.
+- R-H5 PASS with W3, W4: difference from DF23 and D4 stated; Lookups present.
+- R-H1 PASS: arms A0–A3, sets and c* are D4 rev 2.8's (md5 checked); the MSE changes are listed L23–L30; G on D with H = I is the kernel on D (L20). The gains are labelled oracle readings.
+- R-H3 PASS: order 1, R dropped, kernel at θ_k (L20).
+- R-H4 PASS: published SOAP (soap.py d90c23e2), rate 0.015 (F1c, 3 seeds, preliminary); mse_s5.json md5 a9c0fb6c checked and holds lr 0.015 with held-out values at k = 150, 300, 500, 550. A trajectory source, not a bar.
+- R-H11 PASS: L77 labels 1 seed, squared error, single problem, 4 states, preliminary.
+
+## Findings (wording; none blocks)
+- W1, L48: "M-c is not carried further" on one seed reads as dropping it. Say: the pooled target stays the design's default; M-c is not closed (charter §8).
+- W2, L48 with L51: at a realised state A3 is not the maximiser when h ≠ 0 (Theorem 4.13(3)). If |Σh| > 0.2·|Σn| (P5, 60%), "5W ~ pooled" does not separate the weighted target from the missing h. Say the L48 decision then waits on D4.m1's arms (for theory and active).
+- W3, L16, L72–L73: cite C-R7 as the request whose MSE leg this is (its G̃ = G and diagonal Adam readings stay open there), and DF22 beside DF23. Cite E28's own text (FOLLOWUP_2026-12-01.md L347; it named the BESTGAIN states_mse at k = 100, 300) and say why published SOAP's states replace them.
+- W4, L69–L73 (WORKER_GUIDE §4): Lookups has no "stuck loop: no" line, no assets reused or produced (repro_mse_r1 states, onestep_mse_r1), and "Tried before" omits C-R7, D4.u2 and BGPRIOR with what differs.
+- W5, L33: D4.u2 also edits d4_onestep.py (it saves the arm arrays). Name it beside D4.m1; if its save is installed first, keep it on MSE so those arrays need no second run.
+
+DECISION: the memory gain target of the next derived design on squared error: pooled tr P/tr S or the curvature-weighted target at SOAP's operator
+QUOTE: bs_optimizer/active/inbox/2026-12-14_D4MSE.md | R-H0c closed: not_tried. The D4 contract held this leg ("MSE after MSEgap"); MSEgap is DONE.
+VERDICT: PASS (no must finding; W1–W5 wording)
+R-H0c: not_tried
+ROW: PASS
