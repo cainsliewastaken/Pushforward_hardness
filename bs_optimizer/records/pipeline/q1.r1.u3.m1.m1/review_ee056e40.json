@@ -1,0 +1,21 @@
+{
+ "task": "q1.r1.u3.m1.m1",
+ "diff_md5": "ee056e40439f8cf6d9ed2cb78321e055",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "held/q1.r1.u3.m1.m1/code_r01/q1r1u3m1m1_precond.py:395",
+   "problem": "The |ln rho| <= 0.01 check (L67, L395; contract bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.m1.md L26 'rounding only' and L40) will fail on the real GPU run: from the GPU-saved states at calls 22, 37, 52, 77, 97 of both rates, ln rho is 0.055 to 0.174, so the run ends INVESTIGATE with no end state. The CPU smoke (<= 0.0069) has no TF32. Raw |m_soap - rotated sum| is only 0.1-0.3%, which the division by d_j raises to 5-19%. Needs a contract revision (carry or record rho as its own factor, or redefine the split, and replace the check with one float32/TF32 can meet), then code; raising the limit alone leaves that part of ln|u| unstated; keep the predictions unchanged.",
+   "must": true
+  },
+  {
+   "source": "held/q1.r1.u3.m1.m1/code_r01/q1r1u3m1m1_precond.py:266",
+   "problem": "record_rel_bmd and record_rel_parts_step are stored but neither printed nor checked; print their largest values, the direct check that lr b |m/d| equals the saved |u|.",
+   "must": false
+  }
+ ],
+ "job": "20261214-123223_q1.r1.u3.m1.m1_code_review_b2a8",
+ "head": "2e738cc1",
+ "time": "2026-12-14T12:38:14",
+ "role": "code"
+}
