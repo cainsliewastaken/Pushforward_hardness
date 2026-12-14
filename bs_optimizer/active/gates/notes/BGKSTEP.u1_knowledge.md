@@ -43,3 +43,40 @@ VERDICT: BLOCK (M1, M2; both are drafting fixes, the CE answer and "no run now" 
 - The premise cited in RULINGS (L22-L23) and the first-item cite of the table (L28-L34) stand.
 
 QUOTE: bs_optimizer/theory/inbox/BGKSTEP.u1.md | two replays to k = 300 alone are about 51 min of GPU
+
+# Delta audit of the revision (knowledge role, dispatcher fork, job 20261214-062126_BGKSTEP.u1_audit_f3ca)
+CONTRACT: bs_optimizer/theory/inbox/BGKSTEP.u1.md md5 7ea44bf55e87b01b07436ca34b33f181
+HEAD: 04358232 (job); checked in the working tree at df36769d
+DECISION: CE and MSE: no run now, held under C1-C3 and T1-T4.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+§1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: no run, no design constant.
+§8 (not proved): "Anything about more than one step or about the final loss." Obeyed: the several-step difference is stated as a gap in what has been read, not as a theory result (L23 of the note).
+
+## Earlier findings (audit of md5 8154b71f, above)
+- M1: met. L19 and L38 name bgprior_align_mse as the planned arm-1 reading with what it prints; L38 says what it leaves open; T1 (L50) takes arm 1's reading from it and asks only for what is missing. It has not run (node done.txt: smoke only).
+- M2: met. L41 reuses bso_BESTGAIN/states_mse/state_k300.pt (DF4) and asks one replay, arm 2; the asset is in Lookups. The 26 min agrees with bestgain_replay_mse's wall time to k = 300.
+- W1, W2: not applied; non-blocking (below).
+
+## Premise (R-H0p) and first item (R-H0b: PARTLY_MEASURED)
+The options (run now, or hold under triggers) claim nothing the theory excludes; no stand-in is called a theory quantity. Holding with no run remakes nothing.
+Numbers: recounted from the OH1 v4 json over the 50 logged points past k = 100: CE seed 5 has 40 negative, seed 6 has 50 positive, seed 7 has 44 positive; L1 - L2 is positive at k = 100 at all three seeds. As L36 says. R10's trigger and answer (L19, L37) match closed/FOLLOWUP_2026-12-01.md L93 and the followup answers.
+
+## Wording (never blocks)
+- W1 (still open). L56 asks the record's difference and R10 to "point here as their cover". A closed note is neither an open task nor a REQUESTED file, so R10 stays REQUESTED in knowledge/SUMMARY.md.
+- W2 (still open). The table's numbers name run folders but no commit; DF39 (d079e83) and DF42 (per run) carry them.
+- W3. L3 says CE past k = 100 has the one-step reading at arm 1 k = 300, but L19 and the CE bullet (L36) do not give it: DF82 (run bgprior_align) has J(0.1) - J(0.5) = 0.00462872 (SE 0.000548) at CE k = 300, one step in favour of the larger gain, 1 seed. It does not change "no run now": it is one step at one state (§8), and C1 and C3 already say when it would be extended.
+- W4. C2 adds "or with more seeds" to R10's earlier trigger; the recorded trigger names a design that depends on the CE gain, or a resolved difference on another problem (active-admin-am2 R10-R11 answer L10).
+- W5. T1's arm-2 replay could be checked against, or resume from, the planned t = 100 state of BGKSTEP's A1 (ASSETS bso_BGKSTEP/mse_a12).
+
+## Row
+R-H0b+: N/A (no design estimate).
+R-H2: PASS. No estimate is stated as a theory quantity.
+R-H11: PASS. Seeds and post hoc status labelled, dependence of points within a run stated.
+R-H12: PASS with W2.
+R-H14: PASS. No move back.
+R-H15: PASS with W1.
+R-S1, R-S2: PASS.
+VERDICT: PASS
+
+QUOTE: bs_optimizer/theory/inbox/BGKSTEP.u1.md | a reading at both arms would need only arm 2's replay
