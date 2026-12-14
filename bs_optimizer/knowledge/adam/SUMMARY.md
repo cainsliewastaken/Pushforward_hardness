@@ -1,4 +1,4 @@
-# Adam: summary (regenerated from the facts (`knowledge/facts/`, `Area: adam`) by the knowledge admin, 2026-11-30)
+# Adam: summary (regenerated from the facts (`knowledge/facts/`, `Area: adam`) by the knowledge admin, 2026-12-13)
 
 Use this page to find things; take every number from the fact it cites [AF1, AF2, AF3, AF4]. Every fact here is single-problem: one synthetic bench, CE and MSE as two losses on it; the flop convention is fact FL1 in `knowledge/facts/FL1.md` [AF3, FL1].
 
@@ -8,6 +8,7 @@ Use this page to find things; take every number from the fact it cites [AF1, AF2
 - Its step is built on its first moment, averaged with $1-\beta_1=0.1$ [AF2].
 - Published Adam, tuned at 3 seeds at 600 steps: CE 0.02 (mean 1.3748); MSE 0.01 (mean 16.2942), preliminary [AF3].
 - AF1 and AF2 are at the untuned rate 0.003, one seed; AF3 sweeps 0.003 among its rates [AF1, AF2, AF3].
+- Scoring of A3's predictions (AF3, AF4): 3 parts held, 2 parts missed, the misses from weak [W] bases; these were per-flop and end-loss predictions from facts, outside the theory's scope (BEST_STEP §8 line 191) [AF3].
 
 ## Weaknesses
 
@@ -27,10 +28,10 @@ Use this page to find things; take every number from the fact it cites [AF1, AF2
 
 ## Unexplained, and the open task that covers it
 
-- Why Adam's step is often short of its line optimum on CE but not consistently on MSE: A3 stage 2a, at the tuned rates, not yet run (A3's file says so; STATUS.json marks A3 done) [AF1, AF3].
-- Why Adam's early MSE steps go past the estimated edge (`edge_lin` 1.88 at step 25): no task (A2, which covered SOAP only, is done) [AF1].
-- Why the measured gain differs from the fixed $1-\beta_1$ for Adam: no task yet (OH5 concerns SOAP) [AF2, OH5].
-- Whether Adam's non-monotone MSE rates have the cause of SOAP's: no task (A2, which covered SOAP only, is done) [AF3, F14].
+- Why Adam's step is often short of its line optimum on CE but not consistently on MSE: A3 is on hold and its stage 2a was answered not needed now without a why question, so no task covers it [AF1, AF3]. REQUESTED: active/inbox/2026-12-01_1250_knowledge-admin-km3_R-S2-requests-R14-R16.md (R16)
+- Why Adam's early MSE steps go past the estimated edge (`edge_lin` 1.88 at step 25): no task (A2, which covered SOAP only, is done) [AF1]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R2)
+- Why the measured gain differs from the fixed $1-\beta_1$ for Adam: no task yet (OH5 concerns SOAP) [AF2, OH5]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R5)
+- Whether Adam's non-monotone MSE rates have the cause of SOAP's: no task (A2, which covered SOAP only, is done) [AF3, F14]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R4)
 
 ## Yardsticks for our designs (reference numbers, not results; CHARTER appendix 2026-11-30, "Rankings of published optimizers are not results")
 
