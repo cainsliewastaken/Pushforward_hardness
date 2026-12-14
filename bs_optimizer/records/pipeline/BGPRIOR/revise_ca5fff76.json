@@ -1,0 +1,121 @@
+{
+ "task": "BGPRIOR",
+ "contract": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md",
+ "decision": {
+  "next": "whether the memory design's next item (D4, D6, DERIV S2) is the gain or the sign handling of prior and reading",
+  "precision": "sign of alpha per state at 2 SE; sign of c_a on >= 6 of 8 batches; J(free)-J(same-sign) against 0 and -delta_s; J(0.1)-J(0.5) and J(0.1)-J(1.0) at 2 SE; sizes to a factor of 2",
+  "effort": "small",
+  "effort_why": "about 17-20 min GPU unconditional and about 20 min conditional; one new script, a shared fit module and one wrapper",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 201,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:399"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 205,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF2.md:1",
+    "bs_optimizer/knowledge/facts/DF24.md:5"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 210,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:16"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "bgprior_grid_ce_a2_smoke",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=ce YSEED=5 BG_WRAP_SMOKE=1 ./run_bgprior.sh grid_ce_a2 $SCRATCH/hn_logs/bso_BESTGAIN/states_ce/a2 $SCRATCH/hn_logs/bso_BGPRIOR_smoke/grid_ce_a2",
+   "minutes": 2,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_align_smoke",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=ce YSEED=5 BG_WRAP_SMOKE=1 ./run_bgprior.sh align $SCRATCH/hn_logs/bso_BESTGAIN/states_ce $SCRATCH/hn_logs/bso_BGPRIOR_smoke/align",
+   "minutes": 6,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_align_mse_smoke",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=mse YSEED=5 BG_WRAP_SMOKE=1 ./run_bgprior.sh align_mse $SCRATCH/hn_logs/bso_BESTGAIN/states_mse $SCRATCH/hn_logs/bso_BGPRIOR_smoke/align_mse $SCRATCH/hn_logs/bso_BGPRIOR_smoke/align",
+   "minutes": 9,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_grid_ce_a2",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 ./run_bgprior.sh grid_ce_a2 $SCRATCH/hn_logs/bso_BESTGAIN/states_ce/a2 $SCRATCH/hn_logs/bso_BGPRIOR/grid_ce_a2",
+   "minutes": 3,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_align",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 ./run_bgprior.sh align $SCRATCH/hn_logs/bso_BESTGAIN/states_ce $SCRATCH/hn_logs/bso_BGPRIOR/align $SCRATCH/hn_logs/bso_BGPRIOR/grid_ce_a2",
+   "minutes": 6,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_align_mse",
+   "command": "env YDEV=cuda YLOSS=mse YSEED=5 ./run_bgprior.sh align_mse $SCRATCH/hn_logs/bso_BESTGAIN/states_mse $SCRATCH/hn_logs/bso_BGPRIOR/align_mse $SCRATCH/hn_logs/bso_BGPRIOR/align",
+   "minutes": 11,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_replay_mse_a2",
+   "command": "env YDEV=cuda YLOSS=mse YSEED=5 ./run_bgprior.sh replay_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/states_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/align $SCRATCH/hn_logs/bso_BGPRIOR/align_mse",
+   "minutes": 5,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_grid_mse_a2",
+   "command": "env YDEV=cuda YLOSS=mse YSEED=5 ./run_bgprior.sh grid_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/states_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/grid_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/align $SCRATCH/hn_logs/bso_BGPRIOR/align_mse",
+   "minutes": 11,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_align_mse_a2",
+   "command": "env YDEV=cuda YLOSS=mse YSEED=5 ./run_bgprior.sh align_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/states_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/align_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/grid_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/align $SCRATCH/hn_logs/bso_BGPRIOR/align_mse",
+   "minutes": 4,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "theory.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:98"
+  }
+ ],
+ "job": "20261214-021642_BGPRIOR_revise_03d0",
+ "head": "9b6b2b7",
+ "time": "2026-12-14T02:19:20",
+ "role": "active"
+}
