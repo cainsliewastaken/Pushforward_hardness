@@ -1,0 +1,57 @@
+{
+ "run": "tb_u2_ce64",
+ "predictions": [
+  {
+   "id": "P2_mu",
+   "quantity": "h_mu_64 = rho50(CE,Hc)/rho50(CE,H) at k=250, with Hc converged (change 64 to 250 at most 0.2)",
+   "predicted": "h >= 10 and Hc converged (55%)",
+   "measured": "h 1.047 (k=1000: 1.68); Hc change 0.468",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_ce64.log:29",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "The run answers it under the contract's own C2 row: h <= 3 with Hc unconverged means CE's output weighting is not the cause for mu, and the CE state's Psi is. Whether CE's spectrum differs from MSE's is C1 of this same task, still to be read by tb_u2_read once the MSE solve exists. C2 enters no branch of the decision."
+   }
+  },
+  {
+   "id": "P2_a",
+   "quantity": "h_a_64 = rho50(CE,Hc)/rho50(CE,H) at k=250, with Hc converged",
+   "predicted": "h >= 10 and Hc converged (55%)",
+   "measured": "h 8.64 (k=1000: 20.5); Hc change 0.067",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_ce64.log:36",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "The cause is in the readout and is visible in the saved snapshots: arm H is unconverged at k=250 and its rho50 still falls with k (5.9e-5 at 250, 2.4e-5 at 1000), so h crosses the threshold of 10 between those k. Both readings are recorded in the theory note. C2 enters no branch of the decision, which C3 alone picks."
+   }
+  },
+  {
+   "id": "P3",
+   "quantity": "chg_x_64 = change of the CE order-1 decrease from 500 to 1000 CG iterations, both groups",
+   "predicted": "more than 0.2 in both groups, so decision (ii) (55%)",
+   "measured": "mu 0.114, a 0.071; decision (i) with smallest saved k = 500",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_ce64.log:17",
+   "hit": false,
+   "miss": {
+    "action": "task",
+    "kind": "theory",
+    "cause": "readout",
+    "question": "C3 reads convergence from the change between two saved CG iterates, yet from 500 to 1000 iterations on CE the decrease still rises (11% mu, 7% a) and theta_min still falls about 4 times. Tb's restricted ray enters its fraction only as a direction with its own line optimum. Which quantity has to be stable in k for that fraction to be readable (the order-1 decrease, or the direction and its real-loss decrease), and does the 20% rule at k=500 establish it?",
+    "task": "Tb.u2.m1"
+   }
+  },
+  {
+   "id": "P4",
+   "quantity": "check (i): quadrature of T_k equals the alpha sum, relative",
+   "predicted": "at most 1e-6",
+   "measured": 5.4e-15,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_ce64.log:22",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-054956_Tb.u2_score_judgement_2b24",
+ "head": "2499cd4d",
+ "time": "2026-12-14T06:34:03",
+ "task": "Tb.u2"
+}
