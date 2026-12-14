@@ -1,0 +1,26 @@
+{
+ "task": "P7i2.u1",
+ "contract_md5": "a7b85b961340d2978b1e80986986e43f",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u1.md:13",
+   "problem": "R-H0b/R-H5: the measurement is already planned as P7i2.m1 (active/inbox/2026-12-14_P7i2.m1.md, md5 141fe614, committed d6fb51d), and this contract neither cites it nor states what it lacks. Both read \u00ea(L) = \u00ea of the directly projected u_6 at CE k = 400, seed 5, tau 1e-6, from the same parent tensors and d, to \u00b10.05, for the same THEORY \u00a75.14(e) row. Fix: withdraw P7i2.u1 as a separate task (no run, no code round); if the step-5 CG correction check or the translation generator is wanted, add it to P7i2.m1's revision.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u1.md:59",
+   "problem": "Wording: the control (within 1e-3 of -0.00089, about [-0.0019, 0.0001]) and the E0 PREDICT upper bound 0.0002 differ.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u1.md:69",
+   "problem": "Wording: cite the existing direct projector bench/e9r_rounds.py (pair_columns, class Limit; DF66) and reuse it or say why not; name the parent run's commit 85244040 beside the reused outputs.",
+   "must": false
+  }
+ ],
+ "job": "20261214-040927_P7i2.u1_audit_bd44",
+ "head": "1d9f8dd",
+ "time": "2026-12-14T04:12:44",
+ "role": "knowledge"
+}
