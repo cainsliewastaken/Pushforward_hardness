@@ -1,0 +1,26 @@
+{
+ "task": "CR56.r1",
+ "contract_md5": "edba63386f5ca58a88d85969624fccb4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:14",
+   "problem": "bgpu1_read (BGPRIOR.u1, exit=0, 12:10) has now run: all five states 'linked', sign(alpha) = -sign(cS) 5/5. It does not answer C-R5 or C-R6, but the contract names it only as 'the other account'; cite its log as preliminary and unarchived.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:47",
+   "problem": "DF105 (BGPRIOR.u1's replay: ten states at selected steps) is not cited; it bears out that no replay is shared.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:93",
+   "problem": "Done means lists output paths and md5s but not the code commit the fact needs (R-H12).",
+   "must": false
+  }
+ ],
+ "job": "20261214-121918_CR56.r1_audit_6861",
+ "head": "50895f22",
+ "time": "2026-12-14T12:21:42",
+ "role": "knowledge"
+}
