@@ -181,3 +181,4 @@ SIGN gate=BGPRIOR role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin
 SIGN gate=BGPRIOR role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=b32b97a8b25f41468cd0c75a858dbfa1 items=R-H0p
 QUOTE: bs_optimizer/theory/MEMORY_GAIN.md | With the scale optimised, g only picks the direction.
 QUOTE: best_step/BEST_STEP.md | Anything about more than one step or about the final loss.
+FOLLOW-UP: FU-6e8cd7c8c7 -> answered: bs_optimizer/active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md
