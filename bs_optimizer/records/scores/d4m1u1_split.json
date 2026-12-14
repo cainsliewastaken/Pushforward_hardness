@@ -1,0 +1,34 @@
+{
+ "run": "d4m1u1_split",
+ "predictions": [
+  {
+   "id": "P2",
+   "quantity": "dln_len = ln F_len(550) - ln F_len(150) (PREDICT d4m1u1_split | dln_len)",
+   "predicted": "in [0, 5], i.e. F_len(550)/F_len(150) > 1 (65%)",
+   "measured": "2.411392372",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:186",
+   "hit": true
+  },
+  {
+   "id": "P3",
+   "quantity": "len_lead = |dln F_len| - |dln F_w| from k=150 to 550 (PREDICT d4m1u1_split | len_lead)",
+   "predicted": "in [0, 5], i.e. F_len has the larger |change of ln| (55%)",
+   "measured": "2.196105508",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:187",
+   "hit": true
+  },
+  {
+   "id": "P5",
+   "quantity": "method checks (i)-(iv) at k = 150, 300, 500, 550",
+   "predicted": "all pass (exact)",
+   "measured": "CHECKS (i)-(iv) OK",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:22",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-055727_D4.m1.u1_score_judgement_4e14",
+ "head": "14ae50ef",
+ "time": "2026-12-14T06:11:03",
+ "task": "D4.m1.u1"
+}
