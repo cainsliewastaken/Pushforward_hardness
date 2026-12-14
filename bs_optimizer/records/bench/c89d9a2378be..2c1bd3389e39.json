@@ -1,0 +1,30 @@
+{
+ "range": "c89d9a2378be..2c1bd3389e39",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/p12141142ac_top.py:236",
+   "problem": "Running maxima (also lines 254-256) use max(old, new), which drops a NaN new value; no path found where a NaN stays hidden, since it would also enter G v or e, which are tested.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_p12141142ac.sh:28",
+   "problem": "The contract md5 is only recorded, not checked by the wrapper (no wc_check_contract); run_task.py's field gate checks the contract before launch.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md:52",
+   "problem": "The three PREDICT lines are in the contract only; P12141142ac_theory.md has none, so node/predict_score.py will not score the run.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/cr56_trace.py:2",
+   "problem": "cr56_trace.py and cr56_read.py docstrings still name the old contract md5 fbf9934e (comment only).",
+   "must": false
+  }
+ ],
+ "job": "20261214-125133_NONE_bench_review_b1ef",
+ "head": "2c1bd338",
+ "time": "2026-12-14T12:57:19",
+ "task": "NONE"
+}
