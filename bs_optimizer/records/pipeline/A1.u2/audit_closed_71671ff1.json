@@ -1,0 +1,26 @@
+{
+ "task": "A1.u2",
+ "contract_md5": "71671ff1bbb78906fd9f365de708dca5",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:46",
+   "problem": "Branch (C) removes the undamped classes from DERIV on one seed, CE and an older-weights gradient; it should be recorded as preliminary and not a closure, with what reopens it (another seed or MSE, the gradient at theta).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:74",
+   "problem": "Lookups name no nearest entry: add OH4 (different object, revive trigger not fired) and the sister task A1.u1, and state R-H0c as the entries checked.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:46",
+   "problem": "1024 sequences is 32 times set O, not 64 times.",
+   "must": false
+  }
+ ],
+ "job": "20261214-052554_A1.u2_audit_692b",
+ "head": "e87cb65d",
+ "time": "2026-12-14T05:43:45",
+ "role": "closed"
+}
