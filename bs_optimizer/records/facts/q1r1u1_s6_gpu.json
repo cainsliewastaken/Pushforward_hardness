@@ -1,0 +1,101 @@
+{
+ "item": "q1r1u1_s6_gpu",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF91",
+   "values": [
+    {
+     "name": "delta a1 call 22 (failing - fine)",
+     "value": -0.45327,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u1_s6_gpu.log:59"
+    },
+    {
+     "name": "h_P call 22",
+     "value": -0.51728,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u1_s6_gpu.log:59"
+    },
+    {
+     "name": "h_info call 22",
+     "value": -0.39168,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u1_s6_gpu.log:59"
+    },
+    {
+     "name": "h_info call 37",
+     "value": -0.51784,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u1_s6_gpu.log:62"
+    },
+    {
+     "name": "h_P call 37",
+     "value": 0.012485,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u1_s6_gpu.log:62"
+    },
+    {
+     "name": "h_P call 52",
+     "value": -1.5086,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u1_s6_gpu.log:64"
+    },
+    {
+     "name": "h_P call 77",
+     "value": -1.2881,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u1_s6_gpu.log:66"
+    },
+    {
+     "name": "h_P call 97",
+     "value": -0.84697,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u1_s6_gpu.log:67"
+    },
+    {
+     "name": "a1 failing (rate 0.03, call 77)",
+     "value": -0.10098,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u1_s6_gpu.log:54"
+    },
+    {
+     "name": "nP_s6",
+     "value": 4,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u1_s6_gpu.log:70"
+    },
+    {
+     "name": "ninfo_s6",
+     "value": 2,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u1_s6_gpu.log:71"
+    },
+    {
+     "name": "nscale_s6",
+     "value": 0,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u1_s6_gpu.log:72"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "h_P, the remainder that carries the failing-minus-fine shortfall at calls 22, 52, 77 and 97 of seed 6, holds the two states and their two SOAP preconditioners together: how much is the state and how much the preconditioner?",
+   "cover": "partial",
+   "task": "q1.r1.u2",
+   "uncovered": "q1.r1.u2 tests why CG leaves corners c and d unsolved, not a state/preconditioner split. d is solved for both runs at call 22 only (there delta(d - b) = -4.52 of delta d = -5.04); at the other four calls h_P is not split.",
+   "opened": "q1.r1.u2.u1"
+  },
+  {
+   "question": "Does the failing-minus-fine split depend on the seed, and why?",
+   "cover": "partial",
+   "task": "q1.r1.u1",
+   "uncovered": "Its pending runs q1r1u1_s7_gpu and q1r1u1_s5_gpu (after q1.r1's seed 7 and 5 runs) read whether the verdicts repeat. The contract states that three seeds give no cause, so the why is not tested.",
+   "opened": "q1.r1.u1.u1"
+  },
+  {
+   "question": "Why does the information part carry the shortfall at call 37 (h_info -0.518, h_P +0.012) and then have the opposite sign to the shortfall at calls 52, 77 and 97 (+0.172, +0.521, +0.723)?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "No task tests the loss-level information part along the run. q1.r1.u3 splits the gap in m's share outside range(G_D) at calls 22, 52 and 97, which is a different quantity.",
+   "opened": "q1.r1.u1.u2"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-064800_q1.r1.u1_fact_e09a",
+ "head": "263cba94",
+ "time": "2026-12-14T07:08:51",
+ "task": "q1.r1.u1"
+}
