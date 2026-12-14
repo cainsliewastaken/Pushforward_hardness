@@ -1,0 +1,43 @@
+{
+ "task": "Tb.u3",
+ "contract": "bs_optimizer/theory/inbox/Tb.u3.md",
+ "decision": {
+  "next": "Whether to open a design or why task on SOAP's late short steps against Muon, or to close difference 4 (the contract closes it)",
+  "precision": "whether SOAP's line-optimum rate in peak-rate units stays within a factor of about 2 late in the run while the scheduled rate falls about 10 times",
+  "effort": "small",
+  "effort_why": "no run and no code: two saved outputs and one exact identity (s_line = peak-rate line optimum / schedule factor)",
+  "at": 15
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:157",
+    "bs_optimizer/theory/THEORY.md:175",
+    "bs_optimizer/theory/THEORY.md:851"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 22,
+   "cites": [
+    "bs_optimizer/knowledge/facts/F16.md:11",
+    "bs_optimizer/knowledge/facts/F3.md:5",
+    "bs_optimizer/knowledge/facts/DF70.md:31"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 24,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_A5_line_r2/ce_s5.json",
+ "job": "20261214-032958_Tb.u3_draft_f8e1",
+ "head": "47133e9",
+ "time": "2026-12-14T03:33:54",
+ "role": "theory"
+}
