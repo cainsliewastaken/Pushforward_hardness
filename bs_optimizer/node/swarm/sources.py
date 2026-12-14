@@ -129,6 +129,32 @@ def debt_files(role):
     return [C.p("debt", "DEBT_%s.txt" % role)]
 
 
+def debt_ledger(role):
+    return "bs_optimizer/PROGRESS.md" if role == "coordinator" else "bs_optimizer/%s/DEBT_FOLLOWUPS.md" % role
+
+
+def owns(role, path):
+    """FORMAT_DEBT 4: the files in which a role's FOLLOW-UP lines count."""
+    B, N = "bs_optimizer/", "bs_optimizer/active/gates/notes/"
+    if path.startswith(N):
+        return path.endswith("_%s.md" % role)
+    if role == "coordinator":
+        return path == B + "PROGRESS.md"
+    return path.startswith(B + role + "/")
+
+
+def debt_source(did, seen):
+    """debt:<id>, then once more debt:<id>#2 after the first job ended with the line still there, then the coordinator
+    (debt:<id>#coord).  None while a job for the line is open or all three were made."""
+    for s in ("debt:%s" % did, "debt:%s#2" % did, "debt:%s#coord" % did):
+        prior = seen.get(s) if isinstance(seen, dict) else (s in seen and [("done", None)])
+        if not prior:
+            return s
+        if any(st in ("pending", "running", "held") for st, _ in prior):
+            return None
+    return None
+
+
 def src_debt(s, seen):
     for role in C.ROLES:
         lines, read_ok = [], os.path.exists(C.p("debt", "DEBT_%s.txt" % role))
@@ -149,7 +175,7 @@ def src_debt(s, seen):
         if read_ok:
             for j in Q.jobs(role, "pending"):
                 src = j.get("source") or ""
-                if j["kind"] == "followup" and src.startswith("debt:") and src[5:] not in current:
+                if j["kind"] == "followup" and src.startswith("debt:") and src[5:].split("#")[0] not in current:
                     Q.move(j, "pending", "done", "debt line cleared", result={"state": "cleared"})
         for l in lines:
             m = DEBT_RE.match(l)
@@ -165,14 +191,21 @@ def src_debt(s, seen):
             if OWNER_ONLY_DEBT.match(did):
                 C.owner_item("debt", "DEBT %s: %s | %s" % (role, did, m.group(3)[:200]), "debt:" + did)
                 continue
-            src = "debt:%s" % did
-            if src in seen:
+            src = debt_source(did, seen)
+            if src is None:
                 continue
             where = m.group(4).strip()
             tgt = "bs_optimizer/" + where if re.match(r"^[\w./+-]+$", where) and not where.startswith(("held/", "/")) else "-"
             tm = re.search(r"notes/([A-Za-z0-9.+-]+)_", where)
-            j = Q.make(role, "followup", task=tm.group(1) if tm else "NONE", source=src,
-                       fields={"item": did, "why": m.group(3)[:300], "target": tgt}, write=[tgt] if tgt != "-" else [])
+            if src.endswith("#coord"):        # two jobs ended and the line remains: the coordinator chat's
+                role_j, write, target = "coordinator", [], tgt
+            else:                             # the FOLLOW-UP goes in the role's own ledger (FORMAT_DEBT 4); the line's
+                ledger = debt_ledger(role)    # file is writable only if the role owns it (2026-12-14, request 2e00)
+                own = tgt != "-" and owns(role, tgt)
+                role_j, write, target = role, [ledger] + ([tgt] if own else []), tgt if own else ledger
+            j = Q.make(role_j, "followup", task=tm.group(1) if tm else "NONE", source=src,
+                       fields={"item": did, "why": "%s (debt line at %s; FOLLOW-UP lines count in %s)"
+                               % (m.group(3)[:300], where, debt_ledger(role)), "target": target}, write=write)
             _enq(j)
 
 

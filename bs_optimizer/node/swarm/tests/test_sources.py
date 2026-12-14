@@ -38,13 +38,32 @@ os.makedirs(C.p("debt"), exist_ok=True)
 open(C.p("debt", "DEBT_theory.txt"), "w").write("# stamp\nDEBT theory: FU-1 | follow-up owed | active/gates/notes/X_theory.md\nDEBT theory: BACKLOG C1 190 | items | list\n")
 S.cycle()
 dj = jobs_by("debt:")
-T.ok(len(dj) == 1 and dj[0]["role"] == "theory" and dj[0]["write"] == ["bs_optimizer/active/gates/notes/X_theory.md"] and dj[0]["task"] == "X", "debt: one theory followup job per new id, BACKLOG not itemised")
+T.ok(len(dj) == 1 and dj[0]["role"] == "theory" and dj[0]["write"] == ["bs_optimizer/theory/DEBT_FOLLOWUPS.md", "bs_optimizer/active/gates/notes/X_theory.md"] and dj[0]["task"] == "X", "debt: one theory followup job per new id (role ledger + own note), BACKLOG not itemised (%s)" % [j["write"] for j in dj])
 S.cycle(); T.ok(len(jobs_by("debt:")) == 1, "debt: no duplicate")
+# the line stays after its job ended: once more (#2), then the coordinator chat (#coord), then nothing
+Q.move(dj[0], "pending", "done", "test", result={"state": "ok"})
+S.cycle(); d2 = [j for j in jobs_by("debt:") if j["source"] == "debt:FU-1#2"]
+T.ok(len(d2) == 1 and d2[0]["role"] == "theory", "debt: requeued once after its job ended with the line still there")
+Q.move(d2[0], "pending", "failed", "test", result={"state": "error"})
+S.cycle(); d3 = [j for j in jobs_by("debt:") if j["source"] == "debt:FU-1#coord"]
+T.ok(len(d3) == 1 and d3[0]["role"] == "coordinator", "debt: after two ended jobs the line goes to the coordinator")
+Q.move(d3[0], "pending", "done", "test", result={"state": "ok"})
+S.cycle(); T.ok(len(jobs_by("debt:")) == 3, "debt: nothing after the coordinator job")
+# a line in another role's file: only the role's ledger is writable
+open(C.p("debt", "DEBT_closed.txt"), "w").write("# stamp\nDEBT closed: FU-9 | follow-up owed | active/gates/notes/X_theory.md\n")
+S.cycle(); c9 = [j for j in jobs_by("debt:") if j["source"] == "debt:FU-9"]
+T.ok(len(c9) == 1 and c9[0]["write"] == ["bs_optimizer/closed/DEBT_FOLLOWUPS.md"] and c9[0]["fields"]["target"] == "bs_optimizer/closed/DEBT_FOLLOWUPS.md",
+     "debt: a line in another role's file -> the role's ledger only (%s)" % [j["write"] for j in c9])
+Q.move(c9[0], "pending", "done", "test", result={"state": "ok"}); os.unlink(C.p("debt", "DEBT_closed.txt"))
+# outbound items: unknown keys refused
+import forms as _F
+_it, _pr = _F.outbound("```outbound\n[{\"kind\": \"request\", \"text\": \"x\", \"to\": \"code\"}]\n```")
+T.ok(_pr and "unknown keys ['to']" in _pr, "outbound: unknown key 'to' refused (%s)" % _pr)
 os.makedirs(C.p("debt"), exist_ok=True); open(C.p("debt", "DEBT_theory.txt"), "w").write("# stamp\n")
-S.cycle(); T.ok(not [j for j in Q.jobs("theory", "pending") if j["source"].startswith("debt:")] and any(j["source"] == "debt:FU-1" for j in Q.jobs("theory", "done")),
+S.cycle(); T.ok(not [j for j in Q.jobs("theory", "pending") if j["source"].startswith("debt:")] and any(j["source"].startswith("debt:FU-1") for j in Q.jobs("theory", "done") + Q.jobs("theory", "failed")),
                 "debt: a pending job whose debt line is gone is closed unforked")
 open(os.path.join(NODE, "debt", "DEBT_closed.check.txt"), "w").write("# stamp\nDEBT closed: DC-0123abcd | STATUS.json OH9 is on_hold but the closed index (closed/INDEX) has no line for it | closed/\n")
-S.cycle(); cj = [j for j in jobs_by("debt:") if j["role"] == "closed"]
+S.cycle(); cj = [j for j in jobs_by("debt:") if j["source"].startswith("debt:DC-")]
 T.ok(not cj, "node/debt_check.py items (DEBT_<role>.check.txt) are not jobs (owner 2026-12-13)")
 # inbox
 _env.commit("ib", bs_optimizer__closed__inbox__INDEX_md="| a.md | x |\n")

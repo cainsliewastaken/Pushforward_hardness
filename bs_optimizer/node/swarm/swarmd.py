@@ -379,12 +379,24 @@ def job_usage_limited(rc, raw, err, res):
     return usage_limited(raw + "\n" + err)
 
 
+def note_ended(job):
+    """Record a finished job's write set: a job still running then does not own those files."""
+    ws = list(job.get("write") or [])
+    for m in batch_of(job) or []:
+        ws += list(m.get("write") or [])
+    C.append_jsonl(C.p("ended_writes.jsonl"), {"time": C.now(), "id": job["id"], "write": sorted(set(ws))})
+
+
 def post_job_diff(job, others_write):
     """Changes outside the job's write set (and other running jobs' write sets) since the job started: reverted."""
     idx = C.read_json(C.p("out", job["id"] + ".snapidx"), {}) or {}
     pidrec = C.read_json(C.p("out", job["id"] + ".pid"), {}) or {}
     snap, t0 = idx.get("snap", {}), idx.get("t0") or pidrec.get("t0") or job["created"]
-    allowed = set(job["write"]) | set(others_write)
+    # jobs that ended while this one ran: their writes may still be in the tree (a held job's), and are theirs, not
+    # this job's (2026-12-14: closed audits held for a theory audit's note)
+    ended = [w for e in C.read_jsonl(C.p("ended_writes.jsonl")) if e.get("time", 0) > t0 and e.get("id") != job["id"]
+             for w in e.get("write", [])]
+    allowed = set(job["write"]) | set(others_write) | set(ended)
     viol = []
 
     def ok_path(f):
@@ -600,6 +612,7 @@ def split_batch(text, ids):
 
 def reap(job, others_write):
     check_first_fork(job)
+    note_ended(job)
     mem = batch_of(job)
     if mem:
         return reap_batch(job, mem, others_write)

@@ -36,6 +36,9 @@ VERDICT_RE = re.compile(r"^(SIGN|VERDICT|RULE|ALL_PASS|ALL_FOUR_PASS|BLOCK|OWNER
 OUT_KINDS = ("request", "followup", "owner_question", "contradicts", "owed")
 
 
+OUT_KEYS = {"kind", "text", "role", "task", "item", "target"}
+
+
 def outbound(text):
     """Parse the fenced outbound JSON block.  Returns (items, problem)."""
     m = OUTBOUND_RE.search(text or "")
@@ -50,6 +53,9 @@ def outbound(text):
     for it in items:
         if not isinstance(it, dict) or it.get("kind") not in OUT_KINDS or not isinstance(it.get("text"), str):
             return [], "outbound item needs kind in %s and text: %r" % (OUT_KINDS, it)
+        bad = sorted(set(it) - OUT_KEYS)
+        if bad:     # 2026-12-14: 'to' was ignored and the item went to the default role
+            return [], "outbound item has unknown keys %s (allowed: %s)" % (bad, ", ".join(sorted(OUT_KEYS)))
     return items, None
 
 

@@ -362,4 +362,18 @@ T.ok(_g("status", "--porcelain", "--", f3).strip() == "", "cleanup reset left3.m
 _v = D.post_job_diff(jc, [])
 T.ok(f3 not in _v and _g("status", "--porcelain", "--", f3).strip() == "", "job end: cleaned file not counted, not restored (%s)" % _v)
 Q.move(jc, "pending", "failed", "test cleanup", result={"state": "x"})
+# (d) a job that ended during this one (and left its file in the tree, e.g. held) is not this job's write
+ja = mk("closed", "housekeeping", ["bs_optimizer/closed/a.md"], item="da")
+_tm.sleep(1.1)
+C.write_json(C.p("out", ja["id"] + ".snapidx"), {"snap": D.dirty_snapshot(ja), "t0": _tm.time()})
+_tm.sleep(1.1)
+jb = mk("theory", "housekeeping", ["bs_optimizer/theory/b4.md"], item="db")
+open(os.path.join(R, "bs_optimizer/theory/b4.md"), "w").write("theory's note\n")
+D.note_ended(jb)
+_v = D.post_job_diff(ja, [])
+T.ok("bs_optimizer/theory/b4.md" not in _v and os.path.exists(os.path.join(R, "bs_optimizer/theory/b4.md")),
+     "a job that ended meanwhile owns its write (%s)" % _v)
+for _j in (ja, jb):
+    Q.move(_j, "pending", "failed", "test", result={"state": "x"})
+os.unlink(os.path.join(R, "bs_optimizer/theory/b4.md"))
 sys.exit(T.done())
