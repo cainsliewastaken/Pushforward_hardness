@@ -1,0 +1,60 @@
+{
+ "task": "Tb.m1.u1.u1",
+ "contract": "bs_optimizer/theory/inbox/Tb.m1.u1.u1.md",
+ "decision": {
+  "next": "the first change a per-group design contract makes to the matrix group's information under a polar (Muon-type) rule: against batch noise (more averaging) or against memory (transport, Theorem 3.2, or a shorter window)",
+  "precision": "at state 500 the fresh-batch corner under Muon's rule placed on one side of the midpoint (K00+K10r)/2 by its 90% bootstrap interval on F, on the same side for three independent draws",
+  "effort": "small",
+  "effort_why": "one script of about 150 lines on saved states, rays and tensors, one CPU smoke, one login-GPU run of about 5 minutes; no replay or training step",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:494",
+    "bs_optimizer/theory/THEORY.md:498"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF106.md:10",
+    "bs_optimizer/knowledge/facts/DF106.md:13",
+    "bs_optimizer/knowledge/facts/DF113.md:24"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:39"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "tbm1u1u1_smoke_cpu",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 ./smoke_tbm1u1u1.sh",
+   "minutes": 15,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "tbm1u1u1_gpu",
+   "command": "env YDEV=cuda YLOSS=mse YOUT=$SCRATCH/hn_logs/bso_Tbm1.u1.u1/r1 YCONMD5=$(md5sum < ../theory/inbox/Tb.m1.u1.u1.md | cut -c1-32) ./run_tbm1u1u1.sh",
+   "minutes": 20,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-124741_Tb.m1.u1.u1_draft_d7f8",
+ "head": "a49d3aaa",
+ "time": "2026-12-14T13:00:08",
+ "role": "theory"
+}
