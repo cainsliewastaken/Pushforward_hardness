@@ -1,0 +1,54 @@
+# BGKSTEP: closed note
+
+## Rev 2 with run specs, closed row (closed dispatcher fork, job 20261213-232335_BGKSTEP_audit_43e9, 2026-12-14)
+RULES_AT: afd90ff (job HEAD). No gate signature lines: the verdict goes to code in the job's record block.
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 625a40c1f654fcacd4c25d5a29de418f (md5sum checked)
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+
+RULINGS: (BEST_STEP.md §0–§1 and §8 lines the contract touches)
+- L9 "The only cap is the edge of R": obeyed; cap-set at 0.999·ρ̂₃₂ is labelled, never "inside R".
+- L21 "no partial sum is a result": obeyed; the order-1 fits are design stand-ins, labelled order 1.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels": obeyed; one scalar gain or two coefficients per step, moments and contrasts only.
+- L191 "Anything about more than one step or about the final loss" is not proved: obeyed; trajectories are labelled fact-based measurements.
+
+## R-H0c (has it been done before?)
+Searched closed/INDEX.md whole, closed/SUMMARY.md, the OH entries, node/done.txt, knowledge/INDEX.md and ASSETS.md.
+- No BGKSTEP or BGPRIOR label is in node/done.txt. No fact records a trajectory under a greedy or a free-sign rule. Not a repeat.
+- OH1 (closed by the owner 2026-12-13, scope that task only): the contract runs none of the OH1-r3 lines; it runs OH1 v4's arm 1 and arm 2 lines, which is the successor work.
+- OH5 (on hold): closed/INDEX.md records its revive condition as BGPRIOR reaching DONE, "why the derived gain beats fixed 0.1 in one step but loses over the arms' runs". BGKSTEP asks the several-step half of that question. It does not claim to settle OH5 (no published-SOAP 3-seed run), but its Lookups do not name OH5 (wording W1).
+- Related per-step rules already run over 600 steps on CE: OH1 v4 arm 3, per-step pooled gain (DF42), and OH1-r3 arm 9, gain = pool (DF46). Neither selects g on xsep, so neither is A3 (wording W2).
+R-H0c: NOT_DONE_BEFORE
+
+## R-H0p (whole contract)
+The why question (L6–L15) asks what BEST_STEP §8 leaves open (more than one step); the within-state readings are one-step quantities. No reading takes a run leaving R as evidence about the theory, no published optimizer is used as a bar, the cap is not a design option, and no branch closes anything. The one reading rule that does not say what it claims (L56) is scored under R-H1 below.
+
+## Needed? and R-H5 (not a repeat; Lookups accurate): FAIL
+M1. L176–L178 say that no within-state reading at the arms' own states between t = 10 and 100 exists other than msegap_B's. That is false.
+- DF1 holds, at CE OH1 v4 arm-1 states (= A2's) k = 60 and 100, with 8 batches 41000–41007 and F 2048 seed 31021: J̄(0.1), J̄(ĝ), J̄(1) and J̄(ĝ) − J̄(0.1) with SE. These are the contract's own batches and F.
+- DF2 holds the same at MSE arm-1 state k = 100 on 8 batches, which include the contract's 41000–41003.
+- The states are saved (knowledge/ASSETS.md, states_ce_wrap and states_mse_wrap rows).
+So the R-H0b answer in the Needed? block is wrong and the existing products are neither cited as reused nor distinguished. Remaking them in one code path is defensible; the contract has to say which points are shared, and use the DF1 and DF2 values as a check where state, batches and F coincide. No arm changes. The same finding is knowledge's (knowledge.1); it was checked here against the two fact files.
+
+## R-H1 (object identity): FAIL
+M2. L56 defines the selection-to-F gap as the xsep loss change at g†_t minus the F loss change at g†_t, and L69 reads "resolved > 0" as the winner's curse. A negative loss change is a decrease (L123), and g†_t is chosen to minimise the xsep loss, so an optimistic xsep gives a negative gap. Condition (iv) then passes however large the selection bias is, and a selection bias can be read as a path effect. Minimal fix: define the gap as F loss change minus xsep loss change. Same finding as theory's M6.
+Stand-ins are otherwise named (ĝ, g†_t "greedy in the design family [0, 1]", order-1 fits); see W3 for "best gain".
+
+## Other row items
+R-H9 PASS: no closure in any outcome row; one seed is stated not to support closing or adopting (L156–L158).
+R-H14 PASS: a new item revised inside active/; no directory move.
+R-H3 PASS: the fits and the scale are labelled order 1; the trajectories are not extrapolated.
+R-H4 PASS: no published optimizer is run or ranked and no per-flop claim is made.
+R-H11 PASS: seed 5, preliminary, with a seed-6 trigger per loss.
+
+## Wording (never blocks)
+W1. Lookups "Tried before" and R-H0c (L181, L203) do not name OH5, whose recorded revive question this task half answers. Name it and say OH5 is not settled here.
+W2. Cite the per-step pooled-gain trajectories (DF42 arm 3, DF46) as different rules.
+W3. The title and L13 call ĝ and the greedy g†_t the "per-step best gain"; both are stand-ins and should carry their own names.
+W4. L11–L13 give the CE lead from step 10 without saying that the two arms tie at step 600 (DF42: paired mean +0.0043, SE 0.0163). State that the CE several-step question is about the first 100 steps only.
+W5. Cite DF35 for the trajectory numbers (L12–L13) in place of request line ranges.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | any within-state reading at the arms' own states between t = 10 and 100, other than msegap_B's k=60 and 100
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | the selection-to-F gap (xsep loss change at g†_t minus F loss change at g†_t)
+QUOTE: bs_optimizer/knowledge/facts/DF1.md | States: OH1 v4 CE arm 1 (gain = ppool) at k = 60, 100, 300, replayed exactly (DF3).
+ROW: FAIL
+VERDICT: BLOCK
