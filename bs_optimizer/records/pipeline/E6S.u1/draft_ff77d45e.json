@@ -1,0 +1,40 @@
+{
+ "task": "E6S.u1",
+ "contract": "bs_optimizer/theory/inbox/E6S.u1.md",
+ "decision": {
+  "next": "How DERIV's data-per-step choice gets r: by correcting the diagonal-form reading, or by reading the step's metric itself",
+  "precision": "a factor of 2 on r (THEORY section 5, under Theorem 5.7)",
+  "effort": "small",
+  "effort_why": "the two factors of the identity follow by arithmetic from the N and rm that e6s_ce already printed",
+  "at": 9
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:537",
+    "bs_optimizer/theory/THEORY.md:234"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF89.md:31"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 18,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_E6S/ce/e6s_ce.json",
+ "job": "20261214-065706_E6S.u1_draft_4220",
+ "head": "2976ffbd",
+ "time": "2026-12-14T07:07:33",
+ "role": "theory"
+}
