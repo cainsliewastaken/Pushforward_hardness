@@ -1,0 +1,41 @@
+{
+ "task": "MCOS.u3",
+ "contract": "bs_optimizer/theory/inbox/MCOS.u3.md",
+ "decision": {
+  "next": "whether F4's along-gbar figure stays on record as a percentage of |gbar| (evidence that SOAP's first moment lags gbar by only a few percent at step 105) or is corrected",
+  "precision": "yes or no: is the number F4 quotes a fraction of |gbar|",
+  "effort": "small",
+  "effort_why": "reading one line of bench/xmodel.py and arithmetic on MCOS's saved results; no run",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 14,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF81.md:35",
+    "bs_optimizer/knowledge/facts/F4.md:6",
+    "bs_optimizer/knowledge/facts/F22.md:12"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:25"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_MCOS/ce/results.json",
+ "job": "20261214-055334_MCOS.u3_draft_5d77",
+ "head": "f427d700",
+ "time": "2026-12-14T06:02:01",
+ "role": "theory"
+}
