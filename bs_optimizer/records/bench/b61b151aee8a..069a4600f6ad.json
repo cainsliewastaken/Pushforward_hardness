@@ -1,0 +1,25 @@
+{
+ "range": "b61b151aee8a..069a4600f6ad",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/run_q1r1_vh.sh:31",
+   "problem": "'run' mode requires only the seeds' .done files and its output folder is one-shot: after a time-limit cut or a refused seed run the reading uses fewer counted steps (the contract's 'otherwise not counted') and cannot be remade; queue q1r1u1_s5_gpu first if seed 5 is cut.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_q1r1_vh.sh:21",
+   "problem": "WC_CONTRACT is set and logged but wc_check_contract is not called, unlike run_runu1.sh.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_runu1.sh:19",
+   "problem": "The wrapper does not require GATE, so a hand launch with a repro log would run without the field gate; run_task.py launches are gated.",
+   "must": false
+  }
+ ],
+ "job": "20261214-053853_NONE_bench_review_41f2",
+ "head": "069a4600",
+ "time": "2026-12-14T05:42:21",
+ "task": "NONE"
+}
