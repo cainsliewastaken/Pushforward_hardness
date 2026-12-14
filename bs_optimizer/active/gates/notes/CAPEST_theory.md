@@ -72,3 +72,11 @@ Read: the contract whole; this note's round 1; the closed and knowledge sections
 - W3: the closed narrowing request sits in active/inbox, which the debt check does not read; filed here.
 
 OWED: narrow closed/SUMMARY.md L36 for CE, SOAP's step (1/r_lin as stand-in cap, never R, preliminary), after CAPEST is signed | closed | none
+
+# CAPEST: theory follow-up, L36 narrowed (job 20261214-042907_CAPEST_followup_f9a3, HEAD acf13a7)
+
+closed/SUMMARY.md L36 is narrowed as the OWED line above asks: 1/r_lin is a labelled stand-in cap for CE along SOAP's step only, never R, preliminary; every other direction and MSE keep the root test.
+Its clause "not yet in F21" is out of date: knowledge/facts/F21.md now carries the CE per-direction rows. Wording only; sent to closed.
+
+DONE: narrow closed/SUMMARY.md L36 for CE, SOAP's step (1/r_lin as stand-in cap, never R, preliminary), after CAPEST is signed | bs_optimizer/closed/SUMMARY.md:36
+FOLLOW-UP: CAPEST-L36-DONE -> answered: bs_optimizer/closed/SUMMARY.md
