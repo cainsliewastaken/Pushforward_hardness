@@ -1,0 +1,31 @@
+{
+ "task": "P7i2",
+ "contract_md5": "c05bfb437d1fe98536ce62d2a5d1f0bf",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.md:8",
+   "problem": "The unresolved-at-both MISS-ROUTED line concludes that the cut solve cannot place \u00ea(L) on this bench. A leg can also be unresolved because of the 60-min lane limit, a failed b_r guard or a failed |\u00ea_200 \u2212 \u00ea_50| check, none of which shows that. The line should name the rule that failed and claim no more; a lane cut or failed guard calls for a rerun or a longer ladder.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.md:8",
+   "problem": "In the unresolved branch P7i2 still ends DONE, which fires P7's revive condition in closed/INDEX.md ('Task P7i2 reaches DONE') with \u00ea(L) unresolved. State what P7 then does (L = 10 interim fallback, derivation still open) so the index can be updated with a new revive trigger.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.md:12",
+   "problem": "R-H0b and Lookups omit DF27, the k = 400 lagged solves that hit the cap and set the L = 10 fallback. Cite it beside DF40.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.md:11",
+   "problem": "THEORY.md line numbers L173 and L708 match HEAD but have moved in the working tree. Cite \u00a72.5 and \u00a75.14(e) by section.",
+   "must": false
+  }
+ ],
+ "job": "20261214-022703_P7i2_audit_25b8",
+ "head": "f0458da",
+ "time": "2026-12-14T02:31:05",
+ "role": "closed"
+}
