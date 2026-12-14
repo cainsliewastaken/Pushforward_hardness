@@ -1,0 +1,31 @@
+{
+ "task": "LSORD.u3",
+ "contract_md5": "7fcf1242ad18d708ae1746918a4cdc42",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.md:17",
+   "problem": "The contract has no '## Lookups' section (WORKER_GUIDE \u00a74), which R-H5 requires to be present and accurate. The Needed? block gives the already-tried answer, but facts used with labels, assets reused and produced, tried-before including active/, and movement history are not recorded.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.md:45",
+   "problem": "'keep order 1 if no state says raise' also covers all states reading 'indeterminate'. That is the default staying in place, not a result about order k; the knowledge entry should say so and leave R23 (a) and the order question open.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.md:23",
+   "problem": "lsord_ce's run log has an INVESTIGATE line, and a grep of bs_optimizer/ and the node notes found no 'INVESTIGATED:' line for it. It is needed before lsord_ce_r2 launches.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.md:56",
+   "problem": "run_lsord.sh's CONTRACT will pin a file under theory/inbox/; the theory merge must not move it while the wrapper points there.",
+   "must": false
+  }
+ ],
+ "job": "20261214-061659_LSORD.u3_audit_f450",
+ "head": "31e3f60a",
+ "time": "2026-12-14T06:23:29",
+ "role": "closed"
+}
