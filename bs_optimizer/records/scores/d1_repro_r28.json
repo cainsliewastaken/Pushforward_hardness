@@ -1,0 +1,18 @@
+{
+ "run": "d1_repro_r28",
+ "predictions": [
+  {
+   "id": "d1_repro_r28",
+   "quantity": "replay 150 -> 160 max |diff| on the seed-5 CE Muon states at TF32 on (held if <= 1e-6 abs and D1 REPRO OK)",
+   "predicted": "0 (bitwise); 90% in contract rev 2.9 L117, 95% in the rev 2.8 theory audit",
+   "measured": "0 abs; POOL MD5 OK; D1 REPRO OK; D1 OK",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d1_repro_r28.log:14",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-074005_D1_score_judgement_3755",
+ "head": "b0ae430e",
+ "time": "2026-12-14T10:25:53",
+ "task": "D1"
+}
