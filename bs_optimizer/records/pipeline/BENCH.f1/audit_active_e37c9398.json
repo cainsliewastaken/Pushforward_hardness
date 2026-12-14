@@ -1,0 +1,17 @@
+{
+ "task": "BENCH.f1",
+ "contract_md5": "e37c9398c93a3817f3be5bbc101b83b1",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:26",
+   "problem": "The fix must be installed before d4_onestep_ce_r26 starts, but the contract does not hold that run, and D4_active.md L237-240 already carries its RUN and PLAN lines. If it starts on md5 29675253, the trace prediction cannot be scored from it. Active ruling: the run waits for this install and D4's code row on the new md5; code or the coordinator applies the hold before a GPU node is set.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-005953_BENCH.f1_audit_f02f",
+ "head": "7b93d11",
+ "time": "2026-12-14T01:05:14",
+ "role": "active"
+}
