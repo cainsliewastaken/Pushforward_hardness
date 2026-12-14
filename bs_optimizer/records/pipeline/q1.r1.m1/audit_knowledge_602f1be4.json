@@ -1,0 +1,31 @@
+{
+ "task": "q1.r1.m1",
+ "contract_md5": "602f1be4877aabc01db67b52ed53a7f5",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.m1.md:6",
+   "problem": "The question ('q1.r1 reads s_A at least 1 at 5 of 5 states') and the prediction's basis (line 40) omit DF68's call 97, where s_A is 0.884 and 0.844 inside F3's 25-105 window; DF68 is not in Facts used.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.m1.md:24",
+   "problem": "A6 is called 'proposed, not run', but closed/INDEX.md has it closed (owner, 2026-12-13), so the Decision block's 'A6's F3-on-squared-error item' no longer exists.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.m1.md:28",
+   "problem": "diag.py's commit is not recorded, so compare a5_line's printed |d| with the saved dnorm at k = 25, 45, 65, 85, 105 (0.5424, 0.6154, 0.6713, 0.7601, 0.7907) before calling the states F3's own.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.m1.md:36",
+   "problem": "A follow-up on why rates 0.025/0.03 differ from 0.01 would compare seed 6 (DF68) with seed 5 (F3), so rate and seed both differ.",
+   "must": false
+  }
+ ],
+ "job": "20261214-031146_q1.r1.m1_audit_a4f1",
+ "head": "bb4cce6",
+ "time": "2026-12-14T03:14:50",
+ "role": "knowledge"
+}
