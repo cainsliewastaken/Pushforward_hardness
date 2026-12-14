@@ -1,0 +1,18 @@
+{
+ "task": "RUN.u1",
+ "dir": "held/RUN.u1/code_r01/",
+ "install": [
+  {
+   "file": "runu1_coeffs.py",
+   "to": "bs_optimizer/bench/runu1_coeffs.py"
+  },
+  {
+   "file": "run_runu1.sh",
+   "to": "bs_optimizer/bench/run_runu1.sh"
+  }
+ ],
+ "job": "20261214-051302_RUN.u1_code_d1cf",
+ "head": "961a4037",
+ "time": "2026-12-14T05:16:33",
+ "role": "code"
+}
