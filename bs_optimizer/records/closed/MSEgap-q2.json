@@ -1,0 +1,9 @@
+{
+ "item": "MSEgap:q2",
+ "decision": "keep_closed",
+ "reason": "The k=60 cause (cap along u(g) or the prior m-) is unproven but already covered by a live task in active/: BGKSTEP rev 2 (md5 9d097bce, unsigned, audit/revise jobs queued) saves and reads each arm's own state at t=10..100 including k=60, with cap-set flags; theory follow-ups FU-2c10c1d340 and FU-820aa1b071 point to it. A new task would duplicate it (R-H5). Reopen if BGKSTEP is dropped, held or closed, loses the MSE k=60 state or reading, or its scored MSE readout leaves cap vs prior undecided.",
+ "job": "20261213-202953_NONE_closed_review_3095",
+ "head": "b86d025",
+ "time": "2026-12-13T23:22:39",
+ "task": "NONE"
+}
