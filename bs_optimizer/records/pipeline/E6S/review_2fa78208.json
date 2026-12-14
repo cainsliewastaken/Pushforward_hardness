@@ -1,0 +1,16 @@
+{
+ "task": "E6S",
+ "diff_md5": "2fa78208c7830c73289e99d70194c45e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/E6S/code_r01/e6s.py:455",
+   "problem": "The nu integrity check is first exercised in the gated GPU run (the CPU smoke skips it, since a CPU draw is another stream). A mismatch stops at the first state with no reading (fail-safe) but costs the run.",
+   "must": false
+  }
+ ],
+ "job": "20261214-021229_E6S_code_review_7ecf",
+ "head": "81603f4",
+ "time": "2026-12-14T02:17:56",
+ "role": "code"
+}
