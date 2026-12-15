@@ -28,13 +28,13 @@ STATUS_OF = {"PROPOSED": "proposed", "DRAFTED": "contract_pending_audit", "AUDIT
              "AUDITED": "contract_pending_audit", "HOLD_OWNER": "contract_pending_audit",
              "CONSOLIDATED": "contract_pending_audit", "SIGNED": "approved_to_run", "CODE": "approved_to_run",
              "CODE_PASS": "approved_to_run", "INSTALLED": "approved_to_run", "RUNNING": "running", "DONE": "done",
-             "HELD": "on_hold_inconclusive", "CLOSED": "closed"}
+             "HELD": "on_hold_inconclusive", "CLOSED": "closed", "PARKED": "parked"}
 NEXT_OF = {"PROPOSED": "draft job (proposing role)", "DRAFTED": "audit jobs on the current md5",
            "AUDITING": "audit jobs running", "AUDITED": "revise job (BLOCK) or consolidate job",
            "HOLD_OWNER": "owner answer (swarm answer --prompt n)", "CONSOLIDATED": "sign.py (dispatcher)",
            "SIGNED": "code job, or notice of the first run", "CODE": "code_review job", "CODE_PASS": "install job",
            "INSTALLED": "notice of the first run", "RUNNING": "next run step (score, RUNS row, fact, follow-up)",
-           "DONE": "closure checks or a new plan", "HELD": "its TRIGGER", "CLOSED": "-", "STUCK": "owner: task STUCK"}
+           "DONE": "closure checks or a new plan", "HELD": "its TRIGGER", "CLOSED": "-", "PARKED": "unpark with a design ledger row", "STUCK": "owner: task STUCK"}
 DIR = {"theory": "theory", "knowledge": "knowledge", "closed": "closed", "active": "active", "code": "active",
        "coordinator": "active"}
 

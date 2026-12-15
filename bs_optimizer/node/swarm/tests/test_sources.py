@@ -204,12 +204,19 @@ _env.commit("real", bs_optimizer__theory__new_md="x\n")
 S.cycle(); T.ok(len([j for j in Q.jobs("theory", "pending") if j["kind"] == "propose_next"]) == 1, "a qualifying commit re-arms")
 ac = [j for j in Q.jobs("active", "pending") if j["kind"] == "propose_next"][0]
 fp = ac["write"][0]; open(os.path.join(R, fp), "w").write("draft\n")
-txt = "PROPOSE: task | new | test the new step | %s" % fp
-T.ok(not F.validate(ac, txt, R), "PROPOSE line naming a written file in the write set is valid")
+txt = "PROPOSE: task | new | DS-1: test the new step | %s" % fp
+T.ok(not F.validate(ac, txt, R), "PROPOSE line naming a ledger row and a written file in the write set is valid (%s)" % F.validate(ac, txt, R))
+T.ok(any("DS-<n>" in x for x in F.validate(ac, "PROPOSE: task | new | test the new step | %s" % fp, R)), "a proposal naming no ledger row is refused (owner 2026-12-14)")
+T.ok(any("not a row" in x for x in F.validate(ac, "PROPOSE: task | new | DS-8: x | %s" % fp, R)), "a row not in the ledger is refused")
+T.ok(not F.validate(ac, "PROPOSE: task | new | DS-new: a damped prior | %s" % fp, R), "DS-new proposes a new row")
 T.ok(F.validate(ac, "PROPOSE: task | new | x | bs_optimizer/elsewhere.md", R), "PROPOSE naming a file outside the write set is bad")
 Q.move(ac, "pending", "running", "t"); S.on_end(ac, txt)
 T.ok(any(j["kind"] == "draft" and j["source"] == "propose_next:%s" % ac["id"] for j in Q.jobs("active", "pending")), "PROPOSE -> PROPOSED task + draft job")
-T.ok(any(f.startswith(C.p("tasks", "P")) for f in __import__("glob").glob(C.p("tasks", "*.json"))), "PROPOSED task record made")
+_pt = [C.read_json(f) for f in __import__("glob").glob(C.p("tasks", "P*.json"))]
+T.ok(_pt and _pt[0].get("design") == "DS-1", "PROPOSED task record made under the row it named")
+_nw = S.add_design_row("a damped prior", "PNEW", fp, ac)
+_lg = open(os.path.join(R, C.DESIGN_FILE)).read()
+T.ok(_nw == "DS-3" and "| DS-3 | a damped prior | candidate | PNEW |" in _lg and "DS-3" in C.design_ids(), "DS-new: code appends the next row as a candidate")
 clear(); C.write_json(C.p("PAUSE"), {"time": 1})
 for r in C.ROLES:
     S.state()

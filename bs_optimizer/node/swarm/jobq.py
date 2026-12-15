@@ -44,11 +44,11 @@ BATCHABLE = {"index_row", "records"}   # score_judgement and fact each return on
 TEMPLATES = {
     # 2026-12-13 (owner: "so convert this"): the pipeline's forks return record blocks (pipeline.py); no verdict lines
     "draft": "Role {role}, HEAD {head}. Draft the contract for task {task} into {target}. {quote} Then end the reply with exactly one fenced ```record block holding JSON: "
-             "{{\"task\": \"{task}\", \"contract\": \"{target}\", \"decision\": {{\"next\": \"<the next decision the result changes>\", \"precision\": \"<what it needs>\", \"effort\": \"small|medium|large\", \"effort_why\": \"...\", \"at\": <contract line>}}, \"needed\": {{\"theory\": {{\"answer\": \"not_answered|partly|answered\", \"at\": <line>, \"cites\": [\"<path>:<line>\"]}}, \"knowledge\": {{\"answer\": \"not_measured|partly|measured\", ...}}, \"closed\": {{\"answer\": \"not_tried|tried\", ...}}}}, \"needs_code\": true|false, \"runs\": "
+             "{{\"task\": \"{task}\", \"contract\": \"{target}\", \"decision\": {{\"design\": \"<DS-n: the row of bs_optimizer/DESIGN_LEDGER.md whose choice the result changes>\", \"next\": \"<the next decision the result changes>\", \"precision\": \"<what it needs>\", \"effort\": \"small|medium|large\", \"effort_why\": \"...\", \"at\": <contract line>}}, \"needed\": {{\"theory\": {{\"answer\": \"not_answered|partly|answered\", \"at\": <line>, \"cites\": [\"<path>:<line>\"]}}, \"knowledge\": {{\"answer\": \"not_measured|partly|measured\", ...}}, \"closed\": {{\"answer\": \"not_tried|tried\", ...}}}}, \"needs_code\": true|false, \"runs\": "
              "[{{\"label\": \"<run label>\", \"command\": \"<one line, run in bs_optimizer/bench/>\", \"minutes\": <n>, \"mem_mib\": <n>, \"where\": \"gpu|cpu\", \"lane\": 0, \"smoke\": false}}, ...]}}. needs_code is true when the contract needs new or changed code; smoke is true only for a pre-run check that no prediction names and that prints a line with SMOKE OK when it passes (code then records it: no score or fact job); runs lists the "
              "run specs in the order they run ([] for a derivation with no run). An experiment whose question is answered by output that already exists lists no runs and adds \"no_run\": \"<path of that saved output: repo path or $SCRATCH/...>\"; signed, it closes as decided from it. decision and needed are the contract's Decision and Needed? blocks as fields (R-H00, R-H0a-c): at is the contract line where each is written; any answer but the first cites existing non-blank lines as repo paths (bs_optimizer/theory/THEORY.md:<line>); code refuses a record without them.",
     "revise": "Role {role}, HEAD {head}. Revise {target} (task {task}, md5 {md5}) for these must findings: {block}. Then end the reply with exactly one fenced ```record block holding JSON: "
-              "{{\"task\": \"{task}\", \"contract\": \"{target}\", \"decision\": {{\"next\": \"<the next decision the result changes>\", \"precision\": \"<what it needs>\", \"effort\": \"small|medium|large\", \"effort_why\": \"...\", \"at\": <contract line>}}, \"needed\": {{\"theory\": {{\"answer\": \"not_answered|partly|answered\", \"at\": <line>, \"cites\": [\"<path>:<line>\"]}}, \"knowledge\": {{\"answer\": \"not_measured|partly|measured\", ...}}, \"closed\": {{\"answer\": \"not_tried|tried\", ...}}}}, \"needs_code\": true|false, \"runs\": "
+              "{{\"task\": \"{task}\", \"contract\": \"{target}\", \"decision\": {{\"design\": \"<DS-n: the row of bs_optimizer/DESIGN_LEDGER.md whose choice the result changes>\", \"next\": \"<the next decision the result changes>\", \"precision\": \"<what it needs>\", \"effort\": \"small|medium|large\", \"effort_why\": \"...\", \"at\": <contract line>}}, \"needed\": {{\"theory\": {{\"answer\": \"not_answered|partly|answered\", \"at\": <line>, \"cites\": [\"<path>:<line>\"]}}, \"knowledge\": {{\"answer\": \"not_measured|partly|measured\", ...}}, \"closed\": {{\"answer\": \"not_tried|tried\", ...}}}}, \"needs_code\": true|false, \"runs\": "
               "[{{\"label\": \"<run label>\", \"command\": \"<one line, run in bs_optimizer/bench/>\", \"minutes\": <n>, \"mem_mib\": <n>, \"where\": \"gpu|cpu\", \"lane\": 0, \"smoke\": false}}, ...], \"wording_only\": true|false, \"answers\": [{{\"finding\": \"<id>\", \"fixed\": "
               "\"<path>:<line>\"}} or {{\"finding\": \"<id>\", \"disputed\": \"<reason>\"}}]}}, one answer for each "
               "of {musts}. An experiment whose question is answered by output that already exists lists no runs and adds \"no_run\": \"<path of that saved output: repo path or $SCRATCH/...>\"; signed, it closes as decided from it. wording_only is true only if no number, threshold, decision, cited path or run changed; then "
@@ -83,7 +83,7 @@ TEMPLATES = {
                        "\"target\"|\"estimator\"|\"readout\"|\"code\"|\"path\", \"question\": \"<what the new task finds "
                        "out>\"}} (check the per-step causes target, estimator, readout and code before path; cause \"path\" "
                        "needs \"per_step_ruled_out\": [all four]), or {{\"action\": \"no_task\", \"reason\": \"...\"}}. "
-                       "Each miss with action task becomes a new task. A theory statement this result contradicts is an entry "
+                       "Each miss with action task becomes a new task, under its task's design row; a miss whose answer would change no design choice (no row of bs_optimizer/DESIGN_LEDGER.md) is action no_task with reason \"PARKED: <why>\" (owner 2026-12-14). A theory statement this result contradicts is an entry "
                        "{{\"statement\": \"<path>:<line>\", \"result\", \"question\"}} of contradicts. A run that measured "
                        "nothing (smoke, crash, refusal): {{\"run\": \"{run}\", \"not_scorable\": \"<reason>\", "
                        "\"predictions\": []}}.",
@@ -104,10 +104,13 @@ TEMPLATES = {
             "[\"<one change to SUMMARY.md's Unexplained differences, per INDEX.md's 'Then compare' rule>\"] ([] if none), "
             "\"existing\": \"<fact id, for not_new>\", \"reason\": \"<for not_new / not_a_result>\", "
             "\"differences\": [{{\"question\", \"cover\": \"full\"|\"partial\"|\"none\", \"task\": \"<task id or "
-            "null>\", \"uncovered\": \"<what is left>\"}}], \"bears_on_closed\": [\"<closed item id>\"]}}. List every "
+            "null>\", \"uncovered\": \"<what is left>\", \"design\": \"<DS-n>\"|\"none\", \"parked\": \"<why no design "
+            "choice depends on it, for none>\"}}], \"bears_on_closed\": [\"<closed item id>\"]}}. List every "
             "difference this result leaves unexplained. Before calling a cover full, check what the covering task actually "
-            "tests; a partial cover states what is left. Each partial or uncovered difference becomes a new task; each "
-            "closed item named goes to the closed role.",
+            "tests; a partial cover states what is left. A partial or uncovered difference becomes a new task only when "
+            "its answer would change the choice of a row of the design ledger bs_optimizer/DESIGN_LEDGER.md (design: that row's id); "
+            "otherwise it is recorded PARKED (design: \"none\", with the reason) and gets no task (owner 2026-12-14). "
+            "Each closed item named goes to the closed role.",
     "followup": "Role {role}, HEAD {head}. Give the FOLLOW-UP for {item} ({why}) in {target}. Reply rule (checked by "
                 "code, forms.check_src): every line of your reply outside the outbound block that states a decimal number "
                 "must end with 'SRC: <path>:<line>', and that line of that file must contain the number as written; a number "
@@ -119,7 +122,8 @@ TEMPLATES = {
                      "{target}, then end the reply with exactly one fenced ```record block holding JSON: {{\"item\": "
                      "\"{item}\", \"decision\": \"reopen\"|\"keep_closed\", \"reason\": \"...\", \"kind\": "
                      "\"theory\"|\"experiment\" (reopen only), \"question\": \"<what the reopened task answers>\" "
-                     "(reopen only)}}. A reopen becomes a new task.",
+                     "(reopen only), \"design\": \"<DS-n: the row of bs_optimizer/DESIGN_LEDGER.md whose choice it changes>\" "
+                     "(reopen only)}}. A reopen becomes a new task; reopen only when a ledger row's choice depends on it.",
     "bench_review": "Role code, HEAD {head}. Review the change to {target} in commits {item} (diff md5 {md5}) end to end: "
                     "does each changed script still do what its contracts say; refusals before any write; non-finite values "
                     "stop the run. Write the review to {note}, then end the reply with exactly one fenced ```record block "
@@ -158,8 +162,20 @@ TEMPLATES = {
     "expert_init": "You are the {role} expert of this swarm. Read each of these files in full with the Read tool, one Read "
                    "per file: {files}. Then reply with exactly two lines: 'RESTATEMENT: {role} | <the goal, the target and "
                    "your role's question, one sentence each>' and 'READ: <the files you read, space-separated>'.",
-    "propose_next": "Role {role}, HEAD {head}. Open items: {items}. Propose the next piece of work for this role under "
-                    "the charter, or reply NOTHING with the reason.",
+    "propose_next": "Role {role}, HEAD {head}. Open items: {items}. Read the design ledger bs_optimizer/DESIGN_LEDGER.md first. The swarm "
+                    "exists to make our optimizer better per flop (CHARTER §1); every task serves a choice in our step. "
+                    "Propose one of: (a) a change to our optimizer's step: memory (the kernel or uncertainty estimate) or "
+                    "operator (the approximate Gauss-Newton step), with the mechanism, from the theory or a named fact, by "
+                    "which it should raise accuracy per flop, and the cheapest full training run that compares it with the "
+                    "current design (one-step readings alone do not decide a design: BGKSTEP's derived gain won per step and "
+                    "lost over its own run); or (b) a question whose answer chooses between two named options of a ledger "
+                    "row, saying which answer picks which option. A published optimizer (SOAP, Adam, Muon) appears only as a "
+                    "reference measured beside a design arm, never as the subject: 'why does published X do Y' is a task "
+                    "only when a ledger row's choice depends on the answer, and the proposal says which. Seed counts are "
+                    "not a reason for a task. Write the proposal to the file below, then reply one line per proposal: "
+                    "'PROPOSE: <task|contract|followup> | <task id or new> | DS-<n>: <what> | <file>' for a row of the "
+                    "ledger, or '... | DS-new: <the change, one line> | <file>' for a new candidate change (code adds the "
+                    "row). Or reply 'NOTHING: <reason>' alone.",
 }
 for _k in SCRIPTED_KINDS:
     TEMPLATES.setdefault(_k, "SCRIPT {script} {item}")

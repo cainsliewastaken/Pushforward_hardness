@@ -21,6 +21,8 @@ def fresh(repo=True):
         for f in ("CHARTER.md", "SWARM_SETUP.md", "AUDIT_RUBRIC.md", "WORKER_GUIDE.md"):
             open(os.path.join(r, "bs_optimizer", f), "w").write("# %s\nrule 1\n" % f)
         open(os.path.join(r, "bs_optimizer/STATUS.json"), "w").write('{"directions": []}\n')
+        open(os.path.join(r, "bs_optimizer/DESIGN_LEDGER.md"), "w").write(
+            "# ledger\n\n| id | choice |\n|---|---|\n| DS-1 | the gain |\n| DS-2 | the scale |\n")
         g = ["git", "-C", r]
         subprocess.check_call(g + ["init", "-q"])
         subprocess.check_call(g + ["config", "user.email", "t@t"]); subprocess.check_call(g + ["config", "user.name", "t"])

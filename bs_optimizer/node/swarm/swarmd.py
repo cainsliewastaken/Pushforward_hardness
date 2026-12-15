@@ -35,7 +35,8 @@ import forms as F  # noqa: E402
 # compact file whose FROM md5 no longer matches its full file is debt (swdebt COMPACT-stale) until rebuilt.
 RULEFILES_ALL = ["bs_optimizer/compact/CHARTER.compact.md", "bs_optimizer/compact/SWARM_SETUP.compact.md",
                  "bs_optimizer/compact/AUDIT_RUBRIC.compact.md", "bs_optimizer/node/FORMAT.md",
-                 "bs_optimizer/node/FORMAT_DEBT.md", "bs_optimizer/compact/WORKER_GUIDE.compact.md"]
+                 "bs_optimizer/node/FORMAT_DEBT.md", "bs_optimizer/compact/WORKER_GUIDE.compact.md",
+                 "bs_optimizer/DESIGN_LEDGER.md"]     # owner 2026-12-14: every expert reads the design ledger
 RULEFILES_EXTRA = {"theory": ["best_step/BEST_STEP.md", "bs_optimizer/theory/"],
                    "active": ["best_step/BEST_STEP.md", "bs_optimizer/theory/"]}
 UPDATE_DENY = re.compile(r"(^|/)audit_calibration/|KEY|calib_keys|(^|/)CASES\.md$|(^|/)LOG\.md$|calib.*result", re.I)

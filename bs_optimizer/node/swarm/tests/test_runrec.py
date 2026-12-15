@@ -19,6 +19,7 @@ def blk(o):
     return "prose\n```record\n%s\n```\n" % json.dumps(o)
 
 
+_tk0 = K.new("TK"); _tk0.update(design="DS-1", design_depth=0, state="RUNNING"); K.save(_tk0)   # the design task (owner 2026-12-14)
 sj = Q.make("theory", "score_judgement", task="TK", source="after_run:r1@x", fields={"labels": "r1", "run": "r1"},
             write=["bs_optimizer/active/gates/notes/TK_theory.md"])
 T.ok(not Q.check(sj), "score job with the record template passes the job check (%s)" % Q.check(sj))
@@ -66,7 +67,7 @@ paths = RR.apply(sj, blk(good))
 RR.commit(paths, "records: test")
 rec = C.read_json(os.path.join(R, "bs_optimizer/records/scores/r1.json"))
 T.ok(rec and rec["job"] == sj["id"] and rec["task"] == "TK", "score record written with job and task")
-tasks = sorted(os.listdir(C.p("tasks")))
+tasks = sorted(n for n in os.listdir(C.p("tasks")) if n != "TK.json")
 T.ok(tasks == ["TK.c1.json", "TK.m1.json"], "one task per miss-with-task and per contradiction, none for no_task (%s)" % tasks)
 tm = K.load("TK.m1")
 T.ok(tm["kind"] == "experiment" and tm["state"] == "PROPOSED" and tm["origin"]["cause"] == "readout" and tm["reviewed"] is None, "miss task fields")
@@ -129,10 +130,12 @@ fk["fields"].pop("newdir"); fk["write"] = ["bs_optimizer/knowledge/"]   # a job 
 fk["text"] = Q.render("fact", fk["fields"])
 T.ok("knowledge/facts/<ID>.md" in fk["text"], "an old-form fact job (no newdir) keeps its old prompt on a re-render")
 T.ok(not Q.check(fk), "fact job with the record template passes the job check")
-tk = K.new("TK"); tk["state"] = "DRAFTED"; K.save(tk)
+tk = K.new("TK"); tk.update(state="DRAFTED", design="DS-1", design_depth=0); K.save(tk)
 fgood = {"item": "r1", "outcome": "fact", "facts": [{"id": "DF1", "values": [{"name": "held", "value": 0.25, "source": SRC}]}],
-         "differences": [{"question": "why is held below the batch value?", "cover": "partial", "task": "TK", "uncovered": "the CE case"},
-                         {"question": "why does seed 7 differ?", "cover": "none", "task": None, "uncovered": "all of it"},
+         "differences": [{"question": "why is held below the batch value?", "cover": "partial", "task": "TK", "uncovered": "the CE case", "design": "DS-1"},
+                         {"question": "why does the CE arm differ?", "cover": "none", "task": None, "uncovered": "all of it", "design": "DS-2"},
+                         {"question": "why does published X do Y?", "cover": "none", "task": None, "uncovered": "all of it", "design": "none",
+                          "parked": "no ledger row depends on it"},
                          {"question": "known", "cover": "full", "task": "TK"}],
          "bears_on_closed": ["C11"]}
 T.ok(RR.validate(fk, blk(fgood)) == [], "valid fact record passes (%s)" % RR.validate(fk, blk(fgood)))
@@ -149,6 +152,9 @@ fbad(lambda r_: r_["facts"][0]["values"][0].pop("source"), "source must be", "a 
 fbad(lambda r_: r_["differences"][0].update(task="NOPE"), "has no record", "a cover naming a task with no record is refused")
 fbad(lambda r_: r_["differences"][0].pop("uncovered"), "what is left", "a partial cover must say what is left")
 fbad(lambda r_: r_["differences"][1].update(cover="maybe"), "cover", "cover must be full, partial or none")
+fbad(lambda r_: r_["differences"][1].pop("design"), "design must be", "an uncovered difference names a ledger row or none (owner 2026-12-14)")
+fbad(lambda r_: r_["differences"][1].update(design="DS-9"), "design must be", "a row not in the ledger is refused")
+fbad(lambda r_: r_["differences"][2].pop("parked"), "parked", "design none needs the parked reason")
 fbad(lambda r_: r_.update(outcome="not_new", facts=[]), "needs a reason", "not_new needs a reason")
 fbad(lambda r_: r_.update(outcome="not_new", reason="held", existing="DF7"), "existing", "not_new must name an existing fact")
 T.ok(RR.validate(fk, blk({"item": "r1", "outcome": "not_a_result", "reason": "smoke"})) == [], "not_a_result with a reason passes")
@@ -157,6 +163,25 @@ T.ok(os.path.exists(os.path.join(R, "bs_optimizer/records/facts/r1.json")), "fac
 us = sorted(n for n in os.listdir(C.p("tasks")) if ".u" in n)
 T.ok(us == ["TK.u1.json", "TK.u2.json"], "the partial and the uncovered difference each open a task, the full cover none (%s)" % us)
 T.ok(K.load("TK.u1")["question"] == "the CE case", "a partial cover's task asks what is left")
+T.ok(K.load("TK.u1")["design"] == "DS-1" and K.load("TK.u2")["design"] == "DS-2" and K.load("TK.u2")["design_depth"] == 1,
+     "each task carries the row its difference named, one level below its parent")
+_fr = json.load(open(os.path.join(R, "bs_optimizer/records/facts/r1.json")))
+T.ok(_fr["differences"][2].get("opened") is None, "a difference with design none is recorded PARKED and opens no task")
+# depth and inheritance (owner 2026-12-14): a task more than 2 levels below its design task, or with no row, is PARKED
+_o = {"record": "x", "entry": "y"}
+_, _d2 = RR.open_task("TK.u1", "u", "theory", "deeper", _o)
+_, _d3 = RR.open_task(_d2["id"], "u", "theory", "deeper still", _o)
+T.ok(_d2["state"] == "PROPOSED" and _d2["design_depth"] == 2 and _d3["state"] == "PARKED" and _d3["design_depth"] == 3,
+     "depth 2 is kept, depth 3 is parked (%s %s)" % (_d2.get("design_depth"), _d3["state"]))
+_nd0 = K.new("ND"); K.save(_nd0)
+_, _nd1 = RR.open_task("ND", "u", "theory", "why", _o)
+T.ok(_nd1["state"] == "PARKED" and "no design item" in _nd1["history"][-1]["why"], "a task whose parent names no row is parked")
+_, _bf = RR.open_task("BENCH", "f", "code", "fix", _o)
+T.ok(_bf["state"] == "PROPOSED", "a bench fix is never parked")
+T.ok(not [t for t in RR.all_tasks() if t["state"] == "PARKED"] and len([t for t in RR.all_tasks(parked=True) if t["state"] == "PARKED"]) == 2,
+     "parked tasks are left out of the pipeline's task list")
+for _t in (_d2, _d3, _nd0, _nd1, _bf):
+    os.remove(K.path(_t["id"]))
 cj = [j for j in Q.jobs("closed", "pending") if j["source"] == "records:closed:r1:C11"]
 T.ok(len(cj) == 1 and not Q.check(cj[0]), "a closed item named goes to the closed role")
 T.ok(not [x for x in rows() if x[1].startswith("REC-closed")], "the closed job clears REC-closed")
@@ -171,7 +196,7 @@ cj = [j for j in Q.jobs("closed", "pending") if j["source"] == "records:closed:r
 T.ok(cj["kind"] == "closed_review" and not Q.check(cj), "closed item -> closed_review job")
 T.ok(RR.validate(cj, blk({"item": "r1:C11", "decision": "reopen", "reason": "new evidence"})) != [], "a reopen without kind and question is refused")
 T.ok(RR.validate(cj, blk({"item": "r1:C11", "decision": "keep_closed"})) != [], "keep_closed without a reason is refused")
-reo = {"item": "r1:C11", "decision": "reopen", "reason": "r1 shows the two codes differ at refresh", "kind": "experiment", "question": "does re-sorting v explain the gap?"}
+reo = {"item": "r1:C11", "decision": "reopen", "reason": "r1 shows the two codes differ at refresh", "kind": "experiment", "question": "does re-sorting v explain the gap?", "design": "DS-2"}
 T.ok(RR.validate(cj, blk(reo)) == [], "valid reopen passes")
 RR.apply(cj, blk(reo))
 T.ok(K.load("C11.r1") and K.load("C11.r1")["state"] == "PROPOSED", "a reopen opens a task")
@@ -252,7 +277,7 @@ fnew = {"item": "r2", "outcome": "fact",
         "facts": [{"id": "NEW1", "area": "designs", "index": {"outcome": "held is 0.25", "labels": "prelim", "status": "open", "run": "`$SCRATCH/r2/`"},
                    "values": [{"name": "held", "value": 0.25, "source": SRC}]}],
         "assets": [{"path": "`$SCRATCH/r2/state.pt`", "what": "state at k=150", "setting": "CE, seed 5", "run": "r2", "fact": "NEW1"}],
-        "summary": ["add: r2's held value differs from DF1"], "differences": [{"question": "why does r2 differ from DF1?", "cover": "none", "uncovered": "all"}]}
+        "summary": ["add: r2's held value differs from DF1"], "differences": [{"question": "why does r2 differ from DF1?", "cover": "none", "uncovered": "all", "design": "DS-1"}]}
 T.ok(RR.validate(fa, blk(fnew)) == [], "new-form fact record passes (%s)" % RR.validate(fa, blk(fnew)))
 _b = json.loads(json.dumps(fnew)); _b["facts"][0]["id"] = "DF5"
 T.ok(any("NEW1" in x for x in RR.validate(fa, blk(_b))), "a new-form job may not pick its own id")

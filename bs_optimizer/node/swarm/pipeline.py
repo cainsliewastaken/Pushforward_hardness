@@ -516,6 +516,10 @@ def check_decision(rec, contract, launch_head=None):
             p.append("decision.%s is required (R-H00)" % f)
     if d.get("effort") not in EFFORT:
         p.append("decision.effort must be small, medium or large (R-H00)")
+    # owner 2026-12-14: the decision is a choice in our step, a row of the design ledger (bench fixes exempt)
+    if not str(rec.get("task", "")).startswith("BENCH") and str(d.get("design", "")) not in C.design_ids():
+        p.append("decision.design must be the row of %s whose choice this result changes (got %r; R-H00, owner "
+                 "2026-12-14)" % (C.DESIGN_FILE, d.get("design")))
     if not _line_ok(contract, d.get("at")):
         p.append("decision.at must be the contract line of the Decision block (%s)" % d.get("at"))
     nd = rec.get("needed")

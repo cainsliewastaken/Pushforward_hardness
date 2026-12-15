@@ -508,7 +508,8 @@ def role_inputs(role):
     """What a role's propose_next reads: its expert's files, its own and its proposal directory, and the knowledge
     index (a new result is indexed there)."""
     sd = os.path.basename(C.bso())
-    out = ["%s/%s/" % (sd, role), "%s/%s/" % (sd, PROPOSE_DIR.get(role, role)), "%s/knowledge/INDEX.md" % sd]
+    out = ["%s/%s/" % (sd, role), "%s/%s/" % (sd, PROPOSE_DIR.get(role, role)), "%s/knowledge/INDEX.md" % sd,
+           C.DESIGN_FILE]
     try:
         import experts
         out += experts.role_files(role)
@@ -567,6 +568,25 @@ def src_propose(s, seen):
             ps[role] = {"job": j["id"], "start": C.now(), "nothing": False}
 
 
+def add_design_row(change, tid, fpath, job):
+    """A 'DS-new' proposal: code appends a candidate row to the design ledger and commits it (owner 2026-12-14)."""
+    fp = os.path.join(C.repo(), C.DESIGN_FILE)
+    try:
+        txt = open(fp, encoding="utf-8").read()
+    except OSError:
+        C.alarm("sources", "DS-new from %s but %s is missing" % (job["id"], C.DESIGN_FILE))
+        return None
+    n = max([int(x[3:]) for x in C.design_ids()] or [0]) + 1
+    row = "| DS-%d | %s | candidate | %s | %s (%s) |\n" % (n, change.replace("|", "/")[:300], tid, fpath, job["id"])
+    with open(fp, "a", encoding="utf-8") as f:
+        f.write(("" if txt.endswith("\n") else "\n") + row)
+    import runrec
+    r = runrec.commit([C.DESIGN_FILE], "design ledger: DS-%d candidate from %s" % (n, job["id"]))
+    if r is not True:
+        C.alarm("sources", "design ledger commit failed for DS-%d: %s" % (n, r))
+    return "DS-%d" % n
+
+
 def on_end(job, text):
     """Called by the dispatcher after a job ended ok (propose_next outcome; index_row description; a record task's draft)."""
     if job["kind"] == "propose_next":
@@ -586,10 +606,18 @@ def on_end(job, text):
                 kind, tid, what, fpath = m.groups()
                 if tid == "new":
                     tid = "P%s%s" % (time.strftime("%m%d%H%M", time.localtime(C.now())), job["role"][:2])
+                ds = re.match(r"^(DS-\d+|DS-new):\s*(.*)$", what)
+                if ds and ds.group(1) == "DS-new":
+                    ds_id = add_design_row(ds.group(2), tid, fpath, job)
+                else:
+                    ds_id = ds.group(1) if ds else None
                 try:
                     import tasks as K
-                    if kind in ("task", "contract") and not K.load(tid):
-                        K.save(K.new(tid))
+                    if kind in ("task", "contract"):
+                        t = K.load(tid) or K.new(tid)
+                        if ds_id and not t.get("design"):
+                            t["design"], t["design_depth"] = ds_id, 0
+                        K.save(t)
                 except ImportError:
                     pass
                 nk = "draft" if kind in ("task", "contract") else "followup"

@@ -57,6 +57,21 @@ def iso(t=None):
     return time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now() if t is None else t))
 
 
+DESIGN_FILE = "bs_optimizer/DESIGN_LEDGER.md"      # the design ledger (owner 2026-12-14): rows '| DS-<n> | ...'
+DESIGN_ID = __import__("re").compile(r"\bDS-\d+\b")
+DEPTH_MAX = 2                               # a why-task more than 2 levels below its design task is parked
+
+
+def design_ids():
+    """The ids of the design ledger's rows ('| DS-<n> |' at a line start)."""
+    import re as _re
+    try:
+        txt = open(os.path.join(repo(), DESIGN_FILE), encoding="utf-8").read()
+    except OSError:
+        return set()
+    return set(_re.findall(r"^\|\s*(DS-\d+)\s*\|", txt, _re.M))
+
+
 def p(*parts):
     return os.path.join(sw(), *parts)
 

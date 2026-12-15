@@ -558,7 +558,9 @@ else:
     for b in re.findall(r"^- (.+)$", m.group(1), re.M):
         cov = re.findall(r"COVERED: ([A-Za-z0-9_\-]+)", b)
         req = re.findall(r"REQUESTED: (active/inbox/\S+?\.md)", b)
-        ok = any(c in open_ids for c in cov) or any(os.path.exists(os.path.join(BSO, r)) for r in req)
+        # owner 2026-12-14: a gap no design ledger row depends on ends 'PARKED: <reason>' and owes no task
+        ok = any(c in open_ids for c in cov) or any(os.path.exists(os.path.join(BSO, r)) for r in req) or \
+            bool(re.search(r"PARKED: \S", b))
         if not ok:
             debt.append(("knowledge", "unexplained difference with no open task or filed request (R-H15): %s" % b[:90]))
 
@@ -594,6 +596,8 @@ _bul = re.findall(r"^- (.+)$", m.group(1), re.M) if m else []
 
 
 def _rs2_ok(b):
+    if re.search(r"PARKED: \S", b):       # owner 2026-12-14
+        return True
     return any(c in open_ids for c in re.findall(r"COVERED: ([A-Za-z0-9_\-]+)", b)) or \
         any(os.path.isfile(os.path.join(BSO, r)) for r in re.findall(r"REQUESTED: (active/inbox/\S+?\.md)", b))
 

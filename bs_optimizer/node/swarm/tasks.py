@@ -3,9 +3,10 @@
 
 States: 1 PROPOSED, 2 DRAFTED, 3 AUDITING, 4 AUDITED, 5 CONSOLIDATED, 6 SIGNED, 7 CODE, 8 CODE_PASS, 9 INSTALLED,
 10 NOTICED, 11 RUNNING, 12 RAN, 13 SCORED, 14 RECORDED, 15 FACT, 16 FOLLOWED (10-16 per run), 17 DONE / HELD,
-18 CLOSED; plus HOLD_OWNER (an OWNER QUESTION verdict holds that whole task only) and STUCK (illegal transition; loud).
+18 CLOSED; PARKED (owner 2026-12-14: no design choice depends on the answer; no jobs; 'unpark' with a design id
+returns it to the state it was parked from); plus HOLD_OWNER (an OWNER QUESTION verdict holds that whole task only) and STUCK (illegal transition; loud).
 Events (apply): contract, carried, audit, consolidate, signed, code, code_pass, install, notice, running, ran, scored,
-recorded, fact, followed, hold, owner_answer, close.
+recorded, fact, followed, hold, owner_answer, close, park, unpark.  Any other event on a PARKED task is ignored (logged).
 Rules: a contract change voids steps 3-6 for roles not carried by a valid CARRIED line; a code change voids 8-9; a run of
 task T is refused while an earlier run in T's plan lacks FACT (step 15).  CLOSED only from DONE/HELD and only with all
 five CHARTER L183-189 artifacts; otherwise the task stays with 'on hold: inconclusive' and the missing items.
@@ -22,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
 
 ORDER = ["PROPOSED", "DRAFTED", "AUDITING", "AUDITED", "CONSOLIDATED", "SIGNED", "CODE", "CODE_PASS", "INSTALLED",
-         "NOTICED", "RUNNING", "RAN", "SCORED", "RECORDED", "FACT", "FOLLOWED", "DONE", "HELD", "CLOSED"]
+         "NOTICED", "RUNNING", "RAN", "SCORED", "RECORDED", "FACT", "FOLLOWED", "DONE", "HELD", "CLOSED", "PARKED"]
 RUN_STATES = ["NOTICED", "RUNNING", "RAN", "SCORED", "RECORDED", "FACT", "FOLLOWED"]
 FULL_ROLES = ["closed", "theory", "knowledge", "active"]
 LOW_RISK_ROLES = ["code", "active"]
@@ -80,6 +81,23 @@ def apply(t, ev):
 
 def _apply(t, ev):
     e, s = ev["ev"], t["state"]
+    if e == "park":
+        if s in ("STUCK", "CLOSED", "PARKED"):
+            raise Illegal("park from %s" % s)
+        if not str(ev.get("why", "")).strip():
+            raise Illegal("park needs a reason")
+        t["before_park"] = s
+        _to(t, "PARKED", ev, ev["why"])
+        return
+    if s == "PARKED":
+        if e != "unpark":
+            t["history"].append({"from": s, "to": s, "ev": e, "why": "ignored: task parked", "time": ev.get("time", C.now())})
+            return
+        if not C.DESIGN_ID.fullmatch(str(ev.get("design", ""))):
+            raise Illegal("unpark needs a design id (DS-<n>), got %r" % ev.get("design"))
+        t["design"], t["design_depth"] = ev["design"], 0
+        _to(t, t.get("before_park") or "PROPOSED", ev, "unparked for %s" % ev["design"])
+        return
     if s in ("STUCK", "CLOSED"):
         raise Illegal("event %s on a %s task" % (e, s))
     if s == "HOLD_OWNER" and e not in ("owner_answer",):

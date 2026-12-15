@@ -70,7 +70,7 @@ def d26(out):
     for st in ("failed", "held"):
         for j in Q.jobs(None, st):
             r = (j.get("result") or {})
-            if r.get("state") in ("refused", "superseded", "x") or "cleanup" in str(r.get("reason", "")):
+            if r.get("state") in ("refused", "superseded", "x", "parked") or "cleanup" in str(r.get("reason", "")):
                 continue
             out.append(("coordinator", "D26-%s" % j["id"], "job %s in %s: %s" % (j["kind"], st, str(r.get("reason", ""))[:100]),
                         "SW/queue/%s/%s/%s.json" % (j["role"], st, j["id"])))

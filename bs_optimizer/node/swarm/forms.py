@@ -222,6 +222,13 @@ def f_propose(job, text, repo, items):
             p.append("PROPOSE names %s, not in the job's write set" % m.group(4))
         elif not os.path.exists(os.path.join(repo, m.group(4))):
             p.append("PROPOSE names %s, which the job did not write" % m.group(4))
+        else:
+            # owner 2026-12-14: every proposal serves a row of the design ledger, or proposes a new one
+            d = re.match(r"^(DS-\d+|DS-new):\s*\S", m.group(3))
+            if not d:
+                p.append("PROPOSE '%s': the what must start 'DS-<n>: ' (a row of %s) or 'DS-new: <change>'" % (m.group(3)[:60], C.DESIGN_FILE))
+            elif d.group(1) != "DS-new" and d.group(1) not in C.design_ids():
+                p.append("PROPOSE names %s, which is not a row of %s" % (d.group(1), C.DESIGN_FILE))
     return p
 
 

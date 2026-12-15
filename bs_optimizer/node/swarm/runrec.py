@@ -55,6 +55,8 @@ LIVE_OR_DONE = ("pending", "running", "done", "failed", "held")
 NEEDS_WORK = ("PROPOSED",)        # states whose next job code can name today (later states: audit records, not built yet)
 BENCH = "bs_optimizer/bench/"
 COVERS = ("full", "partial", "none")
+# owner 2026-12-14: an unexplained difference becomes a task only when its answer would change a named design choice
+# (a DS-<n> row of the design ledger); otherwise it is recorded as PARKED in the fact record and gets no task.
 OUTCOMES = ("fact", "not_new", "not_a_result")
 FACT_ID = re.compile(r"^[A-Z]+\d+[A-Za-z]?$")
 TASK_ID = re.compile(r"^[A-Za-z0-9.+-]+$")
@@ -241,6 +243,13 @@ def validate_fact(rec, job):
             p.append("%s: cover %s names task %r, which has no record" % (w, d["cover"], d.get("task")))
         if d["cover"] in ("partial", "none") and not _s(d.get("uncovered")):
             p.append("%s: cover %s needs uncovered: what is left to find out" % (w, d["cover"]))
+        if d["cover"] in ("partial", "none"):
+            ds_ = str(d.get("design", ""))
+            if ds_ != "none" and ds_ not in C.design_ids():
+                p.append("%s: design must be a DS-<n> row of %s whose choice the answer would change, or \"none\" (got %r)"
+                         % (w, C.DESIGN_FILE, d.get("design")))
+            elif ds_ == "none" and not _s(d.get("parked")):
+                p.append("%s: design none needs parked: why no design choice depends on the answer" % w)
     bc = rec.get("bears_on_closed", [])
     if not isinstance(bc, list) or any(not _s(x) for x in bc):
         p.append("bears_on_closed must be a list of closed item ids")
@@ -270,6 +279,8 @@ def validate_closed(rec, job):
             p.append("a reopen needs kind theory or experiment")
         if not _s(rec.get("question")):
             p.append("a reopen needs the question the reopened task answers")
+        if str(rec.get("design", "")) not in C.design_ids():
+            p.append("a reopen needs design: the row of %s whose choice the reopened task changes (owner 2026-12-14)" % C.DESIGN_FILE)
     return p
 
 
@@ -347,14 +358,30 @@ def commit(paths, msg):
     return True
 
 
-def open_task(parent, tag, kind, question, origin):
-    """A new task in the task store (tasks.py), state PROPOSED, with the question it answers and where it came from."""
+def open_task(parent, tag, kind, question, origin, design=None):
+    """A new task in the task store (tasks.py), state PROPOSED, with the question it answers and where it came from.
+    Owner 2026-12-14: it inherits its parent's design item (or takes the one named), one level deeper; a task with no
+    design item, or more than C.DEPTH_MAX levels below its design task, is created PARKED and gets no job (bench fixes,
+    tag f, are exempt: the code must work)."""
     tid = _new_id(parent, tag)
     t = K.new(tid)
     t.update(question=question, kind=kind, parent=parent, origin=origin, blocked_on=[], open_questions=[],
              next="draft the %s" % ("derivation plan" if kind == "theory" else "contract"), created=C.iso(), reviewed=None)
     t["history"].append({"from": None, "to": "PROPOSED", "ev": "opened", "why": "from %s %s" % (origin.get("record"), origin.get("entry")),
                          "time": C.now()})
+    pt = K.load(parent) if parent and parent != "NONE" else None
+    if design:
+        t["design"], t["design_depth"] = design, 1 if pt else 0
+    elif pt and pt.get("design"):
+        t["design"], t["design_depth"] = pt["design"], int(pt.get("design_depth") or 0) + 1
+    why = None
+    if tag != "f":
+        if not t.get("design"):
+            why = "no design item: its parent %s names none (owner 2026-12-14: a gap is a task only if a design choice depends on it)" % parent
+        elif t["design_depth"] > C.DEPTH_MAX:
+            why = "%d levels below its design task for %s (limit %d, owner 2026-12-14)" % (t["design_depth"], t["design"], C.DEPTH_MAX)
+    if why:
+        K.apply(t, {"ev": "park", "why": why})
     K.save(t)
     return None, t
 
@@ -411,8 +438,12 @@ def apply(job, text):
         for i, d in enumerate(rec.get("differences", [])):
             if d["cover"] in ("partial", "none"):
                 q = d["uncovered"] if d["cover"] == "partial" else d["question"]
+                if str(d.get("design", "")) == "none":
+                    d["opened"] = None          # PARKED in the record: no design choice depends on the answer
+                    continue
                 _, t = open_task(d.get("task") or job["task"], "u", "theory", q,
-                                 {"record": rel, "entry": "difference %d" % (i + 1), "run": run, "cover": d["cover"]})
+                                 {"record": rel, "entry": "difference %d" % (i + 1), "run": run, "cover": d["cover"]},
+                                 design=d.get("design"))
                 d["opened"] = t["id"]
                 opened.append(t)
     if job["kind"] == "fact" and (job["fields"].get("newdir") or "-") != "-":
@@ -420,7 +451,8 @@ def apply(job, text):
     written.insert(0, _write(rel, rec))
     _run_events(job["task"], run, ("scored",) if job["kind"] == "score_judgement" else ("recorded", "fact", "followed"))
     for t in opened:
-        Q.enqueue(first_job(t))
+        if t.get("state") != "PARKED":
+            Q.enqueue(first_job(t))
     if job["kind"] == "fact":
         for cid in rec.get("bears_on_closed", []):
             Q.enqueue(closed_job(run, cid, rel))
@@ -459,9 +491,11 @@ def apply_closed(job, rec):
     rel = "%s/closed/%s.json" % (REC_DIR, _safe(rec["item"]))
     if rec["decision"] == "reopen":
         run, _, cid = rec["item"].rpartition(":")
-        _, t = open_task(cid, "r", rec["kind"], rec["question"], {"record": rel, "entry": "reopened by closed", "run": run})
+        _, t = open_task(cid, "r", rec["kind"], rec["question"], {"record": rel, "entry": "reopened by closed", "run": run},
+                         design=rec.get("design"))
         rec["opened"] = t["id"]
-        Q.enqueue(first_job(t))
+        if t.get("state") != "PARKED":
+            Q.enqueue(first_job(t))
     return [_write(rel, rec)]
 
 
@@ -599,8 +633,9 @@ def summary_job():
                                           "; tasks opened for its differences: " + ", ".join(e["tasks"]) if e.get("tasks") else "",
                                           e["text"]) for e in todo)
     item = ("merge %d queued change(s) into the 'Unexplained differences' section of knowledge/SUMMARY.md (and an area's "
-            "SUMMARY.md where one belongs), as INDEX.md's 'Then compare' rule says: each bullet ends 'COVERED: <task id>' or "
-            "'REQUESTED: active/inbox/<file>'; a bullet a new fact explains is removed or rewritten to cite it. Edit only "
+            "SUMMARY.md where one belongs), as INDEX.md's 'Then compare' rule says: each bullet ends 'COVERED: <task id>', "
+            "'REQUESTED: active/inbox/<file>' or, for a difference no row of bs_optimizer/DESIGN_LEDGER.md depends on, "
+            "'PARKED: <reason>'; a bullet a new fact explains is removed or rewritten to cite it. Edit only "
             "those files; the changes are listed below" % len(todo))
     j = Q.make("knowledge", "housekeeping", task="NONE", source="records:summary:%s" % hashlib.md5("".join(keys).encode()).hexdigest()[:12],
                fields={"item": item, "target": "bs_optimizer/knowledge/SUMMARY.md", "quote": text[:6000]}, write=list(SUMMARY_FILES))
@@ -635,14 +670,15 @@ def _since(t):
     return max(h) if h else 0
 
 
-def all_tasks():
+def all_tasks(parked=False):
+    """Every task record; PARKED tasks only with parked=True (they get no jobs and no debt)."""
     out = []
     d = C.p("tasks")
     if os.path.isdir(d):
         for n in sorted(os.listdir(d)):
             if n.endswith(".json"):
                 t = C.read_json(os.path.join(d, n), None)
-                if isinstance(t, dict) and t.get("id"):
+                if isinstance(t, dict) and t.get("id") and (parked or t.get("state") != "PARKED"):
                     out.append(t)
     return out
 

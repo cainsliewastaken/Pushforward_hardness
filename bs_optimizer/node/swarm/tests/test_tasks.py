@@ -105,6 +105,16 @@ K.apply(o1, ev("owner_answer", prompt=7)); T.ok(o1["state"] == "AUDITING", "owne
 c = K.new("C"); K.apply(c, ev("contract", md5=M1)); K.apply(c, ev("audit", role="closed", verdict="PASS", md5=M1))
 T.ok(illegal(c, ev("consolidate", verdict="ALL_PASS", md5=M1)), "ALL_PASS without theory/knowledge refused")
 T.ok(illegal(K.new("S"), ev("signed")), "signed from PROPOSED refused")
+# PARKED (owner 2026-12-14): park from any open state, events ignored, unpark only with a ledger row
+pk = K.new("PK"); K.apply(pk, ev("contract", md5=M1))
+T.ok(illegal(__import__("copy").deepcopy(pk), {"ev": "park"}), "park needs a reason")
+K.apply(pk, {"ev": "park", "why": "no design row depends on it"})
+T.ok(pk["state"] == "PARKED" and pk["before_park"] == "DRAFTED", "park keeps the state it left")
+K.apply(pk, ev("audit", role="closed", verdict="PASS", md5=M1))
+T.ok(pk["state"] == "PARKED" and pk["history"][-1]["why"].startswith("ignored"), "an event on a parked task is ignored and logged")
+T.ok(illegal(__import__("copy").deepcopy(pk), {"ev": "unpark", "design": "x"}), "unpark needs a DS-<n> row")
+K.apply(pk, {"ev": "unpark", "design": "DS-1"})
+T.ok(pk["state"] == "DRAFTED" and pk["design"] == "DS-1" and pk["design_depth"] == 0, "unpark returns it under the row named")
 # carry rules: hunks and WORDING
 lines = ["intro", "RUN: x | ./run.sh", "the step uses 0.1", "plain words here", "more words"]
 p, ar = K.check_changes([("WORDING", 4, 4, [])], [(4, 4)], lines); T.ok(not p, "WORDING on plain words ok")

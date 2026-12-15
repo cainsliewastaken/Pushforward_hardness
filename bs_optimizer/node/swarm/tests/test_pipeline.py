@@ -50,13 +50,17 @@ dj = pend("records:task:PX")
 T.ok(len(dj) == 1 and dj[0]["kind"] == "draft" and dj[0]["output"] == "record", "PROPOSED task: one draft job with the record form")
 dj = dj[0]
 dj["write"] = [CT]
-DEC = {"decision": {"next": "which X", "precision": "5%", "effort": "small", "effort_why": "one run", "at": 1},
+DEC = {"decision": {"design": "DS-1", "next": "which X", "precision": "5%", "effort": "small", "effort_why": "one run", "at": 1},
        "needed": {"theory": {"answer": "not_answered", "at": 1}, "knowledge": {"answer": "not_measured", "at": 1},
                   "closed": {"answer": "not_tried", "at": 1}}}
 RA = {"label": "px_a", "command": "python3 -c 'print(1)'", "minutes": 2, "mem_mib": 0, "where": "cpu", "lane": 0}
 RB = dict(RA, label="px_b")
 dr = {"task": "PX", "contract": CT, **DEC, "needs_code": True, "runs": [RA, RB]}
 T.ok(F.validate(dj, blk(dr), R) == [], "valid draft record passes the form (%s)" % F.validate(dj, blk(dr), R))
+_dd = json.loads(json.dumps(dr)); _dd["decision"].pop("design")
+T.ok(any("decision.design" in x for x in F.validate(dj, blk(_dd), R)), "a decision naming no design ledger row is refused (owner 2026-12-14)")
+_dd["decision"]["design"] = "DS-7"
+T.ok(any("decision.design" in x for x in F.validate(dj, blk(_dd), R)), "a row not in the ledger is refused")
 T.ok(any("needs_code" in x for x in RR.validate(dj, blk(dict(dr, needs_code="yes")))), "needs_code must be a boolean")
 # 2026-12-14: a contract with no '## Lookups' section is refused before any audit
 _ct0 = open(os.path.join(R, CT)).read(); open(os.path.join(R, CT), "w").write(_ct0.replace("## Lookups", "## Other"))
