@@ -625,8 +625,8 @@ for code_dir in glob.glob(os.path.join(held, "*/code")):
     tid = os.path.basename(os.path.dirname(code_dir))
     _sid = {"OH1v4MSE": "OH1v4_MSE"}.get(tid, tid)
     _stt = next((x.get("status") for x in json.load(open(os.path.join(BSO, "STATUS.json")))["directions"] if x["id"] == _sid), None)
-    if _stt in ("on_hold_inconclusive", "closed", "done"):
-        continue   # staged code of a held or finished task is not owed an install
+    if _stt in ("on_hold_inconclusive", "closed", "done", "parked"):
+        continue   # staged code of a held, finished or parked task is not owed an install
     note = os.path.join(BSO, "active/gates/notes/%s_code.md" % tid)
     note_txt = open(note, errors="replace").read() if os.path.exists(note) else ""
     for f in glob.glob(os.path.join(code_dir, "bs_optimizer/bench/*")) + glob.glob(os.path.join(code_dir, "bench/*")):

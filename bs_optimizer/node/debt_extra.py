@@ -380,7 +380,7 @@ for (p, lab), (k, rest, l) in sorted(last.items()):
     if TRIG.search(rest):
         hit("closed", "C3", p, l, "MISS-ROUTED %s ends in a revive trigger; record whether it fired" % lab, "TG",
             clear=lambda i: i in TCHK)
-    elif not CLEAR.search(rest) and task_status(note_task(p)) in ("done", "on_hold_inconclusive", "closed", None):
+    elif not CLEAR.search(rest) and task_status(note_task(p)) in ("done", "on_hold_inconclusive", "closed", "parked", None):
         hit("closed", "C3", p, l, "MISS-ROUTED %s ends a recorded gap with no task" % lab)
 for p in sorted(H):
     b = os.path.basename(p).lower()
@@ -397,7 +397,7 @@ for p in sorted(H):
 _sj = B + "/STATUS.json"
 for e in _status.get("directions", []):
     nx = str(e.get("next") or "")
-    if e.get("status") in ("done", "on_hold_inconclusive", "closed") and re.search(r"(?i)not needed now|not scheduled|\bno task\b", nx) \
+    if e.get("status") in ("done", "on_hold_inconclusive", "closed", "parked") and re.search(r"(?i)not needed now|not scheduled|\bno task\b", nx) \
             and not TRIG.search(nx):
         hit("closed", "C3", _sj, "%s: %s" % (e.get("id"), nx), "STATUS %s %s says %r with no trigger" % (e.get("id"), e.get("status"), re.search(r"(?i)not needed now|not scheduled|no task", nx).group(0)))
 
@@ -439,7 +439,8 @@ if _n4 and re.match(r"(?i)\s*none\b", _asked):
 # ALL_FOUR_PASS (allowed values: proposed | contract_pending_audit | approved_to_run | running | done | on_hold_inconclusive | closed)
 # D32 (M1; r1 STATE: "missing STATUS field = coordinator debt, not knowledge debt"): every STATUS entry has a status
 # field with an allowed value.
-STATUS_OK = ("proposed", "contract_pending_audit", "approved_to_run", "running", "done", "on_hold_inconclusive", "closed")
+STATUS_OK = ("proposed", "contract_pending_audit", "approved_to_run", "running", "done", "on_hold_inconclusive", "closed",
+             "parked")   # parked: owner 2026-12-14, no design ledger row depends on it
 for tid, e in sorted(SDIR.items()):
     if "status" not in e:
         owe("coordinator", "D32", "STATUS-nofield-%s" % tid, "STATUS.json entry %s has no status field" % tid, "STATUS.json")
