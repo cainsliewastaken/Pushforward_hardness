@@ -1,216 +1,68 @@
 {
- "_rules": "Which fork or worker is dealing with each open item (SWARM_SETUP §0c; owner 2026-11-30: 'If there are tasks in active and a fork has not been made to deal with them, that counts as debt. Tasks waiting on audits or compute do not count'). Written only by the coordinator, committed at once. An entry is opened when a brief or gated worker prompt is sent and closed (moved to 'done' with the outcome) when its result is committed. 'items' are STATUS.json ids or active/inbox file names. node/debt_check.py counts as active debt every actionable item with no open entry: a STATUS.json task with status 'proposed' (unless its 'next' starts 'owner:'), a task whose last CONSOLIDATED verdict is BLOCKED, and an active/inbox request file not yet answered. Waiting on audit (contract_pending_audit, not blocked), compute (approved_to_run, running), the owner ('owner:'), or settle conditions (on_hold_inconclusive) is not debt.",
- "open": [
-  {
-   "items": [
-    "A1-T-rootlin",
-    "A3"
-   ],
-   "what": "T-a stepped back (not scheduled, revive triggers); A3 stage 2a not needed now",
-   "agent": "active administrator (am)",
-   "started": "2026-11-30T13:50-08:00"
-  },
-  {
-   "items": [
-    "P6_mf2_ce",
-    "P6_mf2_mse",
-    "MF3",
-    "muon/SUMMARY",
-    "knowledge/SUMMARY",
-    "R-S2"
-   ],
-   "what": "MF2 scoring + rows; MF3 summaries via Edit; R10/R11 requests",
-   "agent": "theory (tm3) + knowledge (km2) forks",
-   "started": "2026-11-30T16:15-08:00"
-  },
-  {
-   "items": [
-    "FL15",
-    "FL16",
-    "FL17",
-    "FL18"
-   ],
-   "what": "calibration cases for FL15-FL18",
-   "agent": "calibration auditor in the coordinator's session",
-   "started": "2026-11-30T16:15-08:00"
-  },
-  {
-   "items": [
-    "Tb"
-   ],
-   "what": "RUN NOTICE and launch of the six tb_* RUN lines (signed, code PASS); theory then reads s_line(d_a) for the P6_aux WHY-OPENs",
-   "agent": "active administrator (am4 lean) ; theory administrator for the reading",
-   "started": "2026-12-01T13:30-08:00"
-  },
-  {
-   "items": [
-    "2026-12-01_1250_knowledge-admin-km3_R-S2-requests-R14-R16.md",
-    "2026-12-01_1330_knowledge-admin-km3_R-S2-request-R17.md",
-    "R15",
-    "R16",
-    "R17"
-   ],
-   "what": "E1: answers of record: R16 (revive trigger for A3 stage 2a); R17 (cite T6BIASMSE_active.md L93 CARRY-TO-RUN-NOTE tm5 W1: NaN-gw row masking, both logged values reproduce; then knowledge relabels DF13); R15 into R14's several-step chain. R14 is covered: per-step part BGPRIOR (rev 4 draft), several-step part BGKSTEP rev 1 (not 'fork R14_1')",
-   "agent": "active administrator (am4) expert fork",
-   "started": "2026-12-01T13:13"
-  },
-  {
-   "items": [
-    "TF32POOL"
-   ],
-   "what": "E2: code_r01 staged (d1_scale.py 6143fa07, bso.py 9b09d4b0, s5c_readout.py 91facff1), theory R-H1b PASS (fe01889): code auditor review, then install by the active administrator; D1 rev 2.7 and the S5COMMON readout wait on it",
-   "agent": "code auditor (cam) fork, then active administrator (am4)",
-   "started": "2026-12-01T13:13"
-  },
-  {
-   "items": [
-    "O4-self-numerator-survey",
-    "DF13"
-   ],
-   "what": "E3: knowledge delta on the O4 self-numerator survey (inbox 2026-11-30_1934) with the OH1 fact relabels it implies; DF13 relabel after the R17 answer (E1). Corrected: knowledge expert is PASS (owner PS11 (b)), so not blocked; designs/SUMMARY.md exists and the OHCE outcome fact is DF25 (26642fe), both dropped from this entry",
-   "agent": "knowledge administrator (km3) expert fork",
-   "started": "2026-12-01T13:13"
-  },
-  {
-   "items": [
-    "BENCH2"
-   ],
-   "what": "E4: harness rulings #6/#7 revision for the active row's R-H00 FAIL S1 (BENCH2_active.md, rulings 94798f08) and the B2_CLASSMAP ruling (BENCH2_code.md L69, L78); then a code-fix fork (GATE: BENCH2) for cam's FAIL items (BENCH2_code.md L56, L85), code audit, RUN lines pin/repro/timing per problem",
-   "agent": "active administrator (am4) expert fork, then code auditor (cam)",
-   "started": "2026-12-01T13:13"
-  },
-  {
-   "items": [
-    "OH1v4_MSE",
-    "oh1v4mse_a1_s7",
-    "oh1v4mse_a2_s7",
-    "oh1v4mse_a3_s5"
-   ],
-   "what": "E5: R-H00 call on the three signed, never-run RUN lines (OH1v4MSE_active.md L110, L113, L114; third MSE seed for the paired gap and the T6BIASMSE comparator, pool vs ppool at 600 steps): run each (RUN NOTICE, ~31 min GPU each) or drop it with a reason in the note",
-   "agent": "active administrator (am4) expert fork",
-   "started": "2026-12-01T13:13"
-  },
-  {
-   "items": [
-    "oh1.py-xfit-refusal",
-    "A2",
-    "A5"
-   ],
-   "what": "E6: stage oh1.py's xfit=0-default refusal (MEMO.md L34; bso.py L363-367 self-numerator path) as MACHINERY for the code auditor, batched with the next install. E6b: code review on file of a2_steps.py / a5_line.py at their run md5s (F14-F17), or a label applied by knowledge",
-   "agent": "active administrator (am4) fork (MACHINERY), code auditor (cam), knowledge for labels",
-   "started": "2026-12-01T13:13"
-  },
-  {
-   "items": [
-    "A1",
-    "OH4",
-    "F18",
-    "F19"
-   ],
-   "what": "E7: ruling whether DERIV S2/S4 + S5COMMON supersede A1 stage 3; else one stage-3 contract that also settles OH4 (diagonal vs coupled one-step at the saved CE/MSE states, E12 SEs) and F18/F19's undecided comparisons",
-   "agent": "active administrator (am4) proposer fork",
-   "started": "2026-12-01T13:13"
-  },
-  {
-   "items": [
-    "INDEX.md"
-   ],
-   "what": "E8: INDEX rows for the 26 inbox files without one at 26642fe (the list's 25 minus R17, which now has a row, plus 2026-12-01_1301_theory-admin_followup-requests.md and 2026-12-01_1304_knowledge-admin-km3_R-S2-requests-R18-R20.md), each citing the note that settles it; pinned files listed, never moved; the O4 survey addendum line for bso.py L363-367",
-   "agent": "active administrator (am4) housekeeping fork",
-   "started": "2026-12-01T13:13"
-  },
-  {
-   "items": [
-    "R1",
-    "R9",
-    "R10",
-    "R11"
-   ],
-   "what": "E9/E10: check R1's written revive trigger (routing proposals rev 3 L28: held-out above 100 past step 100 at any seed) against bso_OH1_v4_mse logs on CPU; R10's trigger ('a design needing the CE gain choice', INDEX L62): decide whether BGPRIOR meets it, then fold or reopen; R9 and R11 re-read after Tb's runs",
-   "agent": "active administrator (am4) expert fork",
-   "started": "2026-12-01T13:13"
-  },
-  {
-   "items": [
-    "D6",
-    "D4",
-    "BGPRIOR",
-    "D3",
-    "D1"
-   ],
-   "what": "E11: theory R-H1b traces owed at code rounds: D6 readout (D6_theory.md L683) at D6's next code round; D4 code_r25 changed lines (D4_theory.md L377); BGPRIOR code round (BGPRIOR_theory.md L57); E12 equivalence for D1 rev 2.7 and D4 code_r25; D3 shape-hypothesis caveat (E12 (c)). Dropped: d1_scale TF32 trace, done (fe01889)",
-   "agent": "theory administrator (tm5) expert forks, one per code round",
-   "started": "2026-12-01T13:13"
-  },
-  {
-   "items": [
-    "DERIV"
-   ],
-   "what": "E12: DERIV S1 cost model (exact counts in shapes, B, k, r, L; carried DERIV W-J1..W-J3, OH1 cost split, E11 lag valuation; GATE: DERIV, no GPU) to theory/inbox; then S4 on S1 by a theory fork, each stage checked by a separate theory fork. Corrected: theory/PERFLOP.md stages 1-5 are merged (contract L37 maps them to S0-S5), so S3 is not unheld; the theory fork states which S3/S4 items DERIV asks beyond PERFLOP; S5 = S5COMMON",
-   "agent": "active administrator (am4) proposer fork + theory administrator (tm5) forks",
-   "started": "2026-12-01T13:13"
-  }
- ],
+ "_jobs_rule": "generated by node/swarm/records.py: one entry per open dispatcher job",
+ "_rules": "Which fork or worker is dealing with each open item (SWARM_SETUP \u00a70c; owner 2026-11-30: 'If there are tasks in active and a fork has not been made to deal with them, that counts as debt. Tasks waiting on audits or compute do not count'). Written only by the coordinator, committed at once. An entry is opened when a brief or gated worker prompt is sent and closed (moved to 'done' with the outcome) when its result is committed. 'items' are STATUS.json ids or active/inbox file names. node/debt_check.py counts as active debt every actionable item with no open entry: a STATUS.json task with status 'proposed' (unless its 'next' starts 'owner:'), a task whose last CONSOLIDATED verdict is BLOCKED, and an active/inbox request file not yet answered. Waiting on audit (contract_pending_audit, not blocked), compute (approved_to_run, running), the owner ('owner:'), or settle conditions (on_hold_inconclusive) is not debt.",
  "done": [
   {
+   "agent": "active administrator (active_admin:am) forks W and C",
+   "closed": "2026-11-30T13:50-08:00",
    "items": [
     "2026-11-30_1303_knowledge-admin-km_R-S2-requests.md",
     "A1-T-rootlin",
     "A3"
    ],
-   "what": "answer the knowledge admin's R-S2 requests R1-R8 (routing proposals rev 2: T-a = A1-T-rootlin rescope, A3 stage 2a not needed now) and check it; rev 3 (5 checker fixes) under way",
-   "agent": "active administrator (active_admin:am) forks W and C",
-   "started": "2026-11-30T13:20-08:00",
    "outcome": "answered by routing proposals rev 3 (CONFIRMED); T-a, T-b, T-c go to the owner",
-   "closed": "2026-11-30T13:50-08:00"
+   "started": "2026-11-30T13:20-08:00",
+   "what": "answer the knowledge admin's R-S2 requests R1-R8 (routing proposals rev 2: T-a = A1-T-rootlin rescope, A3 stage 2a not needed now) and check it; rev 3 (5 checker fixes) under way"
   },
   {
+   "agent": "code auditor administrator (code_auditor:cam) forks",
+   "closed": "2026-11-30T14:00-08:00",
    "items": [
     "OH1v4_MSE",
     "P1",
     "P7",
     "OH1v4"
    ],
-   "what": "post-install re-sign of all tree-bound code notes at bench tree c5dd2e7a (install 9d2e525); then active re-signs RUN lines; then MSE T6 RUN line",
-   "agent": "code auditor administrator (code_auditor:cam) forks",
-   "started": "2026-11-30T13:45-08:00",
    "outcome": "P1, P7, OH1v4, OH1v4MSE CODE PASS at c5dd2e7a (e31e07e); P6 waits for AUXGRID code",
-   "closed": "2026-11-30T14:00-08:00"
+   "started": "2026-11-30T13:45-08:00",
+   "what": "post-install re-sign of all tree-bound code notes at bench tree c5dd2e7a (install 9d2e525); then active re-signs RUN lines; then MSE T6 RUN line"
   },
   {
+   "agent": "active administrator (active_admin:am) writer + checker forks",
+   "closed": "2026-11-30T13:40-08:00",
    "items": [
     "A1",
     "A6",
     "2026-11-30_1313_active-admin-am_A1-A6-review.md"
    ],
-   "what": "settled in the swarm: A1 continues (next stage-3 task drafted), A6 not needed now; review text fixes",
-   "agent": "active administrator (active_admin:am) writer + checker forks",
-   "started": "2026-11-30T13:30-08:00",
    "outcome": "A1 continues, waits on OH1 v5 draft; A6 not needed now; review rev 2 (62a60893), unaudited until its text check",
-   "closed": "2026-11-30T13:40-08:00"
+   "started": "2026-11-30T13:30-08:00",
+   "what": "settled in the swarm: A1 continues (next stage-3 task drafted), A6 not needed now; review text fixes"
   },
   {
+   "agent": "gated worker (GATE: OH1v5)",
+   "closed": "2026-11-30T15:00-08:00",
    "items": [
     "OH1v5",
     "A1"
    ],
-   "what": "OH1v5 rev 2.2 ALL_FOUR_PASS (c90da06); item-0 script + trans=gnf code by a gated worker (held/OH1v5/code), then code audit, R-H1b, item 0 on CPU, RUN lines",
-   "agent": "gated worker (GATE: OH1v5)",
-   "started": "2026-11-30T13:30-08:00",
    "outcome": "on hold 2026-11-30 (am2 R-H00); code staged CODE PASS, not installed",
-   "closed": "2026-11-30T15:00-08:00"
+   "started": "2026-11-30T13:30-08:00",
+   "what": "OH1v5 rev 2.2 ALL_FOUR_PASS (c90da06); item-0 script + trans=gnf code by a gated worker (held/OH1v5/code), then code audit, R-H1b, item 0 on CPU, RUN lines"
   },
   {
+   "agent": "gated worker (GATE: Tb)",
+   "closed": "2026-12-01T13:30-08:00",
    "items": [
     "Tb"
    ],
-   "what": "group-split code (gated worker, staged held/Tb/code), then code audit + theory R-H1b; runs wait for MF3",
-   "agent": "gated worker (GATE: Tb)",
-   "started": "2026-11-30T13:50-08:00",
    "outcome": "code CODE SIGN (cam, c8620d2); MF3 located (P6 done); runs now owed by the active administrator",
-   "closed": "2026-12-01T13:30-08:00"
+   "started": "2026-11-30T13:50-08:00",
+   "what": "group-split code (gated worker, staged held/Tb/code), then code audit + theory R-H1b; runs wait for MF3"
   },
   {
+   "agent": "coordinator branch (fork followup_apply_1)",
+   "closed": "2026-12-01T13:13",
    "items": [
     "MEASERR",
     "OHCE",
@@ -225,73 +77,73 @@
     "DERIV",
     "A1"
    ],
-   "what": "E13: STATUS corrections from the follow-up list (FOLLOWUP_2026-12-01.md §C, #3-#9, #41)",
-   "agent": "coordinator branch (fork followup_apply_1)",
-   "started": "2026-12-01T13:13",
    "outcome": "STATUS updated: MEASERR, OHCE, MSEgap, DSCOUT, G2 done; DERIV running (S1 unassigned -> E12); OH1v4_MSE approved_to_run (E5); S5COMMON, TF32POOL, BGPRIOR, A1 stage/next; BENCH2 entry added. BGPRIOR/Tb/A4 entries were already current (other coordinator fork). AUDIT_LOG sync run.",
-   "closed": "2026-12-01T13:13"
+   "started": "2026-12-01T13:13",
+   "what": "E13: STATUS corrections from the follow-up list (FOLLOWUP_2026-12-01.md \u00a7C, #3-#9, #41)"
   },
   {
+   "agent": "code auditor administrator (cam) + theory administrator (tm) forks",
+   "closed": "2026-12-01T13:13",
    "items": [
     "P6"
    ],
-   "what": "AUXGRID staged (held/P6/code_auxgrid, sweepM.sh 4e068d36); code audit (cam) + theory R-H1b under way; steps B/C need a further code round (TRACE §11), assigned after this audit",
-   "agent": "code auditor administrator (cam) + theory administrator (tm) forks",
-   "started": "2026-11-30T14:05-08:00",
    "outcome": "P6 done (STATUS); AUXGRID and steps A-C ran, MF3 located (closed by the coordinator branch from the follow-up list)",
-   "closed": "2026-12-01T13:13"
+   "started": "2026-11-30T14:05-08:00",
+   "what": "AUXGRID staged (held/P6/code_auxgrid, sweepM.sh 4e068d36); code audit (cam) + theory R-H1b under way; steps B/C need a further code round (TRACE \u00a711), assigned after this audit"
   },
   {
+   "agent": "code auditor administrator (cam) fork, then active administrator",
+   "closed": "2026-12-01T13:13",
    "items": [
     "OH1v4_MSE"
    ],
-   "what": "MSE smoke + T6 RUN lines (code administrator), then active RUN-line sign, then node",
-   "agent": "code auditor administrator (cam) fork, then active administrator",
-   "started": "2026-11-30T14:00-08:00",
    "outcome": "smoke and T6 ran and scored; the three remaining RUN lines -> E5 (closed by the coordinator branch from the follow-up list)",
-   "closed": "2026-12-01T13:13"
+   "started": "2026-11-30T14:00-08:00",
+   "what": "MSE smoke + T6 RUN lines (code administrator), then active RUN-line sign, then node"
   },
   {
+   "agent": "active administrator (am) writer fork, then all four administrators",
+   "closed": "2026-12-01T13:13",
    "items": [
     "2026-11-30_1301_active-admin-am_routing-proposals.md"
    ],
-   "what": "T-a, T-b, T-c into contracts for the four-admin audit",
-   "agent": "active administrator (am) writer fork, then all four administrators",
-   "started": "2026-11-30T13:30-08:00",
    "outcome": "T-b = Tb (signed, smoke ran); T-c = P7i2; T-a stepped back (A1-T-rootlin on hold) (closed by the coordinator branch from the follow-up list)",
-   "closed": "2026-12-01T13:13"
+   "started": "2026-11-30T13:30-08:00",
+   "what": "T-a, T-b, T-c into contracts for the four-admin audit"
   },
   {
+   "agent": "gated worker (GATE: P7)",
+   "closed": "2026-12-01T13:13",
    "items": [
     "P7"
    ],
-   "what": "P7 rev 5.1 code (9-item R-H1b list) by a gated worker, staged held/P7/code_rev5; then code audit, RUN lines",
-   "agent": "gated worker (GATE: P7)",
-   "started": "2026-11-30T13:58-08:00",
    "outcome": "P7 rev 5.1 ran (DF27), on hold; why -> P7i2 (closed by the coordinator branch from the follow-up list)",
-   "closed": "2026-12-01T13:13"
+   "started": "2026-11-30T13:58-08:00",
+   "what": "P7 rev 5.1 code (9-item R-H1b list) by a gated worker, staged held/P7/code_rev5; then code audit, RUN lines"
   },
   {
+   "agent": "gated worker (GATE: MSEgap)",
+   "closed": "2026-12-01T13:13",
    "items": [
     "MSEgap"
    ],
-   "what": "arms A/B code (gated worker, held/MSEgap/code), code audit, R-H1b, RUN lines",
-   "agent": "gated worker (GATE: MSEgap)",
-   "started": "2026-11-30T15:00-08:00",
    "outcome": "arms A/B ran and scored (DF24, DF26); whys -> BGPRIOR (closed by the coordinator branch from the follow-up list)",
-   "closed": "2026-12-01T13:13"
+   "started": "2026-11-30T15:00-08:00",
+   "what": "arms A/B code (gated worker, held/MSEgap/code), code audit, R-H1b, RUN lines"
   },
   {
+   "agent": "active, theory, knowledge administrators (forks)",
+   "closed": "2026-12-01T13:13",
    "items": [
     "DSCOUT"
    ],
-   "what": "design scout: am2 candidates, tm3 theory predictions (theory/inbox), km2 measured costs/facts (knowledge/inbox)",
-   "agent": "active, theory, knowledge administrators (forks)",
-   "started": "2026-11-30T16:05-08:00",
    "outcome": "superseded for design choice by DERIV S4 (DERIV rev 1.10 L11) (closed by the coordinator branch from the follow-up list)",
-   "closed": "2026-12-01T13:13"
+   "started": "2026-11-30T16:05-08:00",
+   "what": "design scout: am2 candidates, tm3 theory predictions (theory/inbox), km2 measured costs/facts (knowledge/inbox)"
   },
   {
+   "agent": "all four administrators",
+   "closed": "2026-12-01T13:13",
    "items": [
     "design-scout",
     "BENCH2",
@@ -302,21 +154,389 @@
     "design-scout-facts",
     "R-S2-requests-R10-R11"
    ],
-   "what": "DSCOUT/BENCH2 structural reviews; INDEX rows; P7 miss answered (am2); inbox merges of the scout submissions after review; R10/R11 answers (am2); A1 waits on DSCOUT",
-   "agent": "all four administrators",
-   "started": "2026-11-30T16:15-08:00",
    "outcome": "split into E4 (BENCH2), E7 (A1), E8 (INDEX) (closed by the coordinator branch from the follow-up list)",
-   "closed": "2026-12-01T13:13"
+   "started": "2026-11-30T16:15-08:00",
+   "what": "DSCOUT/BENCH2 structural reviews; INDEX rows; P7 miss answered (am2); inbox merges of the scout submissions after review; R10/R11 answers (am2); A1 waits on DSCOUT"
   },
   {
+   "agent": "coordinator",
+   "closed": "2026-12-01T13:13",
    "items": [
     "G2"
    ],
-   "what": "gate v6 fixes (8 holes)",
-   "agent": "coordinator",
-   "started": "2026-11-30T16:15-08:00",
    "outcome": "gate v6 rev7 installed 6699a9e (closed by the coordinator branch from the follow-up list)",
-   "closed": "2026-12-01T13:13"
+   "started": "2026-11-30T16:15-08:00",
+   "what": "gate v6 fixes (8 holes)"
+  }
+ ],
+ "jobs": [
+  {
+   "job": "20261214-105515_D4.m1_followup_f555",
+   "kind": "followup",
+   "role": "coordinator",
+   "state": "pending",
+   "task": "D4.m1"
+  },
+  {
+   "job": "20261214-115001_BGPRIOR.u2_followup_11a1",
+   "kind": "followup",
+   "role": "coordinator",
+   "state": "pending",
+   "task": "BGPRIOR.u2"
+  },
+  {
+   "job": "20261214-122454_BGPRIOR.u2_followup_1dc9",
+   "kind": "followup",
+   "role": "coordinator",
+   "state": "pending",
+   "task": "BGPRIOR.u2"
+  },
+  {
+   "job": "20261214-123109_BGPRIOR.u2_followup_f93b",
+   "kind": "followup",
+   "role": "coordinator",
+   "state": "pending",
+   "task": "BGPRIOR.u2"
+  },
+  {
+   "job": "20261214-123111_BGPRIOR.u2_followup_50a1",
+   "kind": "followup",
+   "role": "coordinator",
+   "state": "pending",
+   "task": "BGPRIOR.u2"
+  },
+  {
+   "job": "20261214-124059_BGPRIOR.u2_followup_0582",
+   "kind": "followup",
+   "role": "coordinator",
+   "state": "pending",
+   "task": "BGPRIOR.u2"
+  },
+  {
+   "job": "20261214-125018_BGPRIOR.u2_followup_ddff",
+   "kind": "followup",
+   "role": "coordinator",
+   "state": "pending",
+   "task": "BGPRIOR.u2"
+  },
+  {
+   "job": "20261214-131118_BGPRIOR.u2_followup_e871",
+   "kind": "followup",
+   "role": "coordinator",
+   "state": "pending",
+   "task": "BGPRIOR.u2"
+  },
+  {
+   "job": "20261214-110426_E6S.u1.u1_followup_a775",
+   "kind": "followup",
+   "role": "theory",
+   "state": "pending",
+   "task": "E6S.u1.u1"
+  },
+  {
+   "job": "20261214-111355_P7i2.m1.m1_followup_2c97",
+   "kind": "followup",
+   "role": "theory",
+   "state": "pending",
+   "task": "P7i2.m1.m1"
+  },
+  {
+   "job": "20261214-111642_D4MSE.m1.u3_followup_1b31",
+   "kind": "followup",
+   "role": "theory",
+   "state": "pending",
+   "task": "D4MSE.m1.u3"
+  },
+  {
+   "job": "20261214-112147_BGKSTEP.u3_followup_129d",
+   "kind": "followup",
+   "role": "theory",
+   "state": "pending",
+   "task": "BGKSTEP.u3"
+  },
+  {
+   "job": "20261214-114334_D4.m1.u3_followup_ec0e",
+   "kind": "followup",
+   "role": "theory",
+   "state": "pending",
+   "task": "D4.m1.u3"
+  },
+  {
+   "job": "20261214-124904_A4.u1_followup_7407",
+   "kind": "followup",
+   "role": "theory",
+   "state": "pending",
+   "task": "A4.u1"
+  },
+  {
+   "job": "20261214-125447_A4.u2_followup_e875",
+   "kind": "followup",
+   "role": "theory",
+   "state": "pending",
+   "task": "A4.u2"
+  },
+  {
+   "job": "20261214-125714_BGPRIOR.u1.u2_draft_b5df",
+   "kind": "draft",
+   "role": "theory",
+   "state": "pending",
+   "task": "BGPRIOR.u1.u2"
+  },
+  {
+   "job": "20261214-130131_NONE_index_row_1523",
+   "kind": "index_row",
+   "role": "theory",
+   "state": "pending",
+   "task": "NONE"
+  },
+  {
+   "job": "20261214-130131_NONE_index_row_8a88",
+   "kind": "index_row",
+   "role": "theory",
+   "state": "pending",
+   "task": "NONE"
+  },
+  {
+   "job": "20261214-130131_NONE_index_row_fa77",
+   "kind": "index_row",
+   "role": "theory",
+   "state": "pending",
+   "task": "NONE"
+  },
+  {
+   "job": "20261214-130442_A1.u2.u1_revise_89f8",
+   "kind": "revise",
+   "role": "theory",
+   "state": "pending",
+   "task": "A1.u2.u1"
+  },
+  {
+   "job": "20261214-131113_BGKSTEP.u4_draft_9820",
+   "kind": "draft",
+   "role": "theory",
+   "state": "pending",
+   "task": "BGKSTEP.u4"
+  },
+  {
+   "job": "20261214-131113_BGPRIOR.m1.u1_draft_2fd7",
+   "kind": "draft",
+   "role": "theory",
+   "state": "pending",
+   "task": "BGPRIOR.m1.u1"
+  },
+  {
+   "job": "20261214-130015_D6_fact_3de4",
+   "kind": "fact",
+   "role": "knowledge",
+   "state": "pending",
+   "task": "D6"
+  },
+  {
+   "job": "20261214-130742_P12141142ac_fact_0d47",
+   "kind": "fact",
+   "role": "knowledge",
+   "state": "pending",
+   "task": "P12141142ac"
+  },
+  {
+   "job": "20261214-130742_q1.r1.u2.u2_fact_216a",
+   "kind": "fact",
+   "role": "knowledge",
+   "state": "pending",
+   "task": "q1.r1.u2.u2"
+  },
+  {
+   "job": "20261214-130742_q1.r1.u3.u1_fact_6316",
+   "kind": "fact",
+   "role": "knowledge",
+   "state": "pending",
+   "task": "q1.r1.u3.u1"
+  },
+  {
+   "job": "20261214-130902_NONE_index_row_b6ce",
+   "kind": "index_row",
+   "role": "knowledge",
+   "state": "pending",
+   "task": "NONE"
+  },
+  {
+   "job": "20261214-130442_BGKSTEP_install_df74",
+   "kind": "install",
+   "role": "code",
+   "state": "pending",
+   "task": "BGKSTEP"
+  },
+  {
+   "job": "20261214-130901_D6.u1_revise_b18b",
+   "kind": "revise",
+   "role": "theory",
+   "state": "running",
+   "task": "D6.u1"
+  },
+  {
+   "job": "20261214-130901_D6.u2_revise_6ddb",
+   "kind": "revise",
+   "role": "theory",
+   "state": "running",
+   "task": "D6.u2"
+  },
+  {
+   "job": "20261214-130901_BGPRIOR.u2_code_ffef",
+   "kind": "code",
+   "role": "code",
+   "state": "running",
+   "task": "BGPRIOR.u2"
+  }
+ ],
+ "open": [
+  {
+   "agent": "active administrator (am)",
+   "items": [
+    "A1-T-rootlin",
+    "A3"
+   ],
+   "started": "2026-11-30T13:50-08:00",
+   "what": "T-a stepped back (not scheduled, revive triggers); A3 stage 2a not needed now"
+  },
+  {
+   "agent": "theory (tm3) + knowledge (km2) forks",
+   "items": [
+    "P6_mf2_ce",
+    "P6_mf2_mse",
+    "MF3",
+    "muon/SUMMARY",
+    "knowledge/SUMMARY",
+    "R-S2"
+   ],
+   "started": "2026-11-30T16:15-08:00",
+   "what": "MF2 scoring + rows; MF3 summaries via Edit; R10/R11 requests"
+  },
+  {
+   "agent": "calibration auditor in the coordinator's session",
+   "items": [
+    "FL15",
+    "FL16",
+    "FL17",
+    "FL18"
+   ],
+   "started": "2026-11-30T16:15-08:00",
+   "what": "calibration cases for FL15-FL18"
+  },
+  {
+   "agent": "active administrator (am4 lean) ; theory administrator for the reading",
+   "items": [
+    "Tb"
+   ],
+   "started": "2026-12-01T13:30-08:00",
+   "what": "RUN NOTICE and launch of the six tb_* RUN lines (signed, code PASS); theory then reads s_line(d_a) for the P6_aux WHY-OPENs"
+  },
+  {
+   "agent": "active administrator (am4) expert fork",
+   "items": [
+    "2026-12-01_1250_knowledge-admin-km3_R-S2-requests-R14-R16.md",
+    "2026-12-01_1330_knowledge-admin-km3_R-S2-request-R17.md",
+    "R15",
+    "R16",
+    "R17"
+   ],
+   "started": "2026-12-01T13:13",
+   "what": "E1: answers of record: R16 (revive trigger for A3 stage 2a); R17 (cite T6BIASMSE_active.md L93 CARRY-TO-RUN-NOTE tm5 W1: NaN-gw row masking, both logged values reproduce; then knowledge relabels DF13); R15 into R14's several-step chain. R14 is covered: per-step part BGPRIOR (rev 4 draft), several-step part BGKSTEP rev 1 (not 'fork R14_1')"
+  },
+  {
+   "agent": "code auditor (cam) fork, then active administrator (am4)",
+   "items": [
+    "TF32POOL"
+   ],
+   "started": "2026-12-01T13:13",
+   "what": "E2: code_r01 staged (d1_scale.py 6143fa07, bso.py 9b09d4b0, s5c_readout.py 91facff1), theory R-H1b PASS (fe01889): code auditor review, then install by the active administrator; D1 rev 2.7 and the S5COMMON readout wait on it"
+  },
+  {
+   "agent": "knowledge administrator (km3) expert fork",
+   "items": [
+    "O4-self-numerator-survey",
+    "DF13"
+   ],
+   "started": "2026-12-01T13:13",
+   "what": "E3: knowledge delta on the O4 self-numerator survey (inbox 2026-11-30_1934) with the OH1 fact relabels it implies; DF13 relabel after the R17 answer (E1). Corrected: knowledge expert is PASS (owner PS11 (b)), so not blocked; designs/SUMMARY.md exists and the OHCE outcome fact is DF25 (26642fe), both dropped from this entry"
+  },
+  {
+   "agent": "active administrator (am4) expert fork, then code auditor (cam)",
+   "items": [
+    "BENCH2"
+   ],
+   "started": "2026-12-01T13:13",
+   "what": "E4: harness rulings #6/#7 revision for the active row's R-H00 FAIL S1 (BENCH2_active.md, rulings 94798f08) and the B2_CLASSMAP ruling (BENCH2_code.md L69, L78); then a code-fix fork (GATE: BENCH2) for cam's FAIL items (BENCH2_code.md L56, L85), code audit, RUN lines pin/repro/timing per problem"
+  },
+  {
+   "agent": "active administrator (am4) expert fork",
+   "items": [
+    "OH1v4_MSE",
+    "oh1v4mse_a1_s7",
+    "oh1v4mse_a2_s7",
+    "oh1v4mse_a3_s5"
+   ],
+   "started": "2026-12-01T13:13",
+   "what": "E5: R-H00 call on the three signed, never-run RUN lines (OH1v4MSE_active.md L110, L113, L114; third MSE seed for the paired gap and the T6BIASMSE comparator, pool vs ppool at 600 steps): run each (RUN NOTICE, ~31 min GPU each) or drop it with a reason in the note"
+  },
+  {
+   "agent": "active administrator (am4) fork (MACHINERY), code auditor (cam), knowledge for labels",
+   "items": [
+    "oh1.py-xfit-refusal",
+    "A2",
+    "A5"
+   ],
+   "started": "2026-12-01T13:13",
+   "what": "E6: stage oh1.py's xfit=0-default refusal (MEMO.md L34; bso.py L363-367 self-numerator path) as MACHINERY for the code auditor, batched with the next install. E6b: code review on file of a2_steps.py / a5_line.py at their run md5s (F14-F17), or a label applied by knowledge"
+  },
+  {
+   "agent": "active administrator (am4) proposer fork",
+   "items": [
+    "A1",
+    "OH4",
+    "F18",
+    "F19"
+   ],
+   "started": "2026-12-01T13:13",
+   "what": "E7: ruling whether DERIV S2/S4 + S5COMMON supersede A1 stage 3; else one stage-3 contract that also settles OH4 (diagonal vs coupled one-step at the saved CE/MSE states, E12 SEs) and F18/F19's undecided comparisons"
+  },
+  {
+   "agent": "active administrator (am4) housekeeping fork",
+   "items": [
+    "INDEX.md"
+   ],
+   "started": "2026-12-01T13:13",
+   "what": "E8: INDEX rows for the 26 inbox files without one at 26642fe (the list's 25 minus R17, which now has a row, plus 2026-12-01_1301_theory-admin_followup-requests.md and 2026-12-01_1304_knowledge-admin-km3_R-S2-requests-R18-R20.md), each citing the note that settles it; pinned files listed, never moved; the O4 survey addendum line for bso.py L363-367"
+  },
+  {
+   "agent": "active administrator (am4) expert fork",
+   "items": [
+    "R1",
+    "R9",
+    "R10",
+    "R11"
+   ],
+   "started": "2026-12-01T13:13",
+   "what": "E9/E10: check R1's written revive trigger (routing proposals rev 3 L28: held-out above 100 past step 100 at any seed) against bso_OH1_v4_mse logs on CPU; R10's trigger ('a design needing the CE gain choice', INDEX L62): decide whether BGPRIOR meets it, then fold or reopen; R9 and R11 re-read after Tb's runs"
+  },
+  {
+   "agent": "theory administrator (tm5) expert forks, one per code round",
+   "items": [
+    "D6",
+    "D4",
+    "BGPRIOR",
+    "D3",
+    "D1"
+   ],
+   "started": "2026-12-01T13:13",
+   "what": "E11: theory R-H1b traces owed at code rounds: D6 readout (D6_theory.md L683) at D6's next code round; D4 code_r25 changed lines (D4_theory.md L377); BGPRIOR code round (BGPRIOR_theory.md L57); E12 equivalence for D1 rev 2.7 and D4 code_r25; D3 shape-hypothesis caveat (E12 (c)). Dropped: d1_scale TF32 trace, done (fe01889)"
+  },
+  {
+   "agent": "active administrator (am4) proposer fork + theory administrator (tm5) forks",
+   "items": [
+    "DERIV"
+   ],
+   "started": "2026-12-01T13:13",
+   "what": "E12: DERIV S1 cost model (exact counts in shapes, B, k, r, L; carried DERIV W-J1..W-J3, OH1 cost split, E11 lag valuation; GATE: DERIV, no GPU) to theory/inbox; then S4 on S1 by a theory fork, each stage checked by a separate theory fork. Corrected: theory/PERFLOP.md stages 1-5 are merged (contract L37 maps them to S0-S5), so S3 is not unheld; the theory fork states which S3/S4 items DERIV asks beyond PERFLOP; S5 = S5COMMON"
   }
  ]
 }

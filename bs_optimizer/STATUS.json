@@ -1,870 +1,10 @@
 {
- "_rules": "Machine-readable state of bs_optimizer. Written ONLY by the main agent (charter section 7), which may change ONLY the fields 'stage', 'status', 'next', 'updated' of an existing entry, and may append new entries. Never delete or rename entries. Allowed status values: proposed | contract_pending_audit | approved_to_run | running | done | on_hold_inconclusive | closed. Details live in the file named in 'file'. Every entry has a 'history' list (date, from, to, by, reason, evidence, changed), appended only by the main agent. A move is a stuck loop, never made automatically, only if the item returns to a directory it was in before AND nothing changed since it was last there (charter section 8, loop guard); returning with new evidence is normal. Entries without 'history' have not moved.",
- "baseline": {
-  "optimizer": "published SOAP ($SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py, md5 d90c23e2...), betas (0.9, 0.95), weight decay 0, precondition frequency 10, linear decay",
-  "tuned_rate": {
-   "ce": 0.025,
-   "mse": 0.015
-  },
-  "source": "knowledge/facts/F1c.md (3 seeds, full provenance; MSE preliminary)"
- },
- "repro_check": {
-  "script": "bench/check_repro.sh",
-  "expects": "CE seed 5 rate 0.02 K=600 end/floor 1.3642"
- },
- "directions": [
-  {
-   "id": "A1",
-   "file": "active/A1_reference_and_ladder.md",
-   "title": "Best step and series ladder at SOAP states",
-   "stage": "1b INCONCLUSIVE (F18 draft); 2 reference-free done (F19 draft)",
-   "status": "proposed",
-   "next": "active administrator: rule whether DERIV S2/S4 + S5COMMON supersede stage 3, else one stage-3 contract that also settles OH4 and F18/F19 (ASSIGNMENTS E7); OH1 v5 is on hold (closed 26df48b Q8: not a hold)",
-   "updated": "2026-12-01T13:40"
-  },
-  {
-   "id": "A1-T-asym",
-   "history": [
-    {
-     "date": "2026-11-28",
-     "from": "active",
-     "to": "closed",
-     "by": "main agent, on the owner's decision",
-     "reason": "owner: \"Yes, use source zeros\"; R is exact from Theorem 3 source zeros, so the finite-order root test is not needed as the edge",
-     "evidence": [
-      "closed/README.md#c9",
-      "active/audits/asym_v3_theory.md"
-     ],
-     "changed": "-"
-    }
-   ],
-   "file": "closed/README.md#c9",
-   "title": "Why the root test moves 2-9% from order 24 to 32: coefficient asymptotics and the order needed for 1% stability",
-   "stage": "-",
-   "status": "closed",
-   "next": "-",
-   "updated": "2026-11-28"
-  },
-  {
-   "id": "A1-T-rootlin",
-   "file": "active/A1-T-rootlin.md",
-   "title": "Root-test R against the linearised edge here and in F2; did F8 stay inside R",
-   "stage": "T-a rev 2 blocked by all four; second blocked version: stepped back (charter §6), no rev 3",
-   "status": "on_hold_inconclusive",
-   "next": "not scheduled: no affordable outcome changes a pending decision (active/inbox/2026-11-30_A1-T-rootlin-stepback.md, 3 revive triggers)",
-   "updated": "2026-11-30"
-  },
-  {
-   "id": "A2",
-   "file": "active/A2_explain_mse_instability.md",
-   "title": "Explain SOAP MSE failures above rate 0.02",
-   "stage": "run done (A2_STEPS OK)",
-   "status": "done",
-   "next": "facts F14, F15 being merged by the knowledge admin; contract v3 has no audit on file (knowledge admin)",
-   "updated": "2026-11-29"
-  },
-  {
-   "id": "A3",
-   "file": "active/A3_adam_vs_soap.md",
-   "title": "Explain Adam vs SOAP line-optimum behaviour (needs tuned Adam)",
-   "stage": "tuned Adam vs tuned SOAP at equal flops done (AF3, AF4); stage 2a (line optima at the tuned rates) NOT run",
-   "status": "on_hold_inconclusive",
-   "next": "stage 2a not needed now (active routing rev 3, d28a77f: needs a why question); knowledge SUMMARY bullet a3 to REQUESTED",
-   "updated": "2026-11-30"
-  },
-  {
-   "id": "A4",
-   "file": "active/A4_variant_vs_published.md",
-   "title": "Why the bso.py SOAP re-implementation differs from published SOAP",
-   "stage": "reopened 2026-12-01 by the closed admin (closed/FOLLOWUP_2026-12-01.md row 1, request C-R1 to the active administrator; closed/README.md C11 'Reopened'); the task file's 'not created' (2026-11-29) is superseded by the reopening; no contract yet",
-   "status": "proposed",
-   "next": "active administrator: contract for C-R1 (step 1 CPU from saved published-SOAP MSE states first); the C11 owner question goes in the lean coordinator's next owner report (never put before: PROGRESS L101)",
-   "updated": "2026-12-01T13:30",
-   "history": [
-    {
-     "date": "2026-12-01",
-     "from": "closed (C11, not created under charter §6)",
-     "to": "active (proposed, request C-R1)",
-     "by": "closed admin cm (expert fork followup_1, b4772b7); recorded by the coordinator branch",
-     "reason": "a recorded gap with no follow-up counts as improperly closed (owner 2026-12-01; CHARTER appendix 'The point of the secondary roles')",
-     "evidence": "closed/FOLLOWUP_2026-12-01.md row 1; leads D1/D2 (closed/README.md C11); oh1.py inherits D1",
-     "changed": "owner rule of 2026-12-01; D1 now bears on our design (oh1.py diagonal states); the owner question was never put"
-    }
-   ]
-  },
-  {
-   "id": "A5",
-   "file": "active/A5_soap_late_steps_short.md",
-   "title": "Why SOAP late CE steps are short of the line optimum",
-   "stage": "stages 1-2 done (bso_A5_line_r2, bso_A5_tail)",
-   "status": "done",
-   "next": "facts F16, F17 being merged; seed 6 of stage 2 inadmissible (FRESH SETS OVERLAP); run scripts lack a code audit on file",
-   "updated": "2026-11-29"
-  },
-  {
-   "id": "A6",
-   "file": "active/A6_remeasure_soap_facts.md",
-   "title": "Re-measure SOAP facts F2-F9 with seeds and logs",
-   "stage": "-",
-   "status": "on_hold_inconclusive",
-   "next": "not needed now (active review 2026-11-30_1313, checked): consumers measured their own facts; F2/F8 to T-a, F6/F7 to OH4, F9 to OH2, F5 read by OH1 v4 and P7",
-   "updated": "2026-11-30"
-  },
-  {
-   "id": "OH1",
-   "history": [
-    {
-     "date": "2026-11-28",
-     "from": "active",
-     "to": "closed",
-     "by": "lead (pre-charter)",
-     "reason": "closed as C1 on one-seed results",
-     "evidence": [
-      "C1 (closed/README.md before the on-hold move)"
-     ],
-     "changed": "-"
-    },
-    {
-     "date": "2026-11-28",
-     "from": "closed",
-     "to": "active (on hold)",
-     "by": "lead, at the owner's closure rule",
-     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
-     "evidence": [
-      "charter section 8 closure standard",
-      "audit_calibration/results/results_closed_CAL6.md"
-     ],
-     "changed": "the owner's closure rule (new decision) and the closed audit"
-    },
-    {
-     "date": "2026-11-29",
-     "from": "active (on hold)",
-     "to": "active",
-     "by": "main agent, on the owner's decision",
-     "reason": "owner removed the stage 1-3 gate; revive the derived design on published SOAP with the known fixes",
-     "evidence": [
-      "CHARTER.md section 3 (2026-11-29)"
-     ],
-     "changed": "the charter rule that held it"
-    },
-    {
-     "date": "2026-11-29",
-     "from": "active",
-     "to": "active (on hold)",
-     "by": "main agent, on the owner's decision",
-     "reason": "OH1-r3 step 1 missed its prediction because of the gain estimator; owner chose to wait for P3's derived estimator rather than run rev 7 on the pooled stand-in",
-     "evidence": [
-      "bso_OH1_v3_ce ce_s5_a1/a9/a10",
-      "held/theory_admin3/oh1r3_miss.md"
-     ],
-     "changed": "step 1 result and its diagnosis"
-    }
-   ],
-   "file": "active/ON_HOLD_2026-11-28.md#oh1",
-   "title": "Full derived design (bso)",
-   "stage": "OH1-r3 step 1 ran; miss explained (per-direction pi1 gain estimator, a stand-in for Theorem 12; pooled gain recovers 1.374 vs 1.497 at seed 5); main run held",
-   "status": "on_hold_inconclusive",
-   "next": "superseded by the OH1v4 entry (derived gain, theory/THEORY.md §4 (formerly MEMORY_GAIN)); OH1-r3 RUN lines are not to be run",
-   "updated": "2026-11-30"
-  },
-  {
-   "id": "OH2",
-   "history": [
-    {
-     "date": "2026-11-28",
-     "from": "active",
-     "to": "closed",
-     "by": "lead (pre-charter)",
-     "reason": "closed as C2 on one-seed results",
-     "evidence": [
-      "C2 (closed/README.md before the on-hold move)"
-     ],
-     "changed": "-"
-    },
-    {
-     "date": "2026-11-28",
-     "from": "closed",
-     "to": "active (on hold)",
-     "by": "lead, at the owner's closure rule",
-     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
-     "evidence": [
-      "charter section 8 closure standard",
-      "audit_calibration/results/results_closed_CAL6.md"
-     ],
-     "changed": "the owner's closure rule (new decision) and the closed audit"
-    }
-   ],
-   "file": "active/ON_HOLD_2026-11-28.md#oh2",
-   "title": "Transport on SOAP's averaged gradient",
-   "stage": "-",
-   "status": "on_hold_inconclusive",
-   "next": "bug fix + published SOAP + coupled stability prediction",
-   "updated": "2026-11-28"
-  },
-  {
-   "id": "OH3",
-   "history": [
-    {
-     "date": "2026-11-28",
-     "from": "active",
-     "to": "closed",
-     "by": "lead (pre-charter)",
-     "reason": "closed as C3 on one-seed results",
-     "evidence": [
-      "C3 (closed/README.md before the on-hold move)"
-     ],
-     "changed": "-"
-    },
-    {
-     "date": "2026-11-28",
-     "from": "closed",
-     "to": "active (on hold)",
-     "by": "lead, at the owner's closure rule",
-     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
-     "evidence": [
-      "charter section 8 closure standard",
-      "audit_calibration/results/results_closed_CAL6.md"
-     ],
-     "changed": "the owner's closure rule (new decision) and the closed audit"
-    }
-   ],
-   "file": "active/ON_HOLD_2026-11-28.md#oh3",
-   "title": "Transport + measured gain",
-   "stage": "-",
-   "status": "on_hold_inconclusive",
-   "next": "as OH2",
-   "updated": "2026-11-28"
-  },
-  {
-   "id": "OH4",
-   "history": [
-    {
-     "date": "2026-11-28",
-     "from": "active",
-     "to": "closed",
-     "by": "lead (pre-charter)",
-     "reason": "closed as C4 on one-seed results",
-     "evidence": [
-      "C4 (closed/README.md before the on-hold move)"
-     ],
-     "changed": "-"
-    },
-    {
-     "date": "2026-11-28",
-     "from": "closed",
-     "to": "active (on hold)",
-     "by": "lead, at the owner's closure rule",
-     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
-     "evidence": [
-      "charter section 8 closure standard",
-      "audit_calibration/results/results_closed_CAL6.md"
-     ],
-     "changed": "the owner's closure rule (new decision) and the closed audit"
-    }
-   ],
-   "file": "active/ON_HOLD_2026-11-28.md#oh4",
-   "title": "Diagonal order-1 account of SOAP",
-   "stage": "-",
-   "status": "on_hold_inconclusive",
-   "next": "validate at several states, 3 seeds, logs saved",
-   "updated": "2026-11-28"
-  },
-  {
-   "id": "OH5",
-   "history": [
-    {
-     "date": "2026-11-28",
-     "from": "active",
-     "to": "closed",
-     "by": "lead (pre-charter)",
-     "reason": "closed as C5 on one-seed results",
-     "evidence": [
-      "C5 (closed/README.md before the on-hold move)"
-     ],
-     "changed": "-"
-    },
-    {
-     "date": "2026-11-28",
-     "from": "closed",
-     "to": "active (on hold)",
-     "by": "lead, at the owner's closure rule",
-     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
-     "evidence": [
-      "charter section 8 closure standard",
-      "audit_calibration/results/results_closed_CAL6.md"
-     ],
-     "changed": "the owner's closure rule (new decision) and the closed audit"
-    }
-   ],
-   "file": "active/ON_HOLD_2026-11-28.md#oh5",
-   "title": "Measured gain instead of fixed beta1",
-   "stage": "-",
-   "status": "on_hold_inconclusive",
-   "next": "theory-backed account first (A1 stage 3)",
-   "updated": "2026-11-28"
-  },
-  {
-   "id": "OH6",
-   "history": [
-    {
-     "date": "2026-11-28",
-     "from": "active",
-     "to": "closed",
-     "by": "lead (pre-charter)",
-     "reason": "closed as C7 on one-seed results",
-     "evidence": [
-      "C7 (closed/README.md before the on-hold move)"
-     ],
-     "changed": "-"
-    },
-    {
-     "date": "2026-11-28",
-     "from": "closed",
-     "to": "active (on hold)",
-     "by": "lead, at the owner's closure rule",
-     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
-     "evidence": [
-      "charter section 8 closure standard",
-      "audit_calibration/results/results_closed_CAL6.md"
-     ],
-     "changed": "the owner's closure rule (new decision) and the closed audit"
-    }
-   ],
-   "file": "active/ON_HOLD_2026-11-28.md#oh6",
-   "title": "Derivative-of-the-gap solve of SOAP's settings (theory/THEORY.md Theorem 7.1 (formerly TOOLS T1))",
-   "stage": "-",
-   "status": "on_hold_inconclusive",
-   "next": "on hold; revive trigger (owner 2026-12-01, 'lets do b'): 'a derived design constant cannot be derived and costs more than one sweep to tune'; not fired (closed 26df48b)",
-   "updated": "2026-12-01T13:40"
-  },
-  {
-   "id": "C6",
-   "history": [
-    {
-     "date": "2026-11-28",
-     "from": "active",
-     "to": "closed",
-     "by": "lead",
-     "reason": "charter section 4 consequence (re-implementations are not baselines)",
-     "evidence": [
-      "C6 table",
-      "charter section 4"
-     ],
-     "changed": "-"
-    }
-   ],
-   "file": "closed/README.md#c6",
-   "title": "SOAP re-implementation as baseline",
-   "stage": "-",
-   "status": "closed",
-   "next": "- (consequence of charter section 4)",
-   "updated": "2026-11-28"
-  },
-  {
-   "id": "C8",
-   "history": [
-    {
-     "date": "2026-11-28",
-     "from": "active",
-     "to": "closed",
-     "by": "owner",
-     "reason": "plan rejected by the owner",
-     "evidence": [
-      "owner statement, charter appendix"
-     ],
-     "changed": "-"
-    }
-   ],
-   "file": "closed/README.md#c8",
-   "title": "Plan v2 (tune SOAP by the derivative)",
-   "stage": "-",
-   "status": "closed",
-   "next": "-",
-   "updated": "2026-11-28"
-  },
-  {
-   "id": "P1",
-   "file": "active/inbox/2026-11-30_P1-cheap-R-rev12.2.md",
-   "title": "Cheap R estimate for design guidance (rough R; factor-2 tolerance, owner 2026-11-30)",
-   "stage": "ran (P1_rough), scored; F21",
-   "status": "done",
-   "next": "F21 used by OH1v4_MSE (held-out cap)",
-   "updated": "2026-11-30"
-  },
-  {
-   "id": "P3",
-   "file": "active/ON_HOLD_2026-11-28.md#p3",
-   "title": "Derived memory gain estimator",
-   "stage": "derivation audited and checked: theory/THEORY.md §4 (formerly MEMORY_GAIN)",
-   "status": "done",
-   "next": "used by OH1v4 (gain=ppool); its three missed lines (P3_theory.md L150-L152) MISS-ROUTED, no task: explained in theory/THEORY.md §4 (formerly MEMORY_GAIN) (P3_theory.md L162, c3f9577)",
-   "updated": "2026-12-01T12:45"
-  },
-  {
-   "id": "P6",
-   "file": "active/gates/notes/P6_active.md",
-   "title": "Published Muon as a reference point (3 seeds, both losses)",
-   "stage": "steps A-C (MF3) and MF2 eqflop done, scored, logged (3 seeds, single problem)",
-   "status": "done",
-   "next": "MF2 fact (km2); Tb RUN lines (cam)",
-   "updated": "2026-11-30"
-  },
-  {
-   "id": "P7",
-   "file": "active/gates/notes/P7_active.md",
-   "title": "Late phase: kernel drift, lagged-operator reuse, memory horizon (P4 merged in)",
-   "stage": "rev 5.1 ran: missed (L rule unreadable; rho_of overflow bug); not needed now (am2), L=10 labelled interim fallback",
-   "status": "on_hold_inconclusive",
-   "next": "P7i2 (why-task for item 2, signed rev 1.4, 27e74d6) runs after the RHOFIX install and its solver code audit",
-   "updated": "2026-11-30"
-  },
-  {
-   "id": "OH1v4",
-   "file": "active/inbox/2026-11-30_OH1-v4-rev3.1.md",
-   "title": "OH1 v4: derived time-averaged pooled gain, cap at the R estimate every step",
-   "stage": "CE arm set complete: arms 1-2 x seeds 5-7 + arm 3 s5, smoke, T6, T3c (exact v2 reproduction; ran out of contract order); all scored; paired gain difference unresolved at 3 seeds (mean +0.0043, SE 0.016)",
-   "status": "done",
-   "next": "MSE leg = OH1v4_MSE",
-   "updated": "2026-11-30",
-   "history": [
-    {
-     "date": "2026-11-30",
-     "from": "active (on hold, as OH1)",
-     "to": "active (OH1v4)",
-     "by": "coordinator term 1, on the owner's hold condition",
-     "reason": "OH1 was held for P3's derived gain (owner option 2, 2026-11-29); P3 done as theory/THEORY.md §4 (formerly MEMORY_GAIN), so OH1 v4 was drafted on the derived gain and signed ALL_FOUR_PASS",
-     "evidence": [
-      "theory/THEORY.md §4 (formerly MEMORY_GAIN)",
-      "active/inbox/2026-11-30_OH1-v4-rev3.1.md",
-      "STATUS.json owner_decisions 2026-11-29"
-     ],
-     "changed": "P3's derived estimator (new theory), a new contract version (v4 rev 3.1)"
-    }
-   ]
-  },
-  {
-   "id": "OH1v4_MSE",
-   "file": "active/inbox/2026-11-30_OH1v4-MSE-rev2.md",
-   "title": "OH1 v4, MSE leg with held-out cap",
-   "stage": "T6, smoke, arms 1-2 x seeds 5-6 ran and scored; three signed RUN lines never run: oh1v4mse_a1_s7, a2_s7, a3_s5 (OH1v4MSE_active.md L110, L113, L114)",
-   "status": "approved_to_run",
-   "next": "active administrator: R-H00 call on each of the three lines (run, or drop with a reason; ASSIGNMENTS E5); about 31 min GPU each",
-   "updated": "2026-12-01T13:12"
-  },
-  {
-   "id": "G1",
-   "file": "active/inbox/2026-11-30_main_G1-gate-install-rev1.1.md",
-   "title": "Gate v5 install",
-   "stage": "installed",
-   "status": "done",
-   "next": "pending gate changes (ROSTER signers, RULES_AT, PRE order) at the next idle window",
-   "updated": "2026-11-30"
-  },
-  {
-   "id": "P5",
-   "file": "active/gates/notes/P5_active.md",
-   "title": "Split of SOAP's MSE gap (measures without a why)",
-   "stage": "-",
-   "status": "on_hold_inconclusive",
-   "next": "on hold by the owner 2026-11-30: a task must ask why, not re-measure",
-   "updated": "2026-11-30"
-  },
-  {
-   "id": "P4",
-   "history": [
-    {
-     "date": "2026-11-30",
-     "from": "active",
-     "to": "active (merged into P7)",
-     "by": "owner",
-     "reason": "owner: 'if this really is a duplicate of p7, then merge them'",
-     "evidence": [
-      "CHARTER appendix 2026-11-30"
-     ],
-     "changed": "owner decision"
-    }
-   ],
-   "file": "active/gates/notes/P7_active.md",
-   "title": "Memory horizon (merged into P7)",
-   "stage": "merged into P7 (item 3)",
-   "status": "done",
-   "next": "see P7",
-   "updated": "2026-11-30"
-  },
-  {
-   "id": "Tb",
-   "file": "active/inbox/2026-11-30_T-b-muon-group-split-rev2.md",
-   "title": "Why Muon's end loss depends on its auxiliary Adam rate: one-step decrease split by parameter group (knowledge R8)",
-   "stage": "rev 2.2 CONSOLIDATED ALL_FOUR_PASS; code CODE SIGN at bench tree 0983efa2 (cam, c8620d2; run_tb.sh 27e78cf3 installed); P6 done, MF3 located (lr_M 0.04; aux CE 0.16, MSE 0.08), so the MF3 wait is over",
-   "status": "approved_to_run",
-   "next": "active administrator: RUN NOTICE and launch the six tb_* RUN lines on the GPU node; theory reads s_line(d_a) at MF3's pair for the P6_aux WHY-OPENs (P6_theory.md L627-628; Tb_active.md L233 CARRY-TO-RUN-NOTE; theory follow-up #13)",
-   "updated": "2026-12-01T13:30"
-  },
-  {
-   "id": "OH1v5",
-   "file": "active/inbox/2026-11-30_OH1-v5-contract-rev1.md",
-   "title": "Next design iteration: reduce the memory filter's propagation error q (full GN transport arm)",
-   "stage": "rev 2.5; code CODE PASS (staged, not installed); item 0 debug: CE not resolvable at this cost",
-   "status": "on_hold_inconclusive",
-   "next": "open parts route to BESTGAIN (theory task, rev 1 in round)",
-   "updated": "2026-11-30",
-   "history": [
-    {
-     "date": "2026-11-30",
-     "from": "active",
-     "to": "active (on hold)",
-     "by": "active admin am2 (R-H00), applied by the coordinator",
-     "reason": "item 0 always decides on the 1-dof sum bound, so CE is 'not resolvable' and arm 5 never runs; MSE leg held behind MSEgap",
-     "evidence": [
-      "OH1v5_theory.md (dba5b68)",
-      "OH1v5_active.md rev 2.5 block"
-     ],
-     "changed": "-"
-    }
-   ]
-  },
-  {
-   "id": "MSEgap",
-   "file": "active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md",
-   "title": "Why OH1 v4's derived gain ends ~2.7x worse than the fixed gain on MSE (ablations A gain schedule, B shared-state one-step tests, C window)",
-   "stage": "rev 5.2 ALL_FOUR_PASS (090e6bf1); arms A and B ran (msegap_A_s5, msegap_B_s5) and were scored (MSEgap_theory.md); facts DF24, DF26",
-   "status": "done",
-   "next": "WHY-OPEN msegap_B_s5_etastar_late/_lineopt -> BGPRIOR; msegap_B_s5_etastar_k60 WHY-OPEN (MSEgap_theory.md L872) has no live TEST: theory (followup-requests 1301)",
-   "updated": "2026-12-01T13:12"
-  },
-  {
-   "id": "DSCOUT",
-   "file": "active/inbox/ (design-scout, being drafted)",
-   "title": "Design scout: candidate optimizers along memory x operator x refresh x step, ranked by theory-predicted accuracy per flop; top 2-3 become contracts (owner-ordered 2026-11-30)",
-   "stage": "design-scout candidate list kept as a reference; superseded for design choice by DERIV S4 (DERIV rev 1.10 L11)",
-   "status": "done",
-   "next": "its candidates feed DERIV S4 (ASSIGNMENTS E12)",
-   "updated": "2026-12-01T13:12"
-  },
-  {
-   "id": "G2",
-   "file": "active/gates/notes/G2_code.md",
-   "title": "Gate v6 (owner-ordered): wording carry-over, file-scoped code signatures, signed run plans with pass markers, note lint",
-   "stage": "gate v6 rev7 installed (6699a9e; CODE PASS cam, G2_code.md L236)",
-   "status": "done",
-   "next": "none",
-   "updated": "2026-12-01T13:12"
-  },
-  {
-   "id": "D1",
-   "file": "active/gates/notes/D1_active.md",
-   "title": "Muon direction with O4's scale (one-step reference points for M-op)",
-   "stage": "d1_repro stop diagnosed: replay/pool at TF32 off vs states written at TF32 on (MISS-ROUTED D1_theory.md L459, fb06096); rev 2.7 decision: reference trajectory TF32 on, readouts TF32 off; carried= re-sign at gate v6 rev7 (6699a9e)",
-   "updated": "2026-12-01T12:45",
-   "next": "rev 2.7 contract (active/inbox, drafted) -> rows its change touches; code audit; d1_repro bitwise before d1_scale/d1_ehat (R-H7 L460)"
-  },
-  {
-   "id": "S5COMMON",
-   "file": "active/gates/notes/S5COMMON_active.md",
-   "title": "DERIV S5: common CE states scoring SOAP, D3, D4, D6 by the U_ij per-flop pair test (E12 crossed SE)",
-   "stage": "rev 1.4 CONSOLIDATED ALL_FOUR_PASS on da7d0469 (d612771); replay ran exit 0; code_r16 installed (6699a9e); TF32 set code_r01 staged, theory R-H1b PASS (fe01889)",
-   "updated": "2026-12-01T13:12",
-   "status": "approved_to_run",
-   "next": "code auditor review of the TF32 set (TF32POOL), install by the active administrator, then RUN NOTICE for s5c_readout13_ce_s5"
-  },
-  {
-   "id": "T6BIAS",
-   "file": "active/gates/notes/T6BIAS_active.md",
-   "title": "Why OH1 v4's corrected-estimator bias checks missed (corrected readout from saved logs, CPU)",
-   "stage": "ended (result rev 1.2 CONSOLIDATED ALL_FOUR_PASS, 1068d83; no runs)",
-   "updated": "2026-12-01T13:40",
-   "status": "done"
-  },
-  {
-   "id": "BESTGAIN",
-   "file": "active/inbox/2026-11-30_1804_theory-admin_BESTGAIN-rev1.md",
-   "title": "Per-step best memory gain: derive, prove it beats fixed at every step, find the approximation behind the remaining factor ~2",
-   "stage": "rev 1.5 ran (login01): replay_mse, replay_ce held; grid_mse, grid_ce missed (BESTGAIN_theory.md L385-L388, a46c90c); RUNS rows checked (8c2a6e0); gate v6 rev7 carried= re-sign (6699a9e)",
-   "updated": "2026-12-01T13:40",
-   "next": "WHY-OPEN L395/L396/L422 -> TEST request active/inbox/2026-12-01_1227_theory-admin_bestgain-prior-why.md (tests 1-3): active administrator to write the contract; design fact owed (active/inbox 2026-12-01_1243_active-admin-am4_BESTGAIN-grid-design-fact.md, uncommitted)",
-   "status": "done"
-  },
-  {
-   "id": "RHOFIX",
-   "title": "rho_of / rootR / oh1 overflow fix (variant B + B2)",
-   "stage": "CODE PASS; installs after MSEgap B with D4, D6",
-   "updated": "2026-11-30T18:12"
-  },
-  {
-   "id": "T6BIASMSE",
-   "title": "MSE leg of the OH1 v4 corrected-bias readout",
-   "stage": "CONSOLIDATED ALL_FOUR_PASS (62f2cd2); ended, no runs; MISS-ROUTED oh1v4mse_T6_bias",
-   "updated": "2026-12-01T13:40",
-   "status": "done"
-  },
-  {
-   "id": "D4",
-   "stage": "rev 2.5 signed; code_r25 R-H1b trace FAIL (theory 5845f70, musts M1 coupled D_X, M2 non-PD -> INVESTIGATE); rev 2.6 contract e906bb84 (49dce14; CARRIED closed,knowledge)",
-   "updated": "2026-12-01T13:40",
-   "next": "theory and active rows on rev 2.6, then code_r26 and the code auditor",
-   "status": "contract_pending_audit"
-  },
-  {
-   "id": "D6",
-   "stage": "rev 4.8 CONSOLIDATED ALL_FOUR_PASS (5909bc1); code_r50 CODE PASS (a870142)",
-   "updated": "2026-12-01T13:40",
-   "status": "approved_to_run",
-   "next": "active administrator: install code_r50 after s5c_readout13_ce_s5, then RUN NOTICE for D6 rev 4.8"
-  },
-  {
-   "id": "D3",
-   "title": "O4 scale on SOAP's own step (rev 3.6)",
-   "file": "active/gates/notes/D3_*.md",
-   "stage": "runs d3_repro, d3_states, d3_onestep ended exit 0 (login03, 2026-11-30 19:10); CONSOLIDATED ALL_FOUR_PASS",
-   "status": "done",
-   "next": "SCORED lines and RUNS rows per notes (theory, knowledge); numerator fix carried to D6/S5COMMON",
-   "updated": "2026-12-01",
-   "history": [
-    {
-     "date": "2026-12-01",
-     "from": null,
-     "to": "active",
-     "by": "coordinator term 3 (startup-records fork)",
-     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP §0c)",
-     "evidence": "D3_*.md notes (last 63f4130)",
-     "changed": "first STATUS record"
-    }
-   ]
-  },
-  {
-   "id": "DEBTROUTE",
-   "title": "MACHINERY: debt_check routes every theory miss (SWARM_SETUP §0c L55)",
-   "file": "active/gates/notes/DEBTROUTE_*.md",
-   "stage": "r2 CODE FAIL (cam, 4 musts; DEBTROUTE_code.md c24ca2b)",
-   "status": "contract_pending_audit",
-   "next": "r3 (code worker fork), cam review, install by the active administrator",
-   "updated": "2026-12-01",
-   "history": [
-    {
-     "date": "2026-12-01",
-     "from": null,
-     "to": "active",
-     "by": "coordinator term 3 (startup-records fork)",
-     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP §0c)",
-     "evidence": "DEBTROUTE_code.md",
-     "changed": "first STATUS record"
-    }
-   ]
-  },
-  {
-   "id": "DERIV",
-   "title": "per-flop-optimal update derivation (rev 1.10)",
-   "file": "active/gates/notes/DERIV_*.md",
-   "stage": "contract rev 1.10 CONSOLIDATED ALL_FOUR_PASS (7818462); a derivation, no GPU; theory/THEORY.md §5 and §10.2 (formerly PERFLOP stages 1-5) merged (contract L37 maps them to S0-S5); S5 = S5COMMON",
-   "status": "running",
-   "next": "S1 cost model (active proposer fork, GATE: DERIV, to theory/inbox; carried W-J1..W-J3, OH1 cost split, E11 lag valuation) unassigned until ASSIGNMENTS E12; then theory: S4 on S1 (separate theory fork audits each stage)",
-   "updated": "2026-12-01T13:12",
-   "history": [
-    {
-     "date": "2026-12-01",
-     "from": null,
-     "to": "active",
-     "by": "coordinator term 3 (startup-records fork)",
-     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP §0c)",
-     "evidence": "DERIV_*.md notes",
-     "changed": "first STATUS record"
-    }
-   ]
-  },
-  {
-   "id": "MEASERR",
-   "title": "one-step measurement error (rev 1.1)",
-   "file": "active/gates/notes/MEASERR_*.md",
-   "stage": "rev 1.1 CONSOLIDATED ALL_FOUR_PASS (a32ad0a); work done: E12 merged into theory/THEORY.md §8 (formerly ESTIMATORS) (MEASERR_theory.md L104-106), predictions scored (L107-108), bench/measerr.py + test_measerr.py, knowledge relabels in knowledge/facts/",
-   "status": "done",
-   "next": "none for MEASERR itself; WORDING W1-W4 (MEASERR_theory.md L99-102) only with a structural revision; each citing task carries its E12 equivalence (D1 rev 2.7, D4 code_r25: ASSIGNMENTS E11)",
-   "updated": "2026-12-01T13:12",
-   "history": [
-    {
-     "date": "2026-12-01",
-     "from": null,
-     "to": "active",
-     "by": "coordinator term 3 (startup-records fork)",
-     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP §0c)",
-     "evidence": "MEASERR_*.md notes",
-     "changed": "first STATUS record"
-    }
-   ]
-  },
-  {
-   "id": "MECH",
-   "title": "MACHINERY: mechanical lines by script (after_run, runs_rows, score_aborted)",
-   "file": "active/gates/notes/MECH_*.md",
-   "stage": "CODE PASS (de720ec); in use by node/after_run.sh",
-   "status": "done",
-   "next": "naming leftovers in node scripts need a MACHINERY code review (pause queue 9)",
-   "updated": "2026-12-01",
-   "history": [
-    {
-     "date": "2026-12-01",
-     "from": null,
-     "to": "active",
-     "by": "coordinator term 3 (startup-records fork)",
-     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP §0c)",
-     "evidence": "MECH_code.md",
-     "changed": "first STATUS record"
-    }
-   ]
-  },
-  {
-   "id": "OHCE",
-   "title": "why the CE gain arms tie (rev 1.3)",
-   "file": "active/gates/notes/OHCE_*.md",
-   "stage": "rev 1.3 CONSOLIDATED ALL_FOUR_PASS (24a18bf); ohce_readout ran and scored (OHCE_theory.md L192-198; outcome (ii)); fact DF25 (knowledge/facts/)",
-   "status": "done",
-   "next": "whys ohce_readout_k100_sign/_resolved: WHY-OPEN (OHCE_theory.md L222-223) -> TEST bestgain-prior-why -> BGPRIOR",
-   "updated": "2026-12-01T13:12",
-   "history": [
-    {
-     "date": "2026-12-01",
-     "from": null,
-     "to": "active",
-     "by": "coordinator term 3 (startup-records fork)",
-     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP §0c)",
-     "evidence": "OHCE_*.md notes",
-     "changed": "first STATUS record"
-    }
-   ]
-  },
-  {
-   "id": "P7i2",
-   "title": "why the lag rule does not converge (item 2), rev 1.7",
-   "file": "active/gates/notes/P7i2_*.md",
-   "stage": "p7i2_solve_k500 ended exit 0 (login01, 20:13); contract rev 1.7 CONSOLIDATED ALL_FOUR_PASS (acfb34a); code_r17 PASS, install pending",
-   "status": "running",
-   "next": "install window (gate rev7 + P7i2 r17), then the next RUN line; misses routed by theory",
-   "updated": "2026-12-01",
-   "history": [
-    {
-     "date": "2026-12-01",
-     "from": null,
-     "to": "active",
-     "by": "coordinator term 3 (startup-records fork)",
-     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP §0c)",
-     "evidence": "P7i2_*.md notes",
-     "changed": "first STATUS record"
-    }
-   ]
-  },
-  {
-   "id": "WRAPCOMMON",
-   "title": "MACHINERY: wrap_common.sh v1 (refusals before mkdir/provenance)",
-   "file": "active/gates/notes/WRAPCOMMON_*.md",
-   "stage": "CODE PASS (482acd0); sourced by run_p7i2/run_s5c/run_bestgain",
-   "status": "done",
-   "next": "-",
-   "updated": "2026-12-01",
-   "history": [
-    {
-     "date": "2026-12-01",
-     "from": null,
-     "to": "active",
-     "by": "coordinator term 3 (startup-records fork)",
-     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP §0c)",
-     "evidence": "WRAPCOMMON_code.md",
-     "changed": "first STATUS record"
-    }
-   ]
-  },
-  {
-   "id": "TF32POOL",
-   "file": "active/gates/notes/TF32POOL_code.md",
-   "title": "Bench-wide finding: the TF32 flag changes the training pool, and replays do not check the pool",
-   "stage": "code_r01 staged (d1_scale.py 6143fa07, bso.py 9b09d4b0, s5c_readout.py 91facff1); theory R-H1b PASS (fe01889); no code SIGN yet",
-   "status": "proposed",
-   "next": "code auditor review of code_r01, then install by the active administrator (ASSIGNMENTS E2)",
-   "updated": "2026-12-01T13:12",
-   "history": [
-    {
-     "date": "2026-12-01",
-     "from": "-",
-     "to": "active",
-     "by": "coordinator (expert fork), recording the code auditor's finding",
-     "reason": "gate notes exist (TF32POOL_code.md) with no STATUS entry",
-     "evidence": [
-      "129d33c",
-      "TF32POOL_code.md"
-     ],
-     "changed": "new"
-    }
-   ]
-  },
-  {
-   "id": "BGPRIOR",
-   "file": "active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md",
-   "title": "BESTGAIN's why tests 1-3: is the memory design's next item the gain or the sign handling of prior and reading",
-   "stage": "rev 4 (b32b97a8) theory BLOCK on M8, M9 (4f9ec59); rev 5 draft pending (active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md, not yet committed)",
-   "status": "contract_pending_audit",
-   "next": "active administrator: commit rev 5 and the theory row's delta check on M8/M9",
-   "updated": "2026-12-01T13:40"
-  },
-  {
-   "id": "BGKSTEP",
-   "file": "active/inbox/2026-12-01_1304_active-admin-am4_BGKSTEP-rev1.md",
-   "title": "Several-step BESTGAIN test (K=100 from theta_0, four arms); theory request 3f98726, answers knowledge R14 in part; in parallel with BGPRIOR (owner 2026-12-01)",
-   "stage": "rev 1 (274764cf) theory BLOCK, four structural musts (605fe11); owner's yes on ~2.9 h login GPU pending",
-   "status": "contract_pending_audit",
-   "next": "active administrator: rev 2 answering the four musts; owner: yes/no on the ~2.9 h login-GPU run",
-   "updated": "2026-12-01T13:40"
-  },
-  {
-   "id": "BENCH2",
-   "file": "active/inbox/2026-11-30_1614_active-admin_BENCH2-multi-problem-rev2.md",
-   "title": "Multi-problem bench (owner 2026-11-30 'Do not optimize for one problem'): tuned SOAP/Adam/Muon references per problem in $SCRATCH/training_data",
-   "stage": "rev 2 (518fcac2) CONSOLIDATED ALL_FOUR_PASS (BENCH2_active.md L72); harness rulings: active row R-H00 FAIL S1 (rate grids #6/#7); code CODE FAIL twice (BENCH2_code.md L56, L85); no RUN lines (BENCH2_code.md L78: after P1 staged and the B2_CLASSMAP ruling); no worker since 2026-11-30",
-   "status": "contract_pending_audit",
-   "next": "active administrator: rulings #6/#7 revision and B2_CLASSMAP ruling, then a code-fix fork (GATE: BENCH2) for cam's FAIL items, code audit, RUN lines (ASSIGNMENTS E4)",
-   "updated": "2026-12-01T13:12",
-   "history": [
-    {
-     "date": "2026-12-01",
-     "from": null,
-     "to": "active",
-     "by": "coordinator branch (fork followup_apply_1)",
-     "reason": "STATUS entry added: task had gate notes but no entry (follow-up list #11)",
-     "evidence": "BENCH2_active.md L72; BENCH2_code.md L56, L85",
-     "changed": "new"
-    }
-   ]
-  }
- ],
- "owner_decisions": [
-  {
-   "date": "2026-11-29",
-   "decision": "P1 allowed under the OH1 hold (fixed gain, scale only); node still needs owner yes"
-  },
-  {
-   "date": "2026-11-29",
-   "decision": "OH1 hold condition met: P3 derivation audited (t6) and checked (t7) as theory/THEORY.md §4 (formerly MEMORY_GAIN); OH1 v4 contract to be drafted and gated"
-  },
-  {
-   "date": "2026-11-30",
-   "decision": "P1 kept, simplified (rough R is enough for design guidance); P4 merged into P7; P5 on hold (measures without a why)"
-  },
-  {
-   "date": "2026-11-30",
-   "decision": "node 62316800 was a single approved use; every future node needs explicit permission; release a node when no GPU work is left (CHARTER appendix)"
-  },
-  {
-   "date": "2026-11-30",
-   "decision": "SWARM_SETUP 0a-0c: ROSTER.json identity record; administrators hold only the frame, refreshed lazily; standing jobs by housekeeping forks via debt_check.py"
-  }
- ],
- "RHOFIX": {
-  "status": "code PASS (variant B, cam); install pending with gate v6; third/fourth copies (a1late_state.rho32, D4 rho32_on, rootR.norms) being fixed",
-  "updated": "2026-11-30T17:50"
- },
  "D3": {
-  "status": "ran; O4 step-scale numerator overshoots 5.7–17.6× (self-projection: the numerator ⟨m,u⟩ uses the m that builds u); fix = independent ḡ_D numerator (MEASERR/E12); next revision (shape check) pending",
+  "status": "ran; O4 step-scale numerator overshoots 5.7\u201317.6\u00d7 (self-projection: the numerator \u27e8m,u\u27e9 uses the m that builds u); fix = independent \u1e21_D numerator (MEASERR/E12); next revision (shape check) pending",
   "updated": "2026-11-30T21:40"
  },
  "DERIV": {
-  "status": "main line (theory/THEORY.md §5 (formerly PERFLOP), accuracy per flop, stages 1–5); rev 1.10 wording pending; CARRIED re-sign in gate rev7 install",
+  "status": "main line (theory/THEORY.md \u00a75 (formerly PERFLOP), accuracy per flop, stages 1\u20135); rev 1.10 wording pending; CARRIED re-sign in gate rev7 install",
   "updated": "2026-11-30T21:40"
  },
  "MEASERR": {
@@ -880,11 +20,3974 @@
   "updated": "2026-11-30T21:40"
  },
  "P7i2": {
-  "status": "ran (item 2 answered at class level: near-null spectral tail; ê grows with lag 0.125/0.555/0.930 at L 5/10/30); p7i2_solve_k500 missed (side unresolved); rev 1.5 (new state, τ=1e-6 primary) with code_r17 CODE PASS, install after BESTGAIN's chain",
+  "status": "ran (item 2 answered at class level: near-null spectral tail; \u00ea grows with lag 0.125/0.555/0.930 at L 5/10/30); p7i2_solve_k500 missed (side unresolved); rev 1.5 (new state, \u03c4=1e-6 primary) with code_r17 CODE PASS, install after BESTGAIN's chain",
   "updated": "2026-11-30T21:40"
+ },
+ "RHOFIX": {
+  "status": "code PASS (variant B, cam); install pending with gate v6; third/fourth copies (a1late_state.rho32, D4 rho32_on, rootR.norms) being fixed",
+  "updated": "2026-11-30T17:50"
  },
  "WRAPCOMMON": {
   "status": "shared wrapper preamble node/wrap_common.sh (7cf5f346): every refusal before any write; installed",
   "updated": "2026-11-30T21:40"
+ },
+ "_rules": "Machine-readable state of bs_optimizer. Written ONLY by the main agent (charter section 7), which may change ONLY the fields 'stage', 'status', 'next', 'updated' of an existing entry, and may append new entries. Never delete or rename entries. Allowed status values: proposed | contract_pending_audit | approved_to_run | running | done | on_hold_inconclusive | closed. Details live in the file named in 'file'. Every entry has a 'history' list (date, from, to, by, reason, evidence, changed), appended only by the main agent. A move is a stuck loop, never made automatically, only if the item returns to a directory it was in before AND nothing changed since it was last there (charter section 8, loop guard); returning with new evidence is normal. Entries without 'history' have not moved.",
+ "baseline": {
+  "optimizer": "published SOAP ($SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py, md5 d90c23e2...), betas (0.9, 0.95), weight decay 0, precondition frequency 10, linear decay",
+  "source": "knowledge/facts/F1c.md (3 seeds, full provenance; MSE preliminary)",
+  "tuned_rate": {
+   "ce": 0.025,
+   "mse": 0.015
+  }
+ },
+ "directions": [
+  {
+   "file": "active/A1_reference_and_ladder.md",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/A1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/node/mop_ce.log (no run); all four audits PASS md5 5954e1ad; code flag cleared per 7f6d1ae (3f2a)",
+     "to": "done"
+    }
+   ],
+   "id": "A1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 5954e1ad)",
+   "status": "done",
+   "title": "Best step and series ladder at SOAP states",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "closed/README.md#c9",
+   "history": [
+    {
+     "by": "main agent, on the owner's decision",
+     "changed": "-",
+     "date": "2026-11-28",
+     "evidence": [
+      "closed/README.md#c9",
+      "active/audits/asym_v3_theory.md"
+     ],
+     "from": "active",
+     "reason": "owner: \"Yes, use source zeros\"; R is exact from Theorem 3 source zeros, so the finite-order root test is not needed as the edge",
+     "to": "closed"
+    }
+   ],
+   "id": "A1-T-asym",
+   "next": "-",
+   "stage": "CLOSED (md5 -)",
+   "status": "closed",
+   "title": "Why the root test moves 2-9% from order 24 to 32: coefficient asymptotics and the order needed for 1% stability",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/A1-T-rootlin.md",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/A1-T-rootlin.json"
+     ],
+     "from": "on_hold_inconclusive",
+     "reason": "owner 2026-12-14 (prompt 151): precision of R against the linearised edge: no ledger row depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "A1-T-rootlin",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 -)",
+   "status": "parked",
+   "title": "Root-test R against the linearised edge here and in F2; did F8 stay inside R",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/A2_explain_mse_instability.md",
+   "history": [],
+   "id": "A2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "Explain SOAP MSE failures above rate 0.02",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/A3_adam_vs_soap.md",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/A3.json"
+     ],
+     "from": "on_hold_inconclusive",
+     "reason": "owner review group 3, prompt 64 ('Yes, accept all 12')",
+     "to": "closed"
+    }
+   ],
+   "id": "A3",
+   "next": "-",
+   "stage": "CLOSED (md5 -)",
+   "status": "closed",
+   "title": "Explain Adam vs SOAP line-optimum behaviour (needs tuned Adam)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/A4_variant_vs_published.md",
+   "history": [
+    {
+     "by": "closed admin cm (expert fork followup_1, b4772b7); recorded by the coordinator branch",
+     "changed": "owner rule of 2026-12-01; D1 now bears on our design (oh1.py diagonal states); the owner question was never put",
+     "date": "2026-12-01",
+     "evidence": "closed/FOLLOWUP_2026-12-01.md row 1; leads D1/D2 (closed/README.md C11); oh1.py inherits D1",
+     "from": "closed (C11, not created under charter \u00a76)",
+     "reason": "a recorded gap with no follow-up counts as improperly closed (owner 2026-12-01; CHARTER appendix 'The point of the secondary roles')",
+     "to": "active (proposed, request C-R1)"
+    },
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/A4.json"
+     ],
+     "from": "proposed",
+     "reason": "run a4_smoke_r2 NOTICED",
+     "to": "running"
+    }
+   ],
+   "id": "A4",
+   "next": "next run step (score, RUNS row, fact, follow-up)",
+   "stage": "RUNNING (md5 ba68fee6)",
+   "status": "running",
+   "title": "Why the bso.py SOAP re-implementation differs from published SOAP",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/A5_soap_late_steps_short.md",
+   "history": [],
+   "id": "A5",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "Why SOAP late CE steps are short of the line optimum",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/A6_remeasure_soap_facts.md",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/A6.json"
+     ],
+     "from": "on_hold_inconclusive",
+     "reason": "owner review group 3, prompt 64 ('Yes, accept all 12')",
+     "to": "closed"
+    }
+   ],
+   "id": "A6",
+   "next": "-",
+   "stage": "CLOSED (md5 -)",
+   "status": "closed",
+   "title": "Re-measure SOAP facts F2-F9 with seeds and logs",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/ON_HOLD_2026-11-28.md#oh1",
+   "history": [
+    {
+     "by": "lead (pre-charter)",
+     "changed": "-",
+     "date": "2026-11-28",
+     "evidence": [
+      "C1 (closed/README.md before the on-hold move)"
+     ],
+     "from": "active",
+     "reason": "closed as C1 on one-seed results",
+     "to": "closed"
+    },
+    {
+     "by": "lead, at the owner's closure rule",
+     "changed": "the owner's closure rule (new decision) and the closed audit",
+     "date": "2026-11-28",
+     "evidence": [
+      "charter section 8 closure standard",
+      "audit_calibration/results/results_closed_CAL6.md"
+     ],
+     "from": "closed",
+     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
+     "to": "active (on hold)"
+    },
+    {
+     "by": "main agent, on the owner's decision",
+     "changed": "the charter rule that held it",
+     "date": "2026-11-29",
+     "evidence": [
+      "CHARTER.md section 3 (2026-11-29)"
+     ],
+     "from": "active (on hold)",
+     "reason": "owner removed the stage 1-3 gate; revive the derived design on published SOAP with the known fixes",
+     "to": "active"
+    },
+    {
+     "by": "main agent, on the owner's decision",
+     "changed": "step 1 result and its diagnosis",
+     "date": "2026-11-29",
+     "evidence": [
+      "bso_OH1_v3_ce ce_s5_a1/a9/a10",
+      "held/theory_admin3/oh1r3_miss.md"
+     ],
+     "from": "active",
+     "reason": "OH1-r3 step 1 missed its prediction because of the gain estimator; owner chose to wait for P3's derived estimator rather than run rev 7 on the pooled stand-in",
+     "to": "active (on hold)"
+    },
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/OH1.json"
+     ],
+     "from": "on_hold_inconclusive",
+     "reason": "owner review group 3, prompt 64 ('Yes, accept all 12')",
+     "to": "closed"
+    }
+   ],
+   "id": "OH1",
+   "next": "-",
+   "stage": "CLOSED (md5 -)",
+   "status": "closed",
+   "title": "Full derived design (bso)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/ON_HOLD_2026-11-28.md#oh2",
+   "history": [
+    {
+     "by": "lead (pre-charter)",
+     "changed": "-",
+     "date": "2026-11-28",
+     "evidence": [
+      "C2 (closed/README.md before the on-hold move)"
+     ],
+     "from": "active",
+     "reason": "closed as C2 on one-seed results",
+     "to": "closed"
+    },
+    {
+     "by": "lead, at the owner's closure rule",
+     "changed": "the owner's closure rule (new decision) and the closed audit",
+     "date": "2026-11-28",
+     "evidence": [
+      "charter section 8 closure standard",
+      "audit_calibration/results/results_closed_CAL6.md"
+     ],
+     "from": "closed",
+     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
+     "to": "active (on hold)"
+    }
+   ],
+   "id": "OH2",
+   "next": "its TRIGGER",
+   "stage": "HELD (md5 -)",
+   "status": "on_hold_inconclusive",
+   "title": "Transport on SOAP's averaged gradient",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/ON_HOLD_2026-11-28.md#oh3",
+   "history": [
+    {
+     "by": "lead (pre-charter)",
+     "changed": "-",
+     "date": "2026-11-28",
+     "evidence": [
+      "C3 (closed/README.md before the on-hold move)"
+     ],
+     "from": "active",
+     "reason": "closed as C3 on one-seed results",
+     "to": "closed"
+    },
+    {
+     "by": "lead, at the owner's closure rule",
+     "changed": "the owner's closure rule (new decision) and the closed audit",
+     "date": "2026-11-28",
+     "evidence": [
+      "charter section 8 closure standard",
+      "audit_calibration/results/results_closed_CAL6.md"
+     ],
+     "from": "closed",
+     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
+     "to": "active (on hold)"
+    }
+   ],
+   "id": "OH3",
+   "next": "its TRIGGER",
+   "stage": "HELD (md5 -)",
+   "status": "on_hold_inconclusive",
+   "title": "Transport + measured gain",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/ON_HOLD_2026-11-28.md#oh4",
+   "history": [
+    {
+     "by": "lead (pre-charter)",
+     "changed": "-",
+     "date": "2026-11-28",
+     "evidence": [
+      "C4 (closed/README.md before the on-hold move)"
+     ],
+     "from": "active",
+     "reason": "closed as C4 on one-seed results",
+     "to": "closed"
+    },
+    {
+     "by": "lead, at the owner's closure rule",
+     "changed": "the owner's closure rule (new decision) and the closed audit",
+     "date": "2026-11-28",
+     "evidence": [
+      "charter section 8 closure standard",
+      "audit_calibration/results/results_closed_CAL6.md"
+     ],
+     "from": "closed",
+     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
+     "to": "active (on hold)"
+    },
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/OH4.json"
+     ],
+     "from": "on_hold_inconclusive",
+     "reason": "signed derivation with no run: merge into THEORY.md queued",
+     "to": "done"
+    }
+   ],
+   "id": "OH4",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 b6b14ead)",
+   "status": "done",
+   "title": "Diagonal order-1 account of SOAP",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/ON_HOLD_2026-11-28.md#oh5",
+   "history": [
+    {
+     "by": "lead (pre-charter)",
+     "changed": "-",
+     "date": "2026-11-28",
+     "evidence": [
+      "C5 (closed/README.md before the on-hold move)"
+     ],
+     "from": "active",
+     "reason": "closed as C5 on one-seed results",
+     "to": "closed"
+    },
+    {
+     "by": "lead, at the owner's closure rule",
+     "changed": "the owner's closure rule (new decision) and the closed audit",
+     "date": "2026-11-28",
+     "evidence": [
+      "charter section 8 closure standard",
+      "audit_calibration/results/results_closed_CAL6.md"
+     ],
+     "from": "closed",
+     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
+     "to": "active (on hold)"
+    }
+   ],
+   "id": "OH5",
+   "next": "its TRIGGER",
+   "stage": "HELD (md5 -)",
+   "status": "on_hold_inconclusive",
+   "title": "Measured gain instead of fixed beta1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/ON_HOLD_2026-11-28.md#oh6",
+   "history": [
+    {
+     "by": "lead (pre-charter)",
+     "changed": "-",
+     "date": "2026-11-28",
+     "evidence": [
+      "C7 (closed/README.md before the on-hold move)"
+     ],
+     "from": "active",
+     "reason": "closed as C7 on one-seed results",
+     "to": "closed"
+    },
+    {
+     "by": "lead, at the owner's closure rule",
+     "changed": "the owner's closure rule (new decision) and the closed audit",
+     "date": "2026-11-28",
+     "evidence": [
+      "charter section 8 closure standard",
+      "audit_calibration/results/results_closed_CAL6.md"
+     ],
+     "from": "closed",
+     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
+     "to": "active (on hold)"
+    },
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/OH6.json"
+     ],
+     "from": "on_hold_inconclusive",
+     "reason": "owner 2026-12-14 (prompt 151): a solve of published SOAP's settings: no ledger row depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "OH6",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 -)",
+   "status": "parked",
+   "title": "Derivative-of-the-gap solve of SOAP's settings (theory/THEORY.md Theorem 7.1 (formerly TOOLS T1))",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "closed/README.md#c6",
+   "history": [
+    {
+     "by": "lead",
+     "changed": "-",
+     "date": "2026-11-28",
+     "evidence": [
+      "C6 table",
+      "charter section 4"
+     ],
+     "from": "active",
+     "reason": "charter section 4 consequence (re-implementations are not baselines)",
+     "to": "closed"
+    }
+   ],
+   "id": "C6",
+   "next": "-",
+   "stage": "CLOSED (md5 -)",
+   "status": "closed",
+   "title": "SOAP re-implementation as baseline",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "closed/README.md#c8",
+   "history": [
+    {
+     "by": "owner",
+     "changed": "-",
+     "date": "2026-11-28",
+     "evidence": [
+      "owner statement, charter appendix"
+     ],
+     "from": "active",
+     "reason": "plan rejected by the owner",
+     "to": "closed"
+    }
+   ],
+   "id": "C8",
+   "next": "-",
+   "stage": "CLOSED (md5 -)",
+   "status": "closed",
+   "title": "Plan v2 (tune SOAP by the derivative)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/inbox/2026-11-30_P1-cheap-R-rev12.2.md",
+   "history": [],
+   "id": "P1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "Cheap R estimate for design guidance (rough R; factor-2 tolerance, owner 2026-11-30)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/ON_HOLD_2026-11-28.md#p3",
+   "history": [],
+   "id": "P3",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "Derived memory gain estimator",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/P6_active.md",
+   "history": [],
+   "id": "P6",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "Published Muon as a reference point (3 seeds, both losses)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/P7_active.md",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/P7.json"
+     ],
+     "from": "on_hold_inconclusive",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_P7r5_item2/out/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "P7",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 8da77736)",
+   "status": "done",
+   "title": "Late phase: kernel drift, lagged-operator reuse, memory horizon (P4 merged in)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/inbox/2026-11-30_OH1-v4-rev3.1.md",
+   "history": [
+    {
+     "by": "coordinator term 1, on the owner's hold condition",
+     "changed": "P3's derived estimator (new theory), a new contract version (v4 rev 3.1)",
+     "date": "2026-11-30",
+     "evidence": [
+      "theory/THEORY.md \u00a74 (formerly MEMORY_GAIN)",
+      "active/inbox/2026-11-30_OH1-v4-rev3.1.md",
+      "STATUS.json owner_decisions 2026-11-29"
+     ],
+     "from": "active (on hold, as OH1)",
+     "reason": "OH1 was held for P3's derived gain (owner option 2, 2026-11-29); P3 done as theory/THEORY.md \u00a74 (formerly MEMORY_GAIN), so OH1 v4 was drafted on the derived gain and signed ALL_FOUR_PASS",
+     "to": "active (OH1v4)"
+    }
+   ],
+   "id": "OH1v4",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "OH1 v4: derived time-averaged pooled gain, cap at the R estimate every step",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/inbox/2026-11-30_OH1v4-MSE-rev2.md",
+   "id": "OH1v4_MSE",
+   "next": "active administrator: R-H00 call on each of the three lines (run, or drop with a reason; ASSIGNMENTS E5); about 31 min GPU each",
+   "stage": "T6, smoke, arms 1-2 x seeds 5-6 ran and scored; three signed RUN lines never run: oh1v4mse_a1_s7, a2_s7, a3_s5 (OH1v4MSE_active.md L110, L113, L114)",
+   "status": "approved_to_run",
+   "title": "OH1 v4, MSE leg with held-out cap",
+   "updated": "2026-12-01T13:12"
+  },
+  {
+   "file": "active/inbox/2026-11-30_main_G1-gate-install-rev1.1.md",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/G1.json"
+     ],
+     "from": "done",
+     "reason": "owner review group 4, prompt 66 ('Sure, sounds good')",
+     "to": "closed"
+    }
+   ],
+   "id": "G1",
+   "next": "-",
+   "stage": "CLOSED (md5 -)",
+   "status": "closed",
+   "title": "Gate v5 install",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/P5_active.md",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/P5.json"
+     ],
+     "from": "on_hold_inconclusive",
+     "reason": "owner 2026-12-14 (prompt 151): split of published SOAP's MSE gap: no ledger row depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "P5",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 -)",
+   "status": "parked",
+   "title": "Split of SOAP's MSE gap (measures without a why)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/P7_active.md",
+   "history": [
+    {
+     "by": "owner",
+     "changed": "owner decision",
+     "date": "2026-11-30",
+     "evidence": [
+      "CHARTER appendix 2026-11-30"
+     ],
+     "from": "active",
+     "reason": "owner: 'if this really is a duplicate of p7, then merge them'",
+     "to": "active (merged into P7)"
+    },
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/P4.json"
+     ],
+     "from": "done",
+     "reason": "owner review group 4, prompt 66 ('Sure, sounds good')",
+     "to": "closed"
+    }
+   ],
+   "id": "P4",
+   "next": "-",
+   "stage": "CLOSED (md5 -)",
+   "status": "closed",
+   "title": "Memory horizon (merged into P7)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/inbox/2026-11-30_T-b-muon-group-split-rev2.md",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.json"
+     ],
+     "from": "approved_to_run",
+     "reason": "done at (c) on both losses per the agreed k300 ruling (closed/inbox/2026-12-14_0530_active_Tb-k300-ruling.md; closed a23a, knowledge 3350, theory a15c); tb_ce and tb_mse scored; closed/INDEX.md L39",
+     "to": "done"
+    }
+   ],
+   "id": "Tb",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "Why Muon's end loss depends on its auxiliary Adam rate: one-step decrease split by parameter group (knowledge R8)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/inbox/2026-11-30_OH1-v5-contract-rev1.md",
+   "history": [
+    {
+     "by": "active admin am2 (R-H00), applied by the coordinator",
+     "changed": "-",
+     "date": "2026-11-30",
+     "evidence": [
+      "OH1v5_theory.md (dba5b68)",
+      "OH1v5_active.md rev 2.5 block"
+     ],
+     "from": "active",
+     "reason": "item 0 always decides on the 1-dof sum bound, so CE is 'not resolvable' and arm 5 never runs; MSE leg held behind MSEgap",
+     "to": "active (on hold)"
+    }
+   ],
+   "id": "OH1v5",
+   "next": "its TRIGGER",
+   "stage": "HELD (md5 -)",
+   "status": "on_hold_inconclusive",
+   "title": "Next design iteration: reduce the memory filter's propagation error q (full GN transport arm)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md",
+   "history": [],
+   "id": "MSEgap",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "Why OH1 v4's derived gain ends ~2.7x worse than the fixed gain on MSE (ablations A gain schedule, B shared-state one-step tests, C window)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/inbox/ (design-scout, being drafted)",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/DSCOUT.json"
+     ],
+     "from": "done",
+     "reason": "owner review group 4, prompt 66 ('Sure, sounds good')",
+     "to": "closed"
+    }
+   ],
+   "id": "DSCOUT",
+   "next": "-",
+   "stage": "CLOSED (md5 -)",
+   "status": "closed",
+   "title": "Design scout: candidate optimizers along memory x operator x refresh x step, ranked by theory-predicted accuracy per flop; top 2-3 become contracts (owner-ordered 2026-11-30)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/G2_code.md",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/G2.json"
+     ],
+     "from": "done",
+     "reason": "owner review group 4, prompt 66 ('Sure, sounds good')",
+     "to": "closed"
+    }
+   ],
+   "id": "G2",
+   "next": "-",
+   "stage": "CLOSED (md5 -)",
+   "status": "closed",
+   "title": "Gate v6 (owner-ordered): wording carry-over, file-scoped code signatures, signed run plans with pass markers, note lint",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/D1_active.md",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D1.json"
+     ],
+     "from": null,
+     "reason": "owner 2026-12-14 (prompt 151): published Muon's step and its self-memory ratio: no ledger row depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "D1",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 47f12e6d)",
+   "status": "parked",
+   "title": "Muon direction with O4's scale (one-step reference points for M-op)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/S5COMMON_active.md",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/S5COMMON.json"
+     ],
+     "from": "approved_to_run",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "S5COMMON",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 ac4fb739)",
+   "status": "done",
+   "title": "DERIV S5: common CE states scoring SOAP, D3, D4, D6 by the U_ij per-flop pair test (E12 crossed SE)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/T6BIAS_active.md",
+   "history": [],
+   "id": "T6BIAS",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "Why OH1 v4's corrected-estimator bias checks missed (corrected readout from saved logs, CPU)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/inbox/2026-11-30_1804_theory-admin_BESTGAIN-rev1.md",
+   "history": [],
+   "id": "BESTGAIN",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "Per-step best memory gain: derive, prove it beats fixed at every step, find the approximation behind the remaining factor ~2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/RHOFIX.json"
+     ],
+     "from": null,
+     "reason": "owner review, prompt 58 (2026-12-13); record RHOFIX",
+     "to": "done"
+    }
+   ],
+   "id": "RHOFIX",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "rho_of / rootR / oh1 overflow fix (variant B + B2)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "history": [],
+   "id": "T6BIASMSE",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "MSE leg of the OH1 v4 corrected-bias readout",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4.json"
+     ],
+     "from": "contract_pending_audit",
+     "reason": "every run of the plan FOLLOWED",
+     "to": "done"
+    }
+   ],
+   "id": "D4",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 c1c77993)",
+   "status": "done",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D6.json"
+     ],
+     "from": "approved_to_run",
+     "reason": "run d6_test_etaD_cpu NOTICED",
+     "to": "running"
+    }
+   ],
+   "id": "D6",
+   "next": "next run step (score, RUNS row, fact, follow-up)",
+   "stage": "RUNNING (md5 c82b7b98)",
+   "status": "running",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/D3_*.md",
+   "history": [
+    {
+     "by": "coordinator term 3 (startup-records fork)",
+     "changed": "first STATUS record",
+     "date": "2026-12-01",
+     "evidence": "D3_*.md notes (last 63f4130)",
+     "from": null,
+     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP \u00a70c)",
+     "to": "active"
+    }
+   ],
+   "id": "D3",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "O4 scale on SOAP's own step (rev 3.6)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/DEBTROUTE_*.md",
+   "history": [
+    {
+     "by": "coordinator term 3 (startup-records fork)",
+     "changed": "first STATUS record",
+     "date": "2026-12-01",
+     "evidence": "DEBTROUTE_code.md",
+     "from": null,
+     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP \u00a70c)",
+     "to": "active"
+    },
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/DEBTROUTE.json"
+     ],
+     "from": "contract_pending_audit",
+     "reason": "owner review, prompt 60 (2026-12-13); record DEBTROUTE",
+     "to": "closed"
+    }
+   ],
+   "id": "DEBTROUTE",
+   "next": "-",
+   "stage": "CLOSED (md5 -)",
+   "status": "closed",
+   "title": "MACHINERY: debt_check routes every theory miss (SWARM_SETUP \u00a70c L55)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/DERIV_*.md",
+   "history": [
+    {
+     "by": "coordinator term 3 (startup-records fork)",
+     "changed": "first STATUS record",
+     "date": "2026-12-01",
+     "evidence": "DERIV_*.md notes",
+     "from": null,
+     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP \u00a70c)",
+     "to": "active"
+    },
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/DERIV.json"
+     ],
+     "from": "running",
+     "reason": "S5COMMON reached DONE",
+     "to": "approved_to_run"
+    }
+   ],
+   "id": "DERIV",
+   "next": "code job, or notice of the first run",
+   "stage": "SIGNED (md5 -)",
+   "status": "approved_to_run",
+   "title": "per-flop-optimal update derivation (rev 1.10)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/MEASERR_*.md",
+   "history": [
+    {
+     "by": "coordinator term 3 (startup-records fork)",
+     "changed": "first STATUS record",
+     "date": "2026-12-01",
+     "evidence": "MEASERR_*.md notes",
+     "from": null,
+     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP \u00a70c)",
+     "to": "active"
+    }
+   ],
+   "id": "MEASERR",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "one-step measurement error (rev 1.1)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/MECH_*.md",
+   "history": [
+    {
+     "by": "coordinator term 3 (startup-records fork)",
+     "changed": "first STATUS record",
+     "date": "2026-12-01",
+     "evidence": "MECH_code.md",
+     "from": null,
+     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP \u00a70c)",
+     "to": "active"
+    },
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/MECH.json"
+     ],
+     "from": "done",
+     "reason": "owner review group 4, prompt 66 ('Sure, sounds good')",
+     "to": "closed"
+    }
+   ],
+   "id": "MECH",
+   "next": "-",
+   "stage": "CLOSED (md5 -)",
+   "status": "closed",
+   "title": "MACHINERY: mechanical lines by script (after_run, runs_rows, score_aborted)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/OHCE_*.md",
+   "history": [
+    {
+     "by": "coordinator term 3 (startup-records fork)",
+     "changed": "first STATUS record",
+     "date": "2026-12-01",
+     "evidence": "OHCE_*.md notes",
+     "from": null,
+     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP \u00a70c)",
+     "to": "active"
+    }
+   ],
+   "id": "OHCE",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "why the CE gain arms tie (rev 1.3)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/P7i2_*.md",
+   "history": [
+    {
+     "by": "coordinator term 3 (startup-records fork)",
+     "changed": "first STATUS record",
+     "date": "2026-12-01",
+     "evidence": "P7i2_*.md notes",
+     "from": null,
+     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP \u00a70c)",
+     "to": "active"
+    },
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/P7i2.json"
+     ],
+     "from": "running",
+     "reason": "signed no_run contract 3dfcbaa9 (no run); code flag cleared per 7f6d1ae (code job baa8 request)",
+     "to": "done"
+    }
+   ],
+   "id": "P7i2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 3dfcbaa9)",
+   "status": "done",
+   "title": "why the lag rule does not converge (item 2), rev 1.7",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/WRAPCOMMON_*.md",
+   "history": [
+    {
+     "by": "coordinator term 3 (startup-records fork)",
+     "changed": "first STATUS record",
+     "date": "2026-12-01",
+     "evidence": "WRAPCOMMON_code.md",
+     "from": null,
+     "reason": "STATUS entry added: task had gate notes but no entry (debt_check, coordinator records, SWARM_SETUP \u00a70c)",
+     "to": "active"
+    },
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/WRAPCOMMON.json"
+     ],
+     "from": "done",
+     "reason": "owner review group 4, prompt 66 ('Sure, sounds good')",
+     "to": "closed"
+    }
+   ],
+   "id": "WRAPCOMMON",
+   "next": "-",
+   "stage": "CLOSED (md5 -)",
+   "status": "closed",
+   "title": "MACHINERY: wrap_common.sh v1 (refusals before mkdir/provenance)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/gates/notes/TF32POOL_code.md",
+   "history": [
+    {
+     "by": "coordinator (expert fork), recording the code auditor's finding",
+     "changed": "new",
+     "date": "2026-12-01",
+     "evidence": [
+      "129d33c",
+      "TF32POOL_code.md"
+     ],
+     "from": "-",
+     "reason": "gate notes exist (TF32POOL_code.md) with no STATUS entry",
+     "to": "active"
+    },
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/TF32POOL.json"
+     ],
+     "from": "proposed",
+     "reason": "code fix installed (a6e4444), no runs of its own; S5COMMON reruns its readout",
+     "to": "done"
+    }
+   ],
+   "id": "TF32POOL",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 016f4b77)",
+   "status": "done",
+   "title": "Bench-wide finding: the TF32 flag changes the training pool, and replays do not check the pool",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BGPRIOR.json"
+     ],
+     "from": "contract_pending_audit",
+     "reason": "signal 15 before the command started",
+     "to": "running"
+    }
+   ],
+   "id": "BGPRIOR",
+   "next": "next run step (score, RUNS row, fact, follow-up)",
+   "stage": "RUNNING (md5 f9721c2a)",
+   "status": "running",
+   "title": "BESTGAIN's why tests 1-3: is the memory design's next item the gain or the sign handling of prior and reading",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/inbox/2026-12-01_1304_active-admin-am4_BGKSTEP-rev1.md",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BGKSTEP.json"
+     ],
+     "from": "contract_pending_audit",
+     "reason": "",
+     "to": "approved_to_run"
+    }
+   ],
+   "id": "BGKSTEP",
+   "next": "install job",
+   "stage": "CODE_PASS (md5 7b4e9b63)",
+   "status": "approved_to_run",
+   "title": "Several-step BESTGAIN test (K=100 from theta_0, four arms); theory request 3f98726, answers knowledge R14 in part; in parallel with BGPRIOR (owner 2026-12-01)",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "active/inbox/2026-11-30_1614_active-admin_BENCH2-multi-problem-rev2.md",
+   "history": [
+    {
+     "by": "coordinator branch (fork followup_apply_1)",
+     "changed": "new",
+     "date": "2026-12-01",
+     "evidence": "BENCH2_active.md L72; BENCH2_code.md L56, L85",
+     "from": null,
+     "reason": "STATUS entry added: task had gate notes but no entry (follow-up list #11)",
+     "to": "active"
+    },
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BENCH2.json"
+     ],
+     "from": "contract_pending_audit",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "BENCH2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 05fd625b)",
+   "status": "done",
+   "title": "Multi-problem bench (owner 2026-11-30 'Do not optimize for one problem'): tuned SOAP/Adam/Muon references per problem in $SCRATCH/training_data",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/A1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_Mop/ce/out/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "A1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 d3de185d)",
+   "status": "done",
+   "title": "A1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/A1.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "A1.u2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 1ef52b25)",
+   "status": "done",
+   "title": "A1.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/A1.u2.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "BLOCK: revise job owed",
+     "to": "contract_pending_audit"
+    }
+   ],
+   "id": "A1.u2.u1",
+   "next": "revise job (BLOCK) or consolidate job",
+   "stage": "AUDITED (md5 0e3a6303) BLOCK",
+   "status": "contract_pending_audit",
+   "title": "A1.u2.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/A4.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/node/a4_ends_r2.log (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "A4.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 c2c1596e)",
+   "status": "done",
+   "title": "A4.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/A4.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_A4/ends/run.log (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "A4.u2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 d7867983)",
+   "status": "done",
+   "title": "A4.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/A4.u3.json"
+     ],
+     "from": "proposed",
+     "reason": "contract md5 934469b7; carried []",
+     "to": "contract_pending_audit"
+    }
+   ],
+   "id": "A4.u3",
+   "next": "audit jobs on the current md5",
+   "stage": "DRAFTED (md5 934469b7)",
+   "status": "contract_pending_audit",
+   "title": "A4.u3",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/A4.u4.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): more end-loss cells of a4_switch: DS-5's choice rests on A4.u3, not on these cells",
+     "to": "parked"
+    }
+   ],
+   "id": "A4.u4",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 -)",
+   "status": "parked",
+   "title": "A4.u4",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/A4.u5.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): more end-loss cells of a4_switch: DS-5's choice rests on A4.u3, not on these cells",
+     "to": "parked"
+    }
+   ],
+   "id": "A4.u5",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 -)",
+   "status": "parked",
+   "title": "A4.u5",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/A4.u6.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): more end-loss cells of a4_switch: DS-5's choice rests on A4.u3, not on these cells",
+     "to": "parked"
+    }
+   ],
+   "id": "A4.u6",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 -)",
+   "status": "parked",
+   "title": "A4.u6",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/A4.u7.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): more end-loss cells of a4_switch: DS-5's choice rests on A4.u3, not on these cells",
+     "to": "parked"
+    }
+   ],
+   "id": "A4.u7",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 -)",
+   "status": "parked",
+   "title": "A4.u7",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BENCH.f1.json"
+     ],
+     "from": "proposed",
+     "reason": "signed contract md5 670674e5 needs no code and no run (code flag was left from the first draft; fixed in 6b62dc5)",
+     "to": "done"
+    }
+   ],
+   "id": "BENCH.f1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 670674e5)",
+   "status": "done",
+   "title": "BENCH.f1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BENCH.f2.json"
+     ],
+     "from": "proposed",
+     "reason": "a code task whose signed contract needs no code and no run",
+     "to": "done"
+    }
+   ],
+   "id": "BENCH.f2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 a704ddac)",
+   "status": "done",
+   "title": "BENCH.f2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BENCH.f3.json"
+     ],
+     "from": "proposed",
+     "reason": "a code task whose signed contract needs no code and no run",
+     "to": "done"
+    }
+   ],
+   "id": "BENCH.f3",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 c4553e8d)",
+   "status": "done",
+   "title": "BENCH.f3",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BENCH.f4.json"
+     ],
+     "from": "proposed",
+     "reason": "code task installed (62a30040), no run; rule now in tasks.py",
+     "to": "done"
+    }
+   ],
+   "id": "BENCH.f4",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 5da6190b)",
+   "status": "done",
+   "title": "BENCH.f4",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BENCH2.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/node/b2_timing.log (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "BENCH2.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 a641a4ca)",
+   "status": "done",
+   "title": "BENCH2.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BGKSTEP.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_OH1_v4_ce/ (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "BGKSTEP.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 7ea44bf5)",
+   "status": "done",
+   "title": "BGKSTEP.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BGKSTEP.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_BGKSTEP/bgkstep_mse_a12/out (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "BGKSTEP.u2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 c3d80a0c)",
+   "status": "done",
+   "title": "BGKSTEP.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BGKSTEP.u3.json"
+     ],
+     "from": "proposed",
+     "reason": "signed derivation with no run: merge into THEORY.md queued",
+     "to": "done"
+    }
+   ],
+   "id": "BGKSTEP.u3",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 c108412a)",
+   "status": "done",
+   "title": "BGKSTEP.u3",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [],
+   "id": "BGKSTEP.u4",
+   "next": "draft job (proposing role)",
+   "stage": "PROPOSED (md5 -)",
+   "status": "proposed",
+   "title": "BGKSTEP.u4",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BGPRIOR.m1.json"
+     ],
+     "from": "proposed",
+     "reason": "contract md5 ec960932; carried []",
+     "to": "contract_pending_audit"
+    }
+   ],
+   "id": "BGPRIOR.m1",
+   "next": "audit jobs on the current md5",
+   "stage": "DRAFTED (md5 ec960932)",
+   "status": "contract_pending_audit",
+   "title": "BGPRIOR.m1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [],
+   "id": "BGPRIOR.m1.u1",
+   "next": "draft job (proposing role)",
+   "stage": "PROPOSED (md5 -)",
+   "status": "proposed",
+   "title": "BGPRIOR.m1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BGPRIOR.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "BGPRIOR.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 f3d3cc96)",
+   "status": "done",
+   "title": "BGPRIOR.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BGPRIOR.u1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "contract md5 2f99b58a; carried []",
+     "to": "contract_pending_audit"
+    }
+   ],
+   "id": "BGPRIOR.u1.u1",
+   "next": "audit jobs on the current md5",
+   "stage": "DRAFTED (md5 2f99b58a)",
+   "status": "contract_pending_audit",
+   "title": "BGPRIOR.u1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [],
+   "id": "BGPRIOR.u1.u2",
+   "next": "draft job (proposing role)",
+   "stage": "PROPOSED (md5 -)",
+   "status": "proposed",
+   "title": "BGPRIOR.u1.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BGPRIOR.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "",
+     "to": "approved_to_run"
+    }
+   ],
+   "id": "BGPRIOR.u2",
+   "next": "code_review job",
+   "stage": "CODE (md5 cdbc1261)",
+   "status": "approved_to_run",
+   "title": "BGPRIOR.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/BGPRIOR.u2.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "contract md5 97b330a8; carried []",
+     "to": "contract_pending_audit"
+    }
+   ],
+   "id": "BGPRIOR.u2.u1",
+   "next": "audit jobs on the current md5",
+   "stage": "DRAFTED (md5 97b330a8)",
+   "status": "contract_pending_audit",
+   "title": "BGPRIOR.u2.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/CAPEST.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_P1_rough/summary.log (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "CAPEST",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 ada853a0)",
+   "status": "done",
+   "title": "CAPEST",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/CR56.json"
+     ],
+     "from": "proposed",
+     "reason": "held: reuses bgprior_align at BGPRIOR's states",
+     "to": "on_hold_inconclusive"
+    }
+   ],
+   "id": "CR56",
+   "next": "its TRIGGER",
+   "stage": "HELD (md5 -)",
+   "status": "on_hold_inconclusive",
+   "title": "CR56",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/CR56.r1.json"
+     ],
+     "from": "proposed",
+     "reason": "signal 15 before the command started",
+     "to": "running"
+    }
+   ],
+   "id": "CR56.r1",
+   "next": "next run step (score, RUNS row, fact, follow-up)",
+   "stage": "RUNNING (md5 edba6338)",
+   "status": "running",
+   "title": "CR56.r1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): published Muon's step and its self-memory ratio: no ledger row depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "D1.u1",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 4123a7cb)",
+   "status": "parked",
+   "title": "D1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4.m1.json"
+     ],
+     "from": "proposed",
+     "reason": "code re-sign PASS 3e6387fd (D4.m1_code.md L104, job 20261214-031407_D4.m1_followup_5ef7) after D4.m1.u1's install 0d51f1a",
+     "to": "running"
+    }
+   ],
+   "id": "D4.m1",
+   "next": "next run step (score, RUNS row, fact, follow-up)",
+   "stage": "RUNNING (md5 c6c495a2)",
+   "status": "running",
+   "title": "D4.m1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4.m1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "D4.m1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 90e4344e)",
+   "status": "done",
+   "title": "D4.m1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4.m1.u1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/d4m1u1u1_pertensor.log (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "D4.m1.u1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 6c454cec)",
+   "status": "done",
+   "title": "D4.m1.u1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4.m1.u1.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_D4/dump_m1u1 (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "D4.m1.u1.u2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 b4d7e6bf)",
+   "status": "done",
+   "title": "D4.m1.u1.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4.m1.u1.u3.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/node/d4m1u1_split.log (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "D4.m1.u1.u3",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 89d7346c)",
+   "status": "done",
+   "title": "D4.m1.u1.u3",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4.m1.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_D4/dump_m1u1/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "D4.m1.u2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 5b1f21f9)",
+   "status": "done",
+   "title": "D4.m1.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4.m1.u3.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_D4/dump_u2/gain_k150.pt (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "D4.m1.u3",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 0142228d)",
+   "status": "done",
+   "title": "D4.m1.u3",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "signed derivation with no run (signed before 2026-12-14 rule): merge into THEORY.md queued",
+     "to": "done"
+    }
+   ],
+   "id": "D4.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 889dc536)",
+   "status": "done",
+   "title": "D4.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED",
+     "to": "done"
+    }
+   ],
+   "id": "D4.u2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 e2bfab6c)",
+   "status": "done",
+   "title": "D4.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4MSE.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "D4MSE",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 a49ddb93)",
+   "status": "done",
+   "title": "D4MSE",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4MSE.m1.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "D4MSE.m1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 9ad6de85)",
+   "status": "done",
+   "title": "D4MSE.m1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4MSE.m1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_D4/onestep_mse_r1/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "D4MSE.m1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 86794e53)",
+   "status": "done",
+   "title": "D4MSE.m1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4MSE.m1.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_D4/onestep_mse_r1/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "D4MSE.m1.u2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 46e2153b)",
+   "status": "done",
+   "title": "D4MSE.m1.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4MSE.m1.u3.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_D4/own_mse_r1/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "D4MSE.m1.u3",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 3e8d4e30)",
+   "status": "done",
+   "title": "D4MSE.m1.u3",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D4MSE.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_D4/onestep_mse_r1/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "D4MSE.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 a15de034)",
+   "status": "done",
+   "title": "D4MSE.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D6.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "BLOCK: revise job owed",
+     "to": "contract_pending_audit"
+    }
+   ],
+   "id": "D6.u1",
+   "next": "revise job (BLOCK) or consolidate job",
+   "stage": "AUDITED (md5 f3da8925) BLOCK",
+   "status": "contract_pending_audit",
+   "title": "D6.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/D6.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "BLOCK: revise job owed",
+     "to": "contract_pending_audit"
+    }
+   ],
+   "id": "D6.u2",
+   "next": "revise job (BLOCK) or consolidate job",
+   "stage": "AUDITED (md5 1adfed99) BLOCK",
+   "status": "contract_pending_audit",
+   "title": "D6.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/E6S.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "E6S",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 ed29e98c)",
+   "status": "done",
+   "title": "E6S",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/E6S.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_E6S/ce/e6s_ce.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "E6S.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 ff77d45e)",
+   "status": "done",
+   "title": "E6S.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/E6S.u1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_E6S/mse/e6s_mse.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "E6S.u1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 9cc15bd8)",
+   "status": "done",
+   "title": "E6S.u1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/E9R.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED",
+     "to": "done"
+    }
+   ],
+   "id": "E9R",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 137c7da1)",
+   "status": "done",
+   "title": "E9R",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/E9R.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_E9Ru1/mem/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "E9R.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 c8a1ba69)",
+   "status": "done",
+   "title": "E9R.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/E9R.u1.m1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_E9Ru1/mem/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "E9R.u1.m1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 d3eccf7f)",
+   "status": "done",
+   "title": "E9R.u1.m1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/E9R.u1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_E9Ru1/mem/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "E9R.u1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 b60a029a)",
+   "status": "done",
+   "title": "E9R.u1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/E9R.u1.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): published SOAP's against Muon's memory null share and SOAP's TF32 rounding: no ledger row depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "E9R.u1.u2",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 722a5c51)",
+   "status": "parked",
+   "title": "E9R.u1.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/E9R.u1.u3.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_E9Ru1/mem/replay_soap.pt (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "E9R.u1.u3",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 8a88ace0)",
+   "status": "done",
+   "title": "E9R.u1.u3",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/LSORD.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_LSORD/mse/lsord_mse.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "LSORD",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 c7c983ae)",
+   "status": "done",
+   "title": "LSORD",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/LSORD.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_OH1_v2_mse_s5/summary.txt (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "LSORD.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 c4c9d5f5)",
+   "status": "done",
+   "title": "LSORD.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/LSORD.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_LSORD/mse/lsord_mse.pt (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "LSORD.u2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 48e73eb0)",
+   "status": "done",
+   "title": "LSORD.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/LSORD.u3.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "LSORD.u3",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 f561ea57)",
+   "status": "done",
+   "title": "LSORD.u3",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/LSORD.u3.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output bs_optimizer/knowledge/facts/DF50.md (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "LSORD.u3.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 6947d864)",
+   "status": "done",
+   "title": "LSORD.u3.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/MCOS.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "MCOS",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 c93864b7)",
+   "status": "done",
+   "title": "MCOS",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/MCOS.m1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_MCOS/ce/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "MCOS.m1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 1e224e94)",
+   "status": "done",
+   "title": "MCOS.m1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/MCOS.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_MCOS/ce/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "MCOS.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 7b6e97a7)",
+   "status": "done",
+   "title": "MCOS.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/MCOS.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_MCOS/ce/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "MCOS.u2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 39c68d5a)",
+   "status": "done",
+   "title": "MCOS.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/MCOS.u3.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_MCOS/ce/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "MCOS.u3",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 a6d34fad)",
+   "status": "done",
+   "title": "MCOS.u3",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/OH1v4MSE.json"
+     ],
+     "from": "proposed",
+     "reason": "remaining runs withdrawn by signed MSEgap rev 5.2 (md5 090e6bf1, decision 2); every run that ran is scored",
+     "to": "done"
+    }
+   ],
+   "id": "OH1v4MSE",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 -)",
+   "status": "done",
+   "title": "OH1v4MSE",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/P12141142ac.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): top eigenvalue of G_D in published SOAP's failing MSE run (q1.r1 family): no ledger row depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "P12141142ac",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 1430fc12)",
+   "status": "parked",
+   "title": "P12141142ac",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/P7i2.m1.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "P7i2.m1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 556c4039)",
+   "status": "done",
+   "title": "P7i2.m1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/P7i2.m1.m1.json"
+     ],
+     "from": "proposed",
+     "reason": "signed derivation with no run: merge into THEORY.md queued",
+     "to": "done"
+    }
+   ],
+   "id": "P7i2.m1.m1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 3c06b092)",
+   "status": "done",
+   "title": "P7i2.m1.m1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/P7i2.m1.m1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "signed derivation with no run: merge into THEORY.md queued",
+     "to": "done"
+    }
+   ],
+   "id": "P7i2.m1.m1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 661a1dbf)",
+   "status": "done",
+   "title": "P7i2.m1.m1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/P7i2.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "signed derivation with no run: merge into THEORY.md queued",
+     "to": "done"
+    }
+   ],
+   "id": "P7i2.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 10e19540)",
+   "status": "done",
+   "title": "P7i2.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/P7i2.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): 6-round projection readings, superseded by the direct projection [DF100]; DS-4 is decided by the lag's value at the direct projection",
+     "to": "parked"
+    }
+   ],
+   "id": "P7i2.u2",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 016efffe)",
+   "status": "parked",
+   "title": "P7i2.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/RUN.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "RUN.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 241859ed)",
+   "status": "done",
+   "title": "RUN.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/RUN.u1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_RUNU1/mse/runu1_mse.pt (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "RUN.u1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 6a4b19cd)",
+   "status": "done",
+   "title": "RUN.u1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/RUN.u1.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_RUNU1/mse/runu1_mse.pt (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "RUN.u1.u2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 17d2589d)",
+   "status": "done",
+   "title": "RUN.u1.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/RUN.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_LSORD/mse/lsord_mse.pt (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "RUN.u2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 c757939e)",
+   "status": "done",
+   "title": "RUN.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/RUN.u3.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_A5_line_r2/ce_s5.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "RUN.u3",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 31239552)",
+   "status": "done",
+   "title": "RUN.u3",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/RUN.u4.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output bs_optimizer/knowledge/facts/MF3.md (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "RUN.u4",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 131a377c)",
+   "status": "done",
+   "title": "RUN.u4",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/RUN.u5.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output bs_optimizer/theory/inbox/LSORD.u1.md (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "RUN.u5",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 8a862ce8)",
+   "status": "done",
+   "title": "RUN.u5",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.m1.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.m1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 f4ba905c)",
+   "status": "done",
+   "title": "Tb.m1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.m1.m1.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.m1.m1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 466050e6)",
+   "status": "done",
+   "title": "Tb.m1.m1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.m1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): published Muon's step split by group: DS-7 is decided, one scale [DF85]",
+     "to": "parked"
+    }
+   ],
+   "id": "Tb.m1.u1",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 6345020d)",
+   "status": "parked",
+   "title": "Tb.m1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.m1.u1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): published Muon's step split by group: DS-7 is decided, one scale [DF85]",
+     "to": "parked"
+    }
+   ],
+   "id": "Tb.m1.u1.u1",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 be0612bf)",
+   "status": "parked",
+   "title": "Tb.m1.u1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 7a66ed13)",
+   "status": "done",
+   "title": "Tb.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_A5_line_r2/ce_s5.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 b81b3b57)",
+   "status": "done",
+   "title": "Tb.u1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u1.u1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_diag/mse-soap-0.01.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u1.u1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 2e79d967)",
+   "status": "done",
+   "title": "Tb.u1.u1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u1.u1.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_Tb/u1_mse/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u1.u1.u2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 2a7f9203)",
+   "status": "done",
+   "title": "Tb.u1.u1.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u1.u1.u2.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_Tb/u1_ce/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u1.u1.u2.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 54ae6c63)",
+   "status": "done",
+   "title": "Tb.u1.u1.u2.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): published Muon's step split by group: DS-7 is decided, one scale [DF85]",
+     "to": "parked"
+    }
+   ],
+   "id": "Tb.u2",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 5167eedb)",
+   "status": "parked",
+   "title": "Tb.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u2.m1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_Tb/ce/s150/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u2.m1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 f175ac49)",
+   "status": "done",
+   "title": "Tb.u2.m1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u2.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_Tbu2/ce64/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u2.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 aeffbe9f)",
+   "status": "done",
+   "title": "Tb.u2.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u2.u1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/node/tb_u2_ce1024.log (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u2.u1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 79df05e4)",
+   "status": "done",
+   "title": "Tb.u2.u1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u2.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_Tbu2/mse64/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u2.u2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 768d3f99)",
+   "status": "done",
+   "title": "Tb.u2.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u2.u2.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): published Muon's step split by group: DS-7 is decided, one scale [DF85]",
+     "to": "parked"
+    }
+   ],
+   "id": "Tb.u2.u2.u1",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 d1bb56b4)",
+   "status": "parked",
+   "title": "Tb.u2.u2.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u2.u3.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_Tbu2/ce1024/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u2.u3",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 3ba21d6e)",
+   "status": "done",
+   "title": "Tb.u2.u3",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u2.u3.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_Tbu2/mse1024/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u2.u3.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 2ce3e971)",
+   "status": "done",
+   "title": "Tb.u2.u3.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u3.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output bs_optimizer/knowledge/inbox/2026-12-14_0348_theory_Tb.u5.md (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u3",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 557486f9)",
+   "status": "done",
+   "title": "Tb.u3",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u4.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output bs_optimizer/active/inbox/2026-11-30_1612_active-admin-am2_R10-R11-answer.md (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u4",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 c8b20425)",
+   "status": "done",
+   "title": "Tb.u4",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u5.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_A5_line_r2/ce_s5.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u5",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 3351ba2c)",
+   "status": "done",
+   "title": "Tb.u5",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u6.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u6",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 369c2e2e)",
+   "status": "done",
+   "title": "Tb.u6",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u6.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_Tb/u6_ce/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u6.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 98cd8874)",
+   "status": "done",
+   "title": "Tb.u6.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/Tb.u7.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_diag/mse-soap-0.01.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "Tb.u7",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 c24b9e8b)",
+   "status": "done",
+   "title": "Tb.u7",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): why published SOAP's failing MSE run differs from its fine run: no ledger row's choice depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "q1.r1",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 17ff9e68)",
+   "status": "parked",
+   "title": "q1.r1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.m1.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "q1.r1.m1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 602f1be4)",
+   "status": "done",
+   "title": "q1.r1.m1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.m1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_q1m1/mse_s5_l0.01.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "q1.r1.m1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 7a424916)",
+   "status": "done",
+   "title": "q1.r1.m1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/dbg_q1r1u1u1u1_theory/read.log (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "q1.r1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 4eb7d711)",
+   "status": "done",
+   "title": "q1.r1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_q1r1/s7/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "q1.r1.u1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 8c91d467)",
+   "status": "done",
+   "title": "q1.r1.u1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u1.u1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/dbg_q1r1u1u1u1_theory/read.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "q1.r1.u1.u1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 bc19ec26)",
+   "status": "done",
+   "title": "q1.r1.u1.u1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u1.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_q1r1u1/s6/split.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "q1.r1.u1.u2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 c2ffb166)",
+   "status": "done",
+   "title": "q1.r1.u1.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "q1.r1.u2",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 cb33e0fb)",
+   "status": "done",
+   "title": "q1.r1.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u2.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): why published SOAP's failing MSE run differs from its fine run: no ledger row's choice depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "q1.r1.u2.u1",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 21dc0d2f)",
+   "status": "parked",
+   "title": "q1.r1.u2.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u2.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): why published SOAP's failing MSE run differs from its fine run: no ledger row's choice depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "q1.r1.u2.u2",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 6ed0f651)",
+   "status": "parked",
+   "title": "q1.r1.u2.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u2.u2.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): why published SOAP's failing MSE run differs from its fine run: no ledger row's choice depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "q1.r1.u2.u2.u1",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 2b27e0f5)",
+   "status": "parked",
+   "title": "q1.r1.u2.u2.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u2.u3.json"
+     ],
+     "from": "proposed",
+     "reason": "decided from saved output $SCRATCH/hn_logs/bso_q1r1u2/s6/results.json (no run)",
+     "to": "done"
+    }
+   ],
+   "id": "q1.r1.u2.u3",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 f6e2deae)",
+   "status": "done",
+   "title": "q1.r1.u2.u3",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u3.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "q1.r1.u3",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 ce7be0a2)",
+   "status": "done",
+   "title": "q1.r1.u3",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u3.m1.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "q1.r1.u3.m1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 5cf1804f)",
+   "status": "done",
+   "title": "q1.r1.u3.m1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u3.m1.m1.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): why published SOAP's failing MSE run differs from its fine run: no ledger row's choice depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "q1.r1.u3.m1.m1",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 ea684059)",
+   "status": "parked",
+   "title": "q1.r1.u3.m1.m1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u3.m1.m1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): why published SOAP's failing MSE run differs from its fine run: no ledger row's choice depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "q1.r1.u3.m1.m1.u1",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 f985587a)",
+   "status": "parked",
+   "title": "q1.r1.u3.m1.m1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u3.m1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "every run of the plan FOLLOWED with exit 0",
+     "to": "done"
+    }
+   ],
+   "id": "q1.r1.u3.m1.u1",
+   "next": "closure checks or a new plan",
+   "stage": "DONE (md5 51837e43)",
+   "status": "done",
+   "title": "q1.r1.u3.m1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u3.m1.u1.m1.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): why published SOAP's failing MSE run differs from its fine run: no ledger row's choice depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "q1.r1.u3.m1.u1.m1",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 1b887ec6)",
+   "status": "parked",
+   "title": "q1.r1.u3.m1.u1.m1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u3.m1.u1.m1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): why published SOAP's failing MSE run differs from its fine run: no ledger row's choice depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "q1.r1.u3.m1.u1.m1.u1",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 7c311c22)",
+   "status": "parked",
+   "title": "q1.r1.u3.m1.u1.m1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u3.m1.u1.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): why published SOAP's failing MSE run differs from its fine run: no ledger row's choice depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "q1.r1.u3.m1.u1.u1",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 1b9e26d4)",
+   "status": "parked",
+   "title": "q1.r1.u3.m1.u1.u1",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u3.m1.u2.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): why published SOAP's failing MSE run differs from its fine run: no ledger row's choice depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "q1.r1.u3.m1.u2",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 0255ba45)",
+   "status": "parked",
+   "title": "q1.r1.u3.m1.u2",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u3.m1.u3.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): why published SOAP's failing MSE run differs from its fine run: no ledger row's choice depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "q1.r1.u3.m1.u3",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 1b65ec35)",
+   "status": "parked",
+   "title": "q1.r1.u3.m1.u3",
+   "updated": "2026-12-14T16:39"
+  },
+  {
+   "file": "-",
+   "history": [
+    {
+     "by": "dispatcher (tasks.py)",
+     "changed": "status",
+     "date": "2026-12-14",
+     "evidence": [
+      "SW/tasks/q1.r1.u3.u1.json"
+     ],
+     "from": "proposed",
+     "reason": "owner 2026-12-14 (prompt 151): why published SOAP's failing MSE run differs from its fine run: no ledger row's choice depends on it",
+     "to": "parked"
+    }
+   ],
+   "id": "q1.r1.u3.u1",
+   "next": "unpark with a design ledger row",
+   "stage": "PARKED (md5 766e3193)",
+   "status": "parked",
+   "title": "q1.r1.u3.u1",
+   "updated": "2026-12-14T16:39"
+  }
+ ],
+ "owner_decisions": [
+  {
+   "date": "2026-11-29",
+   "decision": "P1 allowed under the OH1 hold (fixed gain, scale only); node still needs owner yes"
+  },
+  {
+   "date": "2026-11-29",
+   "decision": "OH1 hold condition met: P3 derivation audited (t6) and checked (t7) as theory/THEORY.md \u00a74 (formerly MEMORY_GAIN); OH1 v4 contract to be drafted and gated"
+  },
+  {
+   "date": "2026-11-30",
+   "decision": "P1 kept, simplified (rough R is enough for design guidance); P4 merged into P7; P5 on hold (measures without a why)"
+  },
+  {
+   "date": "2026-11-30",
+   "decision": "node 62316800 was a single approved use; every future node needs explicit permission; release a node when no GPU work is left (CHARTER appendix)"
+  },
+  {
+   "date": "2026-11-30",
+   "decision": "SWARM_SETUP 0a-0c: ROSTER.json identity record; administrators hold only the frame, refreshed lazily; standing jobs by housekeeping forks via debt_check.py"
+  }
+ ],
+ "repro_check": {
+  "expects": "CE seed 5 rate 0.02 K=600 end/floor 1.3642",
+  "script": "bench/check_repro.sh"
  }
 }
